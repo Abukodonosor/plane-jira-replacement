@@ -55,13 +55,16 @@ class PageSerializer(BaseSerializer):
             "logo_props",
             "label_ids",
             "project_ids",
+            "sort_order",
         ]
-        # is_locked and archived_at only change through the lock and archive endpoints
+        # is_locked, archived_at and sort_order only change through their own endpoints
+        # (lock, archive, reorder), which apply the rules a plain update would skip
         read_only_fields = [
             "workspace",
             "owned_by",
             "is_locked",
             "archived_at",
+            "sort_order",
             "created_at",
             "updated_at",
             "created_by",

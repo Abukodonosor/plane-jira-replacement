@@ -30,6 +30,12 @@ urlpatterns = [
         PageViewSet.as_view({"get": "retrieve", "patch": "partial_update", "delete": "destroy"}),
         name="project-pages",
     ),
+    # manual order in the page tree
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/reorder/",
+        PageViewSet.as_view({"post": "reorder"}),
+        name="project-page-reorder",
+    ),
     # favorite pages
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/favorite-pages/<uuid:page_id>/",
