@@ -75,6 +75,23 @@
           "open": "Abertos",
           "resolved": "Resolvidos",
           "all": "Todos"
+        },
+        "mention": {
+          "label": "Mencionar alguém",
+          "empty": "Nenhuma pessoa encontrada",
+          "no_access": "Sem acesso"
+        },
+        "history": {
+          "title": "Histórico da conversa",
+          "open": "Histórico",
+          "someone": "Alguém",
+          "created": "{name} iniciou a conversa",
+          "replied": "{name} respondeu",
+          "edited": "{name} editou um comentário",
+          "resolved": "{name} resolveu a conversa",
+          "reopened": "{name} reabriu a conversa",
+          "removed": "O primeiro comentário foi excluído",
+          "previous": "Versão anterior"
         }
       }
     },

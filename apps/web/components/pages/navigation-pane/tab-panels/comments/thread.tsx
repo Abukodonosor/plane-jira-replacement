@@ -17,11 +17,14 @@ import { usePageComments } from "@/hooks/store";
 // local imports
 import { PageCommentItem } from "./comment-item";
 import { PageCommentComposer } from "./composer";
+import { PageCommentThreadHistory } from "./thread-history";
 
 type Props = {
   pageId: string;
   thread: TPageCommentThread;
   canWrite: boolean;
+  /** writers, and people mentioned in this thread (unless the page is read-only) */
+  canResolve: boolean;
   isActive: boolean;
   /** show the thread's text in the page, for inline threads still anchored there */
   onFocusAnchor?: (anchorId: string) => void;
@@ -30,11 +33,12 @@ type Props = {
 };
 
 export const PageCommentThreadCard = observer(function PageCommentThreadCard(props: Props) {
-  const { pageId, thread, canWrite, isActive, onFocusAnchor, onThreadDeleted } = props;
+  const { pageId, thread, canWrite, canResolve, isActive, onFocusAnchor, onThreadDeleted } = props;
   const { root, replies, isResolved, isDetached } = thread;
   const { t } = useTranslation();
   const { createComment, resolveThread, reopenThread, setActiveThread } = usePageComments();
   const [isReplying, setIsReplying] = useState(false);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   const showError = () =>
     setToast({ type: "error", title: "Error!", message: t("page_navigation_pane.tabs.comments.error") });
@@ -96,45 +100,59 @@ export const PageCommentThreadCard = observer(function PageCommentThreadCard(pro
           ))}
         </div>
       )}
-      {canWrite && (
-        <div className="flex flex-col gap-2">
-          {isReplying ? (
-            <PageCommentComposer
-              placeholder={t("page_navigation_pane.tabs.comments.reply_placeholder")}
-              submitLabel={t("page_navigation_pane.tabs.comments.reply")}
-              onCancel={() => setIsReplying(false)}
-              onSubmit={async (commentHtml) => {
-                try {
-                  await createComment(pageId, { comment_html: commentHtml, parent: root.id });
-                  setIsReplying(false);
-                } catch {
-                  showError();
-                }
-              }}
+      {canWrite && isReplying ? (
+        <PageCommentComposer
+          pageId={pageId}
+          placeholder={t("page_navigation_pane.tabs.comments.reply_placeholder")}
+          submitLabel={t("page_navigation_pane.tabs.comments.reply")}
+          onCancel={() => setIsReplying(false)}
+          onSubmit={async (commentHtml) => {
+            try {
+              await createComment(pageId, { comment_html: commentHtml, parent: root.id });
+              setIsReplying(false);
+            } catch {
+              showError();
+            }
+          }}
+        />
+      ) : (
+        <div className="flex flex-wrap gap-3">
+          {canWrite && !isResolved && (
+            <TextButton
+              size="md"
+              variant="primary"
+              onClick={() => setIsReplying(true)}
+              label={t("page_navigation_pane.tabs.comments.reply")}
             />
-          ) : (
-            <div className="flex gap-3">
-              {!isResolved && (
-                <TextButton
-                  size="md"
-                  variant="primary"
-                  onClick={() => setIsReplying(true)}
-                  label={t("page_navigation_pane.tabs.comments.reply")}
-                />
-              )}
-              <TextButton
-                size="md"
-                variant="secondary"
-                onClick={() => void toggleResolved()}
-                label={
-                  isResolved
-                    ? t("page_navigation_pane.tabs.comments.reopen")
-                    : t("page_navigation_pane.tabs.comments.resolve")
-                }
-              />
-            </div>
           )}
+          {canResolve && (
+            <TextButton
+              size="md"
+              variant="secondary"
+              onClick={() => void toggleResolved()}
+              label={
+                isResolved
+                  ? t("page_navigation_pane.tabs.comments.reopen")
+                  : t("page_navigation_pane.tabs.comments.resolve")
+              }
+            />
+          )}
+          <TextButton
+            size="md"
+            variant="secondary"
+            aria-expanded={isHistoryOpen}
+            onClick={() => setIsHistoryOpen((open) => !open)}
+            label={t("page_navigation_pane.tabs.comments.history.open")}
+          />
         </div>
+      )}
+      {isHistoryOpen && (
+        <PageCommentThreadHistory
+          pageId={pageId}
+          threadId={root.id}
+          // reload when anything in the thread changes
+          version={[root.updated_at, root.resolved_at, ...replies.map((reply) => reply.updated_at)].join("|")}
+        />
       )}
     </article>
   );

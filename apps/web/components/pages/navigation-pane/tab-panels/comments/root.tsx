@@ -14,6 +14,7 @@ import { setToast } from "@plane/blocks/toast";
 import type { TPageCommentThreadFilter } from "@plane/utils";
 // hooks
 import { usePageComments } from "@/hooks/store";
+import { useUser } from "@/hooks/store/user";
 // store
 import type { TPageInstance } from "@/store/pages/base-page";
 // local imports
@@ -33,6 +34,9 @@ export const PageNavigationPaneCommentsTabPanel = observer(function PageNavigati
   const pageId = page.id;
   // Same rule the server applies to writing comments: the people who can change the page.
   const canWrite = page.isContentEditable;
+  const { data: currentUser } = useUser();
+  // mentioned people may resolve their thread too, unless the page is read-only for everyone
+  const isPageFrozen = !!page.archived_at || !!page.is_locked;
 
   // comments are loaded by the page's inline comments bridge, which also reports these ids
   const editorRef = page.editor.editorRef;
@@ -45,6 +49,10 @@ export const PageNavigationPaneCommentsTabPanel = observer(function PageNavigati
   const threads = store.getFilteredThreads(pageId, anchoredIds);
   const hasAnyThread = store.getThreads(pageId).length > 0;
   const activeThreadId = store.activeThreadIdByPageId[pageId] ?? null;
+  const counts = store.getThreadCounts(pageId);
+  const isMentionedIn = (thread: (typeof threads)[number]) =>
+    !!currentUser?.id &&
+    [thread.root, ...thread.replies].some((comment) => comment.mention_ids?.includes(currentUser.id));
   const draft = canWrite ? store.draftAnchorByPageId[pageId] : null;
 
   const discardDraft = () => {
@@ -62,6 +70,7 @@ export const PageNavigationPaneCommentsTabPanel = observer(function PageNavigati
               {draft.text}
             </blockquote>
             <PageCommentComposer
+              pageId={pageId}
               placeholder={t("page_navigation_pane.tabs.comments.placeholder")}
               submitLabel={t("page_navigation_pane.tabs.comments.submit")}
               onCancel={discardDraft}
@@ -84,6 +93,7 @@ export const PageNavigationPaneCommentsTabPanel = observer(function PageNavigati
         )}
         {canWrite ? (
           <PageCommentComposer
+            pageId={pageId}
             placeholder={t("page_navigation_pane.tabs.comments.placeholder")}
             submitLabel={t("page_navigation_pane.tabs.comments.submit")}
             onSubmit={async (commentHtml) => {
@@ -107,7 +117,15 @@ export const PageNavigationPaneCommentsTabPanel = observer(function PageNavigati
         >
           <TabsList>
             {FILTERS.map((filter) => (
-              <Tab key={filter} value={filter} label={t(`page_navigation_pane.tabs.comments.filters.${filter}`)} />
+              <Tab
+                key={filter}
+                value={filter}
+                label={
+                  filter === "all"
+                    ? t("page_navigation_pane.tabs.comments.filters.all")
+                    : `${t(`page_navigation_pane.tabs.comments.filters.${filter}`)} (${counts[filter]})`
+                }
+              />
             ))}
           </TabsList>
         </Tabs>
@@ -127,6 +145,7 @@ export const PageNavigationPaneCommentsTabPanel = observer(function PageNavigati
               pageId={pageId}
               thread={thread}
               canWrite={canWrite}
+              canResolve={canWrite || (!isPageFrozen && isMentionedIn(thread))}
               isActive={thread.root.id === activeThreadId}
               onFocusAnchor={(anchorId) => editorRef?.scrollToPageComment(anchorId)}
               onThreadDeleted={(anchorId) => editorRef?.removePageComment(anchorId)}

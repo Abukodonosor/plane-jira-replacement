@@ -75,6 +75,23 @@
           "open": "未解决",
           "resolved": "已解决",
           "all": "全部"
+        },
+        "mention": {
+          "label": "提及某人",
+          "empty": "没有匹配的人员",
+          "no_access": "无访问权限"
+        },
+        "history": {
+          "title": "讨论历史",
+          "open": "历史",
+          "someone": "某人",
+          "created": "{name} 发起了讨论",
+          "replied": "{name} 回复了",
+          "edited": "{name} 编辑了评论",
+          "resolved": "{name} 解决了讨论",
+          "reopened": "{name} 重新打开了讨论",
+          "removed": "第一条评论已删除",
+          "previous": "先前版本"
         }
       }
     },

@@ -75,6 +75,23 @@
           "open": "Offen",
           "resolved": "Gelöst",
           "all": "Alle"
+        },
+        "mention": {
+          "label": "Person erwähnen",
+          "empty": "Keine passenden Personen",
+          "no_access": "Kein Zugriff"
+        },
+        "history": {
+          "title": "Verlauf des Threads",
+          "open": "Verlauf",
+          "someone": "Jemand",
+          "created": "{name} hat den Thread begonnen",
+          "replied": "{name} hat geantwortet",
+          "edited": "{name} hat einen Kommentar bearbeitet",
+          "resolved": "{name} hat den Thread als gelöst markiert",
+          "reopened": "{name} hat den Thread wieder geöffnet",
+          "removed": "Der erste Kommentar wurde gelöscht",
+          "previous": "Vorherige Version"
         }
       }
     },

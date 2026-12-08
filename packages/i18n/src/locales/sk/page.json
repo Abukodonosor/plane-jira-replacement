@@ -75,6 +75,23 @@
           "open": "Otvorené",
           "resolved": "Vyriešené",
           "all": "Všetky"
+        },
+        "mention": {
+          "label": "Spomenúť niekoho",
+          "empty": "Žiadne zodpovedajúce osoby",
+          "no_access": "Bez prístupu"
+        },
+        "history": {
+          "title": "História vlákna",
+          "open": "História",
+          "someone": "Niekto",
+          "created": "{name} začal(a) vlákno",
+          "replied": "{name} odpovedal(a)",
+          "edited": "{name} upravil(a) komentár",
+          "resolved": "{name} vyriešil(a) vlákno",
+          "reopened": "{name} znova otvoril(a) vlákno",
+          "removed": "Prvý komentár bol odstránený",
+          "previous": "Predchádzajúca verzia"
         }
       }
     },

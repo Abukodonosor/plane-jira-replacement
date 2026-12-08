@@ -75,6 +75,23 @@
           "open": "Terbuka",
           "resolved": "Selesai",
           "all": "Semua"
+        },
+        "mention": {
+          "label": "Sebut seseorang",
+          "empty": "Tidak ada orang yang cocok",
+          "no_access": "Tidak ada akses"
+        },
+        "history": {
+          "title": "Riwayat utas",
+          "open": "Riwayat",
+          "someone": "Seseorang",
+          "created": "{name} memulai utas",
+          "replied": "{name} membalas",
+          "edited": "{name} mengedit komentar",
+          "resolved": "{name} menyelesaikan utas",
+          "reopened": "{name} membuka kembali utas",
+          "removed": "Komentar pertama telah dihapus",
+          "previous": "Versi sebelumnya"
         }
       }
     },

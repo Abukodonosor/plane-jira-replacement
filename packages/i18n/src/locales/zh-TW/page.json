@@ -75,6 +75,23 @@
           "open": "未解決",
           "resolved": "已解決",
           "all": "全部"
+        },
+        "mention": {
+          "label": "提及某人",
+          "empty": "沒有符合的人員",
+          "no_access": "無存取權限"
+        },
+        "history": {
+          "title": "討論紀錄",
+          "open": "紀錄",
+          "someone": "某人",
+          "created": "{name} 發起了討論",
+          "replied": "{name} 回覆了",
+          "edited": "{name} 編輯了留言",
+          "resolved": "{name} 解決了討論",
+          "reopened": "{name} 重新開啟了討論",
+          "removed": "第一則留言已刪除",
+          "previous": "先前版本"
         }
       }
     },

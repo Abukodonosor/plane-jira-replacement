@@ -75,6 +75,23 @@
           "open": "Open",
           "resolved": "Resolved",
           "all": "All"
+        },
+        "mention": {
+          "label": "Mention someone",
+          "empty": "No matching people",
+          "no_access": "No access"
+        },
+        "history": {
+          "title": "Thread history",
+          "open": "History",
+          "someone": "Someone",
+          "created": "{name} started the thread",
+          "replied": "{name} replied",
+          "edited": "{name} edited a comment",
+          "resolved": "{name} resolved the thread",
+          "reopened": "{name} reopened the thread",
+          "removed": "The first comment was deleted",
+          "previous": "Previous version"
         }
       }
     },

@@ -19,7 +19,8 @@ import { useMember } from "@/hooks/store/use-member";
 import { useUser } from "@/hooks/store/user";
 // local imports
 import { PageCommentComposer } from "./composer";
-import { getCommentParagraphs, getKeyedCommentParagraphs } from "./helpers";
+import { PageCommentText } from "./comment-text";
+import { getCommentMentionTokens, getCommentParagraphs } from "./helpers";
 import { PageCommentHistoryModal } from "./history-modal";
 
 type Props = {
@@ -92,7 +93,9 @@ export const PageCommentItem = observer(function PageCommentItem(props: Props) {
           <PageCommentComposer
             placeholder={t("page_navigation_pane.tabs.comments.placeholder")}
             submitLabel={t("page_navigation_pane.tabs.comments.save")}
+            pageId={pageId}
             initialText={getCommentParagraphs(comment.comment_html).join("\n")}
+            initialMentions={getCommentMentionTokens(comment.comment_html)}
             onCancel={() => setIsEditing(false)}
             onSubmit={async (commentHtml) => {
               try {
@@ -104,11 +107,7 @@ export const PageCommentItem = observer(function PageCommentItem(props: Props) {
             }}
           />
         ) : (
-          <div className="flex flex-col gap-1 text-body-xs-regular break-words text-primary">
-            {getKeyedCommentParagraphs(comment.comment_html).map((paragraph) => (
-              <p key={paragraph.key}>{paragraph.text}</p>
-            ))}
-          </div>
+          <PageCommentText commentHtml={comment.comment_html} className="text-primary" />
         )}
         {canChange && !isEditing && (
           <div className="flex gap-3">

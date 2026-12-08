@@ -75,6 +75,23 @@
           "open": "Ouverts",
           "resolved": "Résolus",
           "all": "Tous"
+        },
+        "mention": {
+          "label": "Mentionner quelqu’un",
+          "empty": "Aucune personne correspondante",
+          "no_access": "Aucun accès"
+        },
+        "history": {
+          "title": "Historique du fil",
+          "open": "Historique",
+          "someone": "Quelqu’un",
+          "created": "{name} a lancé le fil",
+          "replied": "{name} a répondu",
+          "edited": "{name} a modifié un commentaire",
+          "resolved": "{name} a résolu le fil",
+          "reopened": "{name} a rouvert le fil",
+          "removed": "Le premier commentaire a été supprimé",
+          "previous": "Version précédente"
         }
       }
     },

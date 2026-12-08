@@ -75,6 +75,23 @@
           "open": "Otwarte",
           "resolved": "Rozwiązane",
           "all": "Wszystkie"
+        },
+        "mention": {
+          "label": "Wspomnij kogoś",
+          "empty": "Brak pasujących osób",
+          "no_access": "Brak dostępu"
+        },
+        "history": {
+          "title": "Historia wątku",
+          "open": "Historia",
+          "someone": "Ktoś",
+          "created": "{name} rozpoczyna wątek",
+          "replied": "{name} odpowiada",
+          "edited": "{name} edytuje komentarz",
+          "resolved": "{name} rozwiązuje wątek",
+          "reopened": "{name} ponownie otwiera wątek",
+          "removed": "Pierwszy komentarz został usunięty",
+          "previous": "Poprzednia wersja"
         }
       }
     },

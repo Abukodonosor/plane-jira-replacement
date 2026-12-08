@@ -75,6 +75,23 @@
           "open": "Đang mở",
           "resolved": "Đã giải quyết",
           "all": "Tất cả"
+        },
+        "mention": {
+          "label": "Nhắc đến ai đó",
+          "empty": "Không có người phù hợp",
+          "no_access": "Không có quyền truy cập"
+        },
+        "history": {
+          "title": "Lịch sử chuỗi thảo luận",
+          "open": "Lịch sử",
+          "someone": "Ai đó",
+          "created": "{name} đã bắt đầu chuỗi thảo luận",
+          "replied": "{name} đã trả lời",
+          "edited": "{name} đã chỉnh sửa một bình luận",
+          "resolved": "{name} đã giải quyết chuỗi thảo luận",
+          "reopened": "{name} đã mở lại chuỗi thảo luận",
+          "removed": "Bình luận đầu tiên đã bị xóa",
+          "previous": "Phiên bản trước"
         }
       }
     },

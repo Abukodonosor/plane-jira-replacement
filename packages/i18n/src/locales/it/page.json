@@ -75,6 +75,23 @@
           "open": "Aperti",
           "resolved": "Risolti",
           "all": "Tutti"
+        },
+        "mention": {
+          "label": "Menziona qualcuno",
+          "empty": "Nessuna persona corrispondente",
+          "no_access": "Nessun accesso"
+        },
+        "history": {
+          "title": "Cronologia della discussione",
+          "open": "Cronologia",
+          "someone": "Qualcuno",
+          "created": "{name} ha avviato la discussione",
+          "replied": "{name} ha risposto",
+          "edited": "{name} ha modificato un commento",
+          "resolved": "{name} ha risolto la discussione",
+          "reopened": "{name} ha riaperto la discussione",
+          "removed": "Il primo commento è stato eliminato",
+          "previous": "Versione precedente"
         }
       }
     },

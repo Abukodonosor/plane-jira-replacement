@@ -75,6 +75,23 @@
           "open": "Abiertos",
           "resolved": "Resueltos",
           "all": "Todos"
+        },
+        "mention": {
+          "label": "Mencionar a alguien",
+          "empty": "No hay personas que coincidan",
+          "no_access": "Sin acceso"
+        },
+        "history": {
+          "title": "Historial del hilo",
+          "open": "Historial",
+          "someone": "Alguien",
+          "created": "{name} inició el hilo",
+          "replied": "{name} respondió",
+          "edited": "{name} editó un comentario",
+          "resolved": "{name} resolvió el hilo",
+          "reopened": "{name} reabrió el hilo",
+          "removed": "Se eliminó el primer comentario",
+          "previous": "Versión anterior"
         }
       }
     },

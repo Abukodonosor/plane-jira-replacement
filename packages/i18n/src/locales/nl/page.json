@@ -75,6 +75,23 @@
           "open": "Open",
           "resolved": "Opgelost",
           "all": "Alle"
+        },
+        "mention": {
+          "label": "Iemand vermelden",
+          "empty": "Geen overeenkomende personen",
+          "no_access": "Geen toegang"
+        },
+        "history": {
+          "title": "Geschiedenis van de discussie",
+          "open": "Geschiedenis",
+          "someone": "Iemand",
+          "created": "{name} is de discussie begonnen",
+          "replied": "{name} heeft gereageerd",
+          "edited": "{name} heeft een reactie bewerkt",
+          "resolved": "{name} heeft de discussie opgelost",
+          "reopened": "{name} heeft de discussie heropend",
+          "removed": "De eerste reactie is verwijderd",
+          "previous": "Vorige versie"
         }
       }
     },

@@ -75,6 +75,23 @@
           "open": "Açık",
           "resolved": "Çözüldü",
           "all": "Tümü"
+        },
+        "mention": {
+          "label": "Birinden bahsedin",
+          "empty": "Eşleşen kişi yok",
+          "no_access": "Erişim yok"
+        },
+        "history": {
+          "title": "Konu geçmişi",
+          "open": "Geçmiş",
+          "someone": "Biri",
+          "created": "{name} konuyu başlattı",
+          "replied": "{name} yanıtladı",
+          "edited": "{name} bir yorumu düzenledi",
+          "resolved": "{name} konuyu çözdü",
+          "reopened": "{name} konuyu yeniden açtı",
+          "removed": "İlk yorum silindi",
+          "previous": "Önceki sürüm"
         }
       }
     },

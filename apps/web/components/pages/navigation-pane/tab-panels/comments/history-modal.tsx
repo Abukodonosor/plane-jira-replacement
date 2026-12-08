@@ -24,7 +24,7 @@ import { renderFormattedDate, renderFormattedTime } from "@plane/utils";
 // hooks
 import { usePageComments } from "@/hooks/store";
 // local imports
-import { getKeyedCommentParagraphs } from "./helpers";
+import { PageCommentText } from "./comment-text";
 
 type Props = {
   isOpen: boolean;
@@ -99,16 +99,10 @@ export const PageCommentHistoryModal = observer(function PageCommentHistoryModal
                     {index === 0 ? `${t("page_navigation_pane.tabs.comments.current_version")} · ` : ""}
                     {formatWhen(version.since)}
                   </p>
-                  {getKeyedCommentParagraphs(version.html).map((paragraph) => (
-                    <p
-                      key={paragraph.key}
-                      className={
-                        index === 0 ? "text-body-xs-regular text-primary" : "text-body-xs-regular text-secondary"
-                      }
-                    >
-                      {paragraph.text}
-                    </p>
-                  ))}
+                  <PageCommentText
+                    commentHtml={version.html}
+                    className={index === 0 ? "text-primary" : "text-secondary"}
+                  />
                 </li>
               ))}
             </ol>

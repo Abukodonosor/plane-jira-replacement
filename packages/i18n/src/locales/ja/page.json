@@ -75,6 +75,23 @@
           "open": "未解決",
           "resolved": "解決済み",
           "all": "すべて"
+        },
+        "mention": {
+          "label": "メンションする",
+          "empty": "一致するユーザーがいません",
+          "no_access": "アクセス権なし"
+        },
+        "history": {
+          "title": "スレッドの履歴",
+          "open": "履歴",
+          "someone": "不明なユーザー",
+          "created": "{name} がスレッドを開始しました",
+          "replied": "{name} が返信しました",
+          "edited": "{name} がコメントを編集しました",
+          "resolved": "{name} がスレッドを解決しました",
+          "reopened": "{name} がスレッドを再開しました",
+          "removed": "最初のコメントは削除されました",
+          "previous": "以前のバージョン"
         }
       }
     },

@@ -75,6 +75,23 @@
           "open": "Deschise",
           "resolved": "Rezolvate",
           "all": "Toate"
+        },
+        "mention": {
+          "label": "Menționați pe cineva",
+          "empty": "Nicio persoană potrivită",
+          "no_access": "Fără acces"
+        },
+        "history": {
+          "title": "Istoricul firului",
+          "open": "Istoric",
+          "someone": "Cineva",
+          "created": "{name} a început firul",
+          "replied": "{name} a răspuns",
+          "edited": "{name} a editat un comentariu",
+          "resolved": "{name} a rezolvat firul",
+          "reopened": "{name} a redeschis firul",
+          "removed": "Primul comentariu a fost șters",
+          "previous": "Versiunea anterioară"
         }
       }
     },
