@@ -6,11 +6,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
+import { mutate } from "swr";
 // plane imports
 import type { CollaborationState, EditorRefApi } from "@plane/editor";
 import { useTranslation } from "@plane/i18n";
 import type { TDocumentPayload, TPage, TPageVersion, TWebhookConnectionQueryParams } from "@plane/types";
 // hooks
+import { useCommentFileAttachments } from "@/components/comments/use-comment-file-attachments";
+import type { TCommentAttachmentUpload } from "@/components/comments/use-comment-file-attachments";
+import { PageAttachmentService } from "@/services/page/page-attachment.service";
 import { usePageFallback } from "@/hooks/use-page-fallback";
 import type { PageUpdateHandler, TCustomEventHandlers } from "@/hooks/use-realtime-page-events";
 import { usePagesPaneExtensions, useExtendedEditorProps } from "@/hooks/pages";
@@ -24,7 +28,7 @@ import { PageNavigationPaneRoot } from "../navigation-pane";
 import { PageInlineCommentsBridge } from "./inline-comments-bridge";
 import { PageVersionsOverlay } from "../version";
 import { PagesVersionEditor } from "../version/editor";
-import { PageAttachments } from "./attachments";
+import { PageAttachments, pageAttachmentsKey } from "./attachments";
 import { PageEditorBody } from "./editor-body";
 import type { TEditorBodyConfig, TEditorBodyHandlers } from "./editor-body";
 import { PageEditorToolbarRoot } from "./toolbar";
@@ -39,6 +43,8 @@ export type TPageRootHandlers = {
 } & TEditorBodyHandlers;
 
 export type TPageRootConfig = TEditorBodyConfig;
+
+const pageAttachmentService = new PageAttachmentService();
 
 type TPageRootProps = {
   config: TPageRootConfig;
@@ -75,6 +81,23 @@ export const PageRoot = observer(function PageRoot(props: TPageRootProps) {
     isContentEditable,
     editor: { setEditorRef },
   } = page;
+  // Files the editor cannot embed (anything but images), pasted or dropped into the page, are
+  // attached to the page and linked from the text, instead of being silently dropped.
+  const uploadPageAttachment = useCallback<TCommentAttachmentUpload>(
+    async (file) => {
+      if (!projectId || !page.id) throw new Error("The page is not saved yet");
+      const id = await pageAttachmentService.upload(workspaceSlug, projectId, page.id, file, file.type);
+      void mutate(pageAttachmentsKey(page.id));
+      // the permission-checked app URL; it redirects to a short-lived download when clicked
+      const url = pageAttachmentService.downloadUrl(workspaceSlug, projectId, page.id, id);
+      return { name: file.name, url: new URL(url, window.location.origin).href };
+    },
+    [workspaceSlug, projectId, page.id]
+  );
+  const pageFiles = useCommentFileAttachments(
+    editorRef,
+    projectId && isContentEditable ? uploadPageAttachment : undefined
+  );
   // page fallback
   const { isFetchingFallbackBinary } = usePageFallback({
     editorRef,
@@ -171,7 +194,11 @@ export const PageRoot = observer(function PageRoot(props: TPageRootProps) {
           <Banner placement="page" variant="warning" title={t("page_content_limit_banner.message")} />
         )}
         {/* positioning context for the floating navigation pane button when the toolbar is hidden */}
-        <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden">
+        <div
+          role="presentation"
+          className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden"
+          {...pageFiles.captureHandlers}
+        >
           <PageEditorToolbarRoot
             handleOpenNavigationPane={handleOpenNavigationPane}
             isNavigationPaneOpen={isNavigationPaneOpen}
