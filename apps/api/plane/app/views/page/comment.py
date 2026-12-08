@@ -26,6 +26,8 @@ from plane.app.serializers.page_comment import (
     PageCommentSerializer,
     PageCommentUpdateSerializer,
 )
+from plane.bgtasks.discord.message import PAGE_COMMENT_CREATED, PAGE_COMMENT_RESOLVED
+from plane.bgtasks.discord_task import queue_page_event
 from plane.db.models import (
     Page,
     PageComment,
@@ -36,6 +38,7 @@ from plane.db.models import (
     ProjectMember,
     User,
 )
+from plane.utils.host import base_host
 
 from ..base import BaseAPIView
 
@@ -250,6 +253,9 @@ class PageCommentEndpoint(BaseAPIView):
                 {"error": "This text already has a comment thread"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        queue_page_event(
+            PAGE_COMMENT_CREATED, comment.pk, request.user.id, slug, base_host(request=request, is_app=True)
+        )
         comment = _comments_of(access.page).get(pk=comment.pk)
         return Response(_serialize(comment), status=status.HTTP_201_CREATED)
 
@@ -362,6 +368,9 @@ class PageCommentResolveEndpoint(BaseAPIView):
                 comment.resolved_by = request.user
                 comment.save(update_fields=["resolved_at", "resolved_by", "updated_at"])
                 self._record(comment, PageCommentThreadEvent.RESOLVED, request.user)
+                queue_page_event(
+                    PAGE_COMMENT_RESOLVED, comment.pk, request.user.id, slug, base_host(request=request, is_app=True)
+                )
         return Response(_serialize(_comments_of(comment.page).get(pk=comment.pk)), status=status.HTTP_200_OK)
 
     def delete(self, request, slug, project_id, page_id, comment_id):

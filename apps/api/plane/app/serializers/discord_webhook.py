@@ -20,6 +20,9 @@ EVENT_FIELDS = (
     "on_assignee_changed",
     "on_comment_created",
     "on_attachment_created",
+    "on_page_created",
+    "on_page_comment_created",
+    "on_page_comment_resolved",
 )
 
 

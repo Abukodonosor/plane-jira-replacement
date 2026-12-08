@@ -53,6 +53,9 @@ from plane.utils.order_queryset import PAGE_ORDER_BY_ALLOWLIST, sanitize_order_b
 # Local imports
 from ..base import BaseAPIView, BaseViewSet
 from plane.bgtasks.page_transaction_task import page_transaction
+from plane.bgtasks.discord_task import queue_page_event
+from plane.bgtasks.discord.message import PAGE_CREATED
+from plane.utils.host import base_host
 from plane.bgtasks.page_version_task import track_page_version
 from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.bgtasks.copy_s3_object import copy_s3_objects_of_description_and_assets
@@ -220,6 +223,11 @@ class PageViewSet(BaseViewSet):
                 old_description_html=None,
                 page_id=serializer.data["id"],
             )
+            # Discord notifications (public pages only; checked again when sending).
+            if created.access == Page.PUBLIC_ACCESS:
+                queue_page_event(
+                    PAGE_CREATED, created.pk, request.user.id, slug, base_host(request=request, is_app=True)
+                )
             page = self.get_queryset().get(pk=serializer.data["id"])
             serializer = PageDetailSerializer(page)
             return Response(serializer.data, status=status.HTTP_201_CREATED)

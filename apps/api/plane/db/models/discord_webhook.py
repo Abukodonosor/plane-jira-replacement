@@ -39,6 +39,10 @@ class DiscordWebhook(BaseModel):
     on_assignee_changed = models.BooleanField(default=True)
     on_comment_created = models.BooleanField(default=True)
     on_attachment_created = models.BooleanField(default=True)
+    # Pages: only public pages are ever announced.
+    on_page_created = models.BooleanField(default=True)
+    on_page_comment_created = models.BooleanField(default=True)
+    on_page_comment_resolved = models.BooleanField(default=True)
 
     # Outcome of the latest delivery (test messages included). Errors never contain the URL.
     last_delivery_at = models.DateTimeField(null=True, blank=True)

@@ -10,6 +10,7 @@ from unittest import mock
 import pytest
 from rest_framework.test import APIClient
 
+from plane.app.serializers.discord_webhook import EVENT_FIELDS
 from plane.bgtasks.discord.sender import DeliveryResult
 from plane.db.models import DiscordWebhook, Project, User, Webhook, Workspace, WorkspaceMember
 from plane.license.utils.encryption import decrypt_data
@@ -107,14 +108,10 @@ class TestCrud:
         assert ok.status_code == 201 and ok.json()["projects"] == [str(project.id)]
 
     def test_at_least_one_event(self, session_client, workspace):
-        off = {
-            "on_work_item_created": False,
-            "on_status_changed": False,
-            "on_assignee_changed": False,
-            "on_comment_created": False,
-            "on_attachment_created": False,
-        }
+        off = {name: False for name in EVENT_FIELDS}
         assert _create(session_client, workspace, **off).status_code == 400
+        # Any single event is enough, pages included.
+        assert _create(session_client, workspace, **{**off, "on_page_comment_created": True}).status_code == 201
 
     def test_edit_without_url_keeps_it_and_new_url_resets_status(self, session_client, workspace):
         hook_id = _create(session_client, workspace).json()["id"]

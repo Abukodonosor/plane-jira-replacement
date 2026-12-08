@@ -23,7 +23,7 @@ from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
 
-from plane.bgtasks.discord.message import build_message, classify_event, event_project_id, test_message
+from plane.bgtasks.discord.message import PAGE_KINDS, build_message, classify_event, event_project_ids, test_message
 from plane.bgtasks.discord.sender import DeliveryResult, post_message
 from plane.db.models import DiscordWebhook, Webhook
 from plane.license.utils.encryption import decrypt_data
@@ -44,18 +44,46 @@ def dispatch_discord_notifications(event, verb, field, old_value, new_value, act
     kind = classify_event(event, verb, field)
     if not kind:
         return
-    project_id = event_project_id(kind, event_id)
-    if not project_id:
+    activity = {"old_value": old_value, "new_value": new_value, "actor_id": str(actor_id) if actor_id else None}
+    _dispatch_kind(kind, event_id, activity, slug, current_site)
+
+
+def _dispatch_kind(kind, event_id, activity, slug, current_site):
+    project_ids = event_project_ids(kind, event_id)
+    if not project_ids:
         return
     targets = (
         DiscordWebhook.objects.filter(workspace__slug=slug, is_active=True, **{f"on_{kind}": True})
-        .filter(Q(all_projects=True) | Q(projects__id=project_id, projects__deleted_at__isnull=True))
+        .filter(Q(all_projects=True) | Q(projects__id__in=project_ids, projects__deleted_at__isnull=True))
         .values_list("id", flat=True)
         .distinct()
     )
-    activity = {"old_value": old_value, "new_value": new_value, "actor_id": str(actor_id) if actor_id else None}
     for target_id in targets:
         discord_notify_task.delay(TARGET_DISCORD_WEBHOOK, str(target_id), kind, str(event_id), activity, current_site)
+
+
+@shared_task
+def discord_page_event_task(kind, event_id, actor_id, slug, current_site=None):
+    """Page events do not go through Plane's webhook pipeline (it has no page events), so the
+    page views queue this directly. Only Discord notification targets receive them."""
+    if kind not in PAGE_KINDS:
+        return
+    try:
+        _dispatch_kind(kind, event_id, {"actor_id": str(actor_id) if actor_id else None}, slug, current_site)
+    except Exception as exc:
+        log_exception(exc)
+
+
+def queue_page_event(kind, event_id, actor_id, slug, current_site=None):
+    """Call from a page view: queues the event once the surrounding transaction commits, so the
+    worker sees the saved page or comment."""
+    from django.db import transaction
+
+    transaction.on_commit(
+        lambda: discord_page_event_task.delay(
+            kind, str(event_id), str(actor_id) if actor_id else None, slug, current_site
+        )
+    )
 
 
 def queue_webhook_as_discord(webhook, event, verb, field, old_value, new_value, actor_id, current_site, event_id):

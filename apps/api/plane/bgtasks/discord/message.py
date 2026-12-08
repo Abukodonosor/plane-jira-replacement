@@ -33,7 +33,7 @@ from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
 
-from plane.db.models import FileAsset, Issue, IssueAssignee, IssueComment, State, User
+from plane.db.models import FileAsset, Issue, IssueAssignee, IssueComment, Page, PageComment, ProjectPage, State, User
 from plane.utils.uuid import is_valid_uuid
 
 WORK_ITEM_CREATED = "work_item_created"
@@ -41,7 +41,20 @@ STATUS_CHANGED = "status_changed"
 ASSIGNEE_CHANGED = "assignee_changed"
 COMMENT_CREATED = "comment_created"
 ATTACHMENT_CREATED = "attachment_created"
-EVENT_KINDS = (WORK_ITEM_CREATED, STATUS_CHANGED, ASSIGNEE_CHANGED, COMMENT_CREATED, ATTACHMENT_CREATED)
+PAGE_CREATED = "page_created"
+PAGE_COMMENT_CREATED = "page_comment_created"
+PAGE_COMMENT_RESOLVED = "page_comment_resolved"
+EVENT_KINDS = (
+    WORK_ITEM_CREATED,
+    STATUS_CHANGED,
+    ASSIGNEE_CHANGED,
+    COMMENT_CREATED,
+    ATTACHMENT_CREATED,
+    PAGE_CREATED,
+    PAGE_COMMENT_CREATED,
+    PAGE_COMMENT_RESOLVED,
+)
+PAGE_KINDS = (PAGE_CREATED, PAGE_COMMENT_CREATED, PAGE_COMMENT_RESOLVED)
 
 # Images per message, bytes per image and per message. Discord refuses uploads above 10 MiB per
 # message on servers without boosts; staying under that keeps every message deliverable.
@@ -62,6 +75,9 @@ COLORS = {
     ASSIGNEE_CHANGED: 0x9B59B6,
     COMMENT_CREATED: 0xF1C40F,
     ATTACHMENT_CREATED: 0xE67E22,
+    PAGE_CREATED: 0x1ABC9C,
+    PAGE_COMMENT_CREATED: 0xF1C40F,
+    PAGE_COMMENT_RESOLVED: 0x2ECC71,
 }
 PRIORITY_DOT = {"urgent": "🔴", "high": "🟠", "medium": "🟡", "low": "🔵"}
 STATE_GROUP_DOT = {"backlog": "⚪", "unstarted": "🔵", "started": "🟡", "completed": "🟢", "cancelled": "⚫"}
@@ -95,8 +111,22 @@ def classify_event(event, verb, field_name):
     return None
 
 
+def event_project_ids(kind, event_id):
+    """Projects an event belongs to, for per-project subscriptions (a page can be in several)."""
+    if not is_valid_uuid(str(event_id)):
+        return []
+    if kind == PAGE_CREATED:
+        return list(
+            ProjectPage.objects.filter(page_id=event_id, deleted_at__isnull=True).values_list("project_id", flat=True)
+        )
+    if kind in (PAGE_COMMENT_CREATED, PAGE_COMMENT_RESOLVED):
+        return list(PageComment.objects.filter(pk=event_id).values_list("project_id", flat=True))
+    project_id = event_project_id(kind, event_id)
+    return [project_id] if project_id else []
+
+
 def event_project_id(kind, event_id):
-    """Project an event belongs to, for per-project subscriptions."""
+    """Project a work item event belongs to."""
     if not is_valid_uuid(str(event_id)):
         return None
     if kind == COMMENT_CREATED:
@@ -326,6 +356,8 @@ def _ids(value):
 
 def build_message(kind, event_id, activity, current_site=None, image_loader: Optional[Callable] = None):
     """The Discord message for one announced event, or None when its object is gone."""
+    if kind in PAGE_KINDS:
+        return build_page_message(kind, event_id, activity, current_site)
     image_loader = image_loader or load_image_bytes
     activity = activity or {}
     base_url = _base_url(current_site)
@@ -397,6 +429,124 @@ def build_message(kind, event_id, activity, current_site=None, image_loader: Opt
             top.append(f"[Open in Plane]({url})" if url else "Open the work item in Plane to view it.")
         embed = _embed(kind, f"📎 {who} attached a file", issue, base_url, top, files[0].filename if files else None)
         return DiscordMessage(_payload(embed, files), files)
+
+    return None
+
+
+# -------------------------------------------------------------------------------------- pages
+
+
+def _public_page(page_id):
+    """The page if it may be announced: public, not archived, not deleted. Checked at send time,
+    so a page made private after the event is never posted."""
+    return (
+        Page.objects.select_related("workspace", "owned_by")
+        .filter(pk=page_id, access=Page.PUBLIC_ACCESS, archived_at__isnull=True, deleted_at__isnull=True)
+        .first()
+    )
+
+
+def _page_project(page, project_id=None):
+    links = ProjectPage.objects.select_related("project").filter(page_id=page.id, deleted_at__isnull=True)
+    if project_id:
+        links = links.filter(project_id=project_id)
+    link = links.order_by("created_at").first()
+    return link.project if link else None
+
+
+def page_url(page, project, base_url):
+    if not base_url or not project:
+        return None
+    return f"{base_url}/{page.workspace.slug}/projects/{project.id}/pages/{page.id}/"
+
+
+def _page_embed(kind, headline, page, project, base_url, top_lines):
+    rows = [
+        ("Space", inline(page.workspace.name or page.workspace.slug)),
+        ("Project", inline(project.name) if project else "—"),
+        ("Owner", inline(user_name(page.owned_by)) if page.owned_by_id and user_name(page.owned_by) else "—"),
+    ]
+    body = "\n".join(f"**{label}:** {value}" for label, value in rows)
+    description = "\n".join(top_lines + ([""] if top_lines else []) + [body])
+    title = re.sub(r"\s+", " ", page.name or "").strip() or "Untitled"
+    embed = {
+        "author": {"name": truncate(headline, 250)},
+        "title": truncate(f"📄 {title}", MAX_TITLE),
+        "description": truncate(description, MAX_DESCRIPTION),
+        "color": COLORS[kind],
+        "footer": {"text": "Plane"},
+        "timestamp": timezone.now().isoformat(),
+    }
+    url = page_url(page, project, base_url)
+    if url:
+        embed["url"] = url
+    return embed
+
+
+def _page_comment(comment_id):
+    return (
+        PageComment.objects.select_related("actor", "resolved_by", "parent")
+        .filter(pk=comment_id, removed_at__isnull=True, deleted_at__isnull=True)
+        .first()
+    )
+
+
+def _page_comment_text(comment):
+    return html.unescape(comment.comment_stripped or "").strip()
+
+
+def build_page_message(kind, event_id, activity, current_site=None):
+    activity = activity or {}
+    base_url = _base_url(current_site)
+    if not is_valid_uuid(str(event_id)):
+        return None
+
+    if kind == PAGE_CREATED:
+        page = _public_page(event_id)
+        if not page:
+            return None
+        actor = (
+            User.objects.filter(pk=activity.get("actor_id")).first()
+            if is_valid_uuid(str(activity.get("actor_id")))
+            else None
+        )
+        who = inline(user_name(actor) or user_name(page.owned_by) or "Someone")
+        embed = _page_embed(kind, f"📄 {who} created a page", page, _page_project(page), base_url, [])
+        return DiscordMessage(_payload(embed, []))
+
+    comment = _page_comment(event_id)
+    page = _public_page(comment.page_id) if comment else None
+    if not page:
+        return None
+    project = _page_project(page, comment.project_id)
+
+    if kind == PAGE_COMMENT_CREATED:
+        who = inline(user_name(comment.actor) or "Someone")
+        text = _page_comment_text(comment)
+        top = []
+        if comment.parent_id:
+            top.append("↳ reply in a thread")
+        elif (comment.anchor_text or "").strip():
+            top.append(f"On: “{inline(comment.anchor_text, 120)}”")
+        top.append(quoted(text) if text else "> _(empty)_")
+        mentioned = [
+            inline(user_name(m.mentioned_user))
+            for m in comment.mentions.select_related("mentioned_user").filter(deleted_at__isnull=True)
+            if user_name(m.mentioned_user)
+        ]
+        if mentioned:
+            top.append("**Mentioned:** " + ", ".join(dict.fromkeys(mentioned)))
+        embed = _page_embed(kind, f"💬 {who} commented on a page", page, project, base_url, top)
+        return DiscordMessage(_payload(embed, []))
+
+    if kind == PAGE_COMMENT_RESOLVED:
+        if comment.resolved_at is None:
+            return None  # reopened again before we got to it
+        who = inline(user_name(comment.resolved_by) or "Someone")
+        text = _page_comment_text(comment)
+        top = [quoted(text, 300) if text else "> _(empty)_"]
+        embed = _page_embed(kind, f"✅ {who} resolved a comment", page, project, base_url, top)
+        return DiscordMessage(_payload(embed, []))
 
     return None
 
