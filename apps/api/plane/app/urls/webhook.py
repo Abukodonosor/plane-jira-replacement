@@ -5,6 +5,8 @@
 from django.urls import path
 
 from plane.app.views import (
+    DiscordWebhookEndpoint,
+    DiscordWebhookTestEndpoint,
     WebhookEndpoint,
     WebhookLogsEndpoint,
     WebhookSecretRegenerateEndpoint,
@@ -12,6 +14,21 @@ from plane.app.views import (
 
 
 urlpatterns = [
+    path(
+        "workspaces/<str:slug>/discord-webhooks/",
+        DiscordWebhookEndpoint.as_view(),
+        name="discord-webhooks",
+    ),
+    path(
+        "workspaces/<str:slug>/discord-webhooks/<uuid:pk>/",
+        DiscordWebhookEndpoint.as_view(),
+        name="discord-webhooks",
+    ),
+    path(
+        "workspaces/<str:slug>/discord-webhooks/<uuid:pk>/test/",
+        DiscordWebhookTestEndpoint.as_view(),
+        name="discord-webhook-test",
+    ),
     path("workspaces/<str:slug>/webhooks/", WebhookEndpoint.as_view(), name="webhooks"),
     path(
         "workspaces/<str:slug>/webhooks/<uuid:pk>/",

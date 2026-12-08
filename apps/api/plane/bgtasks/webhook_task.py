@@ -35,6 +35,7 @@ from plane.api.serializers import (
     IntakeIssueSerializer,
 )
 from plane.app.serializers import IssueAttachmentWebhookSerializer
+from plane.bgtasks.discord_task import dispatch_discord_notifications, queue_webhook_as_discord
 from plane.db.models import (
     Cycle,
     FileAsset,
@@ -55,6 +56,7 @@ from plane.license.utils.instance_value import get_email_configuration
 from plane.utils.email import generate_plain_text_from_html
 from plane.utils.exception_logger import log_exception
 from plane.utils.url_security import pinned_fetch, read_capped_body
+from plane.utils.discord_webhook import is_discord_webhook_url
 
 
 SERIALIZER_MAPPER = {
@@ -274,6 +276,10 @@ def webhook_send_task(
     """
     try:
         webhook = Webhook.objects.get(id=webhook_id, workspace__slug=slug)
+        # Discord webhooks get formatted messages (discord_task); never post raw JSON (or its
+        # URL-bearing errors) there, e.g. from a task queued before the URL was changed.
+        if is_discord_webhook_url(webhook.url):
+            return
 
         headers = {
             "Content-Type": "application/json",
@@ -465,6 +471,12 @@ def webhook_activity(
             webhooks = webhooks.filter(issue_comment=True)
 
         for webhook in webhooks:
+            # Discord cannot read Plane's JSON payload: send it a formatted message instead.
+            if is_discord_webhook_url(webhook.url):
+                queue_webhook_as_discord(
+                    webhook, event, verb, field, old_value, new_value, actor_id, current_site, event_id
+                )
+                continue
             webhook_send_task.delay(
                 webhook_id=webhook.id,
                 slug=slug,
@@ -481,6 +493,18 @@ def webhook_activity(
                     "new_identifier": new_identifier,
                 },
             )
+
+        dispatch_discord_notifications(
+            event=event,
+            verb=verb,
+            field=field,
+            old_value=old_value,
+            new_value=new_value,
+            actor_id=actor_id,
+            slug=slug,
+            current_site=current_site,
+            event_id=event_id,
+        )
         return
     except Exception as e:
         # Return if a does not exist error occurs
