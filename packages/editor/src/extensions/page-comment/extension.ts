@@ -19,6 +19,11 @@ export type PageCommentExtensionStorage = {
   activeId: string | null;
   /** resolved threads keep their mark but lose the highlight */
   resolvedIds: Set<string>;
+  /**
+   * threads the app knows about; when set, marks of other ids (a draft that was never posted,
+   * or a thread deleted elsewhere) are not highlighted. null highlights every mark.
+   */
+  threadIds: Set<string> | null;
   /** called when the user clicks commented text, with every thread under the click */
   onClick: ((commentIds: string[]) => void) | null;
   /** called by the bubble menu's Comment button; set by the app when comments are available */
@@ -46,7 +51,13 @@ const REFRESH_META = "refreshPageCommentDecorations";
 
 export const PageCommentExtension = PageCommentMarkConfig.extend<unknown, PageCommentExtensionStorage>({
   addStorage() {
-    return { activeId: null, resolvedIds: new Set<string>(), onClick: null, onCreateFromSelection: null };
+    return {
+      activeId: null,
+      resolvedIds: new Set<string>(),
+      threadIds: null,
+      onClick: null,
+      onCreateFromSelection: null,
+    };
   },
 
   addCommands() {
@@ -89,7 +100,8 @@ export const PageCommentExtension = PageCommentMarkConfig.extend<unknown, PageCo
         if (!node.isText) return;
         const ids = node.marks
           .filter((mark) => mark.type.name === markName && mark.attrs.commentId)
-          .map((mark) => mark.attrs.commentId as string);
+          .map((mark) => mark.attrs.commentId as string)
+          .filter((id) => !storage.threadIds || storage.threadIds.has(id));
         if (ids.length === 0) return;
         const open = ids.filter((id) => !storage.resolvedIds.has(id));
         const className =
@@ -136,6 +148,7 @@ export const PageCommentExtension = PageCommentMarkConfig.extend<unknown, PageCo
                 marks
                   .filter((mark) => mark.type.name === markName && mark.attrs.commentId)
                   .map((mark) => mark.attrs.commentId as string)
+                  .filter((id) => !storage.threadIds || storage.threadIds.has(id))
               ),
             ];
             if (ids.length === 0) return false;

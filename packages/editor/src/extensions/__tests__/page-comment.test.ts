@@ -9,6 +9,7 @@ import { generateHTML, generateJSON } from "@tiptap/html/server";
 import { StarterKit } from "@tiptap/starter-kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDocumentCodecs } from "@/helpers/document-codecs";
+import { getPageCommentRefHelpers } from "@/helpers/page-comment-ref";
 import { PageCommentExtension, findPageCommentRanges, getPageCommentIds } from "../page-comment";
 
 const { getBinaryDataFromDocumentEditorHTMLString, getAllDocumentFormatsFromDocumentEditorBinaryData } =
@@ -184,5 +185,66 @@ describe("page comment mark on the server", () => {
     expect(contentHTML).toContain('data-comment-id="c1"');
     expect(contentHTML).toContain('data-comment-id="c2"');
     expect(contentHTML).toContain('data-comment-id="c3"');
+  });
+});
+
+describe("page comment editor ref helpers", () => {
+  const refFor = () => getPageCommentRefHelpers(editor);
+
+  it("anchors the selection and returns the selected text", () => {
+    createEditor("<h1>Plan</h1><p>Ship on Friday</p>");
+    const from = positionOf("Friday");
+    editor.commands.setTextSelection({ from, to: from + 6 });
+
+    expect(refFor().addPageCommentToSelection("c1")).toBe("Friday");
+    expect(refFor().getPageCommentIds()).toEqual(["c1"]);
+  });
+
+  it("returns null where a comment cannot be anchored", () => {
+    createEditor("<pre><code>const a = 1;</code></pre>");
+    editor.commands.setTextSelection({ from: 1, to: 6 });
+
+    expect(refFor().addPageCommentToSelection("c1")).toBeNull();
+  });
+
+  it("reports anchored ids now and again when they change", () => {
+    createEditor("<p>keep drop</p>");
+    comment("drop", "c1");
+    const seen: string[][] = [];
+    const unsubscribe = refFor().onPageCommentIdsChange((ids) => seen.push(ids));
+    const from = positionOf("drop");
+
+    editor.commands.deleteRange({ from, to: from + 4 });
+    editor.commands.insertContentAt(1, "x");
+    unsubscribe();
+
+    // the edit that kept the set unchanged does not report again
+    expect(seen).toEqual([["c1"], []]);
+  });
+
+  it("only highlights and reports threads the app knows about", () => {
+    createEditor("<p>alpha beta</p>");
+    comment("alpha", "known");
+    comment("beta", "abandoned-draft");
+    const onClick = vi.fn();
+    refFor().setPageCommentHandlers({ onClick, onCreateFromSelection: null });
+
+    refFor().setPageCommentState({ activeId: null, resolvedIds: [], threadIds: ["known"] });
+    const draft = [...editor.view.dom.querySelectorAll("span[data-comment-id]")].find(
+      (span) => span.textContent === "beta"
+    ) as HTMLElement;
+    const event = new MouseEvent("click", { button: 0 });
+    Object.defineProperty(event, "target", { value: draft });
+    editor.view.someProp("handleClick", (handler) => handler(editor.view, positionOf("beta") + 1, event));
+
+    expect(editor.view.dom.querySelector(".page-comment-mark--open")?.textContent).toBe("alpha");
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("does nothing on an editor without the comment mark", () => {
+    editor = new Editor({ element: document.createElement("div"), content: "<p>x</p>", extensions: [StarterKit] });
+
+    expect(getPageCommentRefHelpers(editor).addPageCommentToSelection("c1")).toBeNull();
+    expect(getPageCommentRefHelpers(editor).getPageCommentIds()).toEqual([]);
   });
 });
