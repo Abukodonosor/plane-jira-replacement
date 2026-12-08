@@ -326,13 +326,23 @@ class PageViewSet(BaseViewSet):
             if not is_visible_sibling:
                 return Response({"error": "Page to place after not found"}, status=status.HTTP_400_BAD_REQUEST)
 
-        with transaction.atomic():
-            sort_order = sort_order_after(project_id, parent_id, page.pk, after_id)
-            # update(), not save(): reordering is not an edit of the page, keep updated_at
-            Page.objects.filter(pk=page.pk).update(parent_id=parent_id, sort_order=sort_order)
+        try:
+            with transaction.atomic():
+                sort_order, renumbered = sort_order_after(project_id, parent_id, page.pk, after_id)
+                # update(), not save(): reordering is not an edit of the page, keep updated_at
+                Page.objects.filter(pk=page.pk).update(parent_id=parent_id, sort_order=sort_order)
+        except ValueError:
+            # the neighbour moved elsewhere between the check above and the lock
+            return Response({"error": "Page to place after not found"}, status=status.HTTP_400_BAD_REQUEST)
 
         return Response(
-            {"id": str(page.pk), "parent": str(parent_id) if parent_id else None, "sort_order": sort_order},
+            {
+                "id": str(page.pk),
+                "parent": str(parent_id) if parent_id else None,
+                "sort_order": sort_order,
+                # siblings got new numbers (same order): the client should reload them
+                "renumbered": renumbered,
+            },
             status=status.HTTP_200_OK,
         )
 

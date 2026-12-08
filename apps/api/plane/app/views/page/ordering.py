@@ -62,9 +62,11 @@ def _between(previous, following):
 def sort_order_after(project_id, parent_id, page_id, after_id):
     """
     The sort_order that puts page_id right after after_id among the children of parent_id
-    (first when after_id is None). Must run inside a transaction; it locks the group.
+    (first when after_id is None), and whether the group had to be renumbered for it. Must
+    run inside a transaction; it locks the group.
     """
-    assert transaction.get_connection().in_atomic_block, "sort_order_after needs a transaction"
+    if not transaction.get_connection().in_atomic_block:
+        raise RuntimeError("sort_order_after must run inside a transaction")
     siblings = _siblings(project_id, parent_id, exclude_id=page_id, lock=True)
     index = next((i for i, s in enumerate(siblings) if s.id == after_id), None) if after_id else -1
     if index is None:
@@ -72,10 +74,12 @@ def sort_order_after(project_id, parent_id, page_id, after_id):
 
     previous = siblings[index] if index >= 0 else None
     following = siblings[index + 1] if index + 1 < len(siblings) else None
+    renumbered = False
     if previous is not None and following is not None:
         if following.sort_order - previous.sort_order < MIN_SORT_ORDER_GAP:
             _renumber(siblings)
-    return _between(previous, following)
+            renumbered = True
+    return _between(previous, following), renumbered
 
 
 def sort_order_at_end(project_id, parent_id, exclude_id=None):

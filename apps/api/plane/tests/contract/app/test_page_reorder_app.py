@@ -91,6 +91,8 @@ class TestManualOrder:
         response = _reorder(session_client, workspace, project, pages["c"], after=None)
 
         assert response.status_code == status.HTTP_200_OK
+        # a free spot needs no renumbering
+        assert response.json()["renumbered"] is False
         assert _order(session_client, workspace, project) == ["c", "a", "b"]
 
     def test_move_after_a_sibling(self, session_client, workspace, project, pages):
@@ -257,7 +259,8 @@ class TestPrivatePagesInTheOrder:
         assert _order(session_client, workspace, project) == ["a", "c", "b"]
         assert _order(_client(owner), workspace, project) == ["a", "c", "hidden", "b"]
         # nothing about the hidden page comes back
-        assert set(response.json()) == {"id", "parent", "sort_order"}
+        assert set(response.json()) == {"id", "parent", "sort_order", "renumbered"}
+        assert response.json()["renumbered"] is True
         assert str(hidden.id) not in response.content.decode()
 
     def test_owner_can_reorder_own_private_page(self, workspace, project, pages):
