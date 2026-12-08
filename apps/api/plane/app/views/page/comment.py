@@ -204,8 +204,9 @@ class PageCommentDetailEndpoint(BaseAPIView):
             return error
 
         with transaction.atomic():
-            # deleting a comment removes its text everywhere, history included
-            PageCommentEdit.all_objects.filter(comment=comment).delete(soft=False)
+            # deleting a comment removes its text everywhere: history rows are hard-deleted
+            # (all_objects is the plain manager, so this bypasses soft deletion)
+            PageCommentEdit.all_objects.filter(comment=comment).delete()
             if comment.parent_id is None and comment.replies.exists():
                 comment.comment_html = ""
                 comment.comment_json = {}
