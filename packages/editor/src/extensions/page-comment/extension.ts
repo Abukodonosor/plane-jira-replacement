@@ -104,11 +104,12 @@ export const PageCommentExtension = PageCommentMarkConfig.extend<unknown, PageCo
           .filter((id) => !storage.threadIds || storage.threadIds.has(id));
         if (ids.length === 0) return;
         const open = ids.filter((id) => !storage.resolvedIds.has(id));
+        // the thread being looked at is highlighted even when resolved, so it can be found
         const className =
-          open.length === 0
-            ? "page-comment-mark--resolved"
-            : storage.activeId && open.includes(storage.activeId)
-              ? "page-comment-mark--active"
+          storage.activeId && ids.includes(storage.activeId)
+            ? "page-comment-mark--active"
+            : open.length === 0
+              ? "page-comment-mark--resolved"
               : "page-comment-mark--open";
         decorations.push(Decoration.inline(pos, pos + node.nodeSize, { class: className }));
       });

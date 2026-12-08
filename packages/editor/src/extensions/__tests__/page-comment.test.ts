@@ -133,6 +133,17 @@ describe("page comment mark", () => {
     expect(getPageCommentIds(editor.state.doc).size).toBe(0);
   });
 
+  it("highlights a resolved thread while it is the one being looked at", () => {
+    createEditor("<p>alpha</p>");
+    comment("alpha", "c1");
+
+    editor.storage.pageComment.resolvedIds = new Set(["c1"]);
+    editor.storage.pageComment.activeId = "c1";
+    editor.commands.refreshPageCommentDecorations();
+
+    expect(editor.view.dom.querySelector(".page-comment-mark--active")?.textContent).toBe("alpha");
+  });
+
   it("does not carry a comment along when commented text is pasted", () => {
     createEditor("<p>start end</p>");
     comment("start", "c1");
