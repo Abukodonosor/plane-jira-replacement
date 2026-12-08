@@ -34,7 +34,7 @@ export interface IPageCommentStore {
   anchoredIdsByPageId: Record<string, string[] | undefined>;
   draftAnchorByPageId: Record<string, TPageCommentDraftAnchor | null>;
   // helpers
-  getThreads: (pageId: string, anchoredIds?: Set<string>) => TPageCommentThread[];
+  getThreads: (pageId: string) => TPageCommentThread[];
   getFilteredThreads: (pageId: string, anchoredIds?: Set<string>) => TPageCommentThread[];
   getThreadIdByAnchorId: (pageId: string, anchorId: string) => string | undefined;
   // actions
@@ -93,13 +93,17 @@ export class PageCommentStore implements IPageCommentStore {
     set(this.commentsByPageId, [pageId, comment.id], comment);
   };
 
-  getThreads = computedFn((pageId: string, anchoredIds?: Set<string>) =>
-    groupPageCommentThreads(Object.values(this.commentsByPageId[pageId] ?? {}), anchoredIds)
+  // computedFn caches by argument list and needs the same number of arguments on every call
+  getThreads = computedFn((pageId: string) =>
+    groupPageCommentThreads(Object.values(this.commentsByPageId[pageId] ?? {}))
   );
 
-  getFilteredThreads = computedFn((pageId: string, anchoredIds?: Set<string>) =>
-    filterPageCommentThreads(this.getThreads(pageId, anchoredIds), this.filter)
-  );
+  // uncached: a page has few comments, and the anchored ids change with every edit anyway
+  getFilteredThreads = (pageId: string, anchoredIds?: Set<string>) =>
+    filterPageCommentThreads(
+      groupPageCommentThreads(Object.values(this.commentsByPageId[pageId] ?? {}), anchoredIds),
+      this.filter
+    );
 
   getThreadIdByAnchorId = computedFn(
     (pageId: string, anchorId: string) =>
