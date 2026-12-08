@@ -104,6 +104,12 @@ from .page import (
     PageBinaryUpdateSerializer,
     PageVersionDetailSerializer,
 )
+from .page_comment import (
+    PageCommentSerializer,
+    PageCommentCreateSerializer,
+    PageCommentUpdateSerializer,
+    PageCommentEditSerializer,
+)
 
 from .estimate import (
     EstimateSerializer,
