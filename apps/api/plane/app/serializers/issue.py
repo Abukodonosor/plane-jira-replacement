@@ -660,6 +660,48 @@ class IssueAttachmentLiteSerializer(DynamicBaseSerializer):
         read_only_fields = fields
 
 
+class IssueAttachmentWebhookSerializer(BaseSerializer):
+    """A work item attachment as sent in `issue_attachment` webhooks.
+
+    Metadata only: the storage key (`asset`) and every URL are left out on purpose, because a
+    webhook body ends up in third-party logs and chat tools. Receivers that need the file
+    download it through the API with their own key, which keeps Plane's access checks in front.
+    """
+
+    name = serializers.SerializerMethodField()
+    type = serializers.SerializerMethodField()
+    size = serializers.SerializerMethodField()
+    issue_detail = IssueProjectLiteSerializer(read_only=True, source="issue")
+    workspace_detail = WorkspaceLiteSerializer(read_only=True, source="workspace")
+
+    class Meta:
+        model = FileAsset
+        fields = [
+            "id",
+            "name",
+            "type",
+            "size",
+            "issue",
+            "project",
+            "workspace",
+            "created_by",
+            "created_at",
+            "issue_detail",
+            "workspace_detail",
+        ]
+        read_only_fields = fields
+
+    def get_name(self, obj):
+        return (obj.attributes or {}).get("name") or ""
+
+    def get_type(self, obj):
+        return (obj.attributes or {}).get("type") or ""
+
+    def get_size(self, obj):
+        size = (obj.attributes or {}).get("size") or obj.size
+        return int(size) if size else None
+
+
 class IssueReactionSerializer(BaseSerializer):
     actor_detail = UserLiteSerializer(read_only=True, source="actor")
 
