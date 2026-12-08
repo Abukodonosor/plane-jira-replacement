@@ -20,9 +20,9 @@ from plane.db.models import DeployBoard, FileAsset, Project
     "claimed_type, expected_disposition, expected_type",
     [
         ("image/png", "inline", "image/png"),
-        ("image/svg+xml", "attachment", None),
-        ("text/html", "attachment", None),
-        (None, "attachment", None),
+        ("image/svg+xml", "attachment", "application/octet-stream"),
+        ("text/html", "attachment", "application/octet-stream"),
+        (None, "attachment", "application/octet-stream"),
     ],
 )
 def test_static_asset_disposition_follows_allow_list(
@@ -60,7 +60,7 @@ def test_static_asset_disposition_follows_allow_list(
     "claimed_type, expected_disposition, expected_type",
     [
         ("image/png", "inline", "image/png"),
-        ("image/svg+xml", "attachment", None),
+        ("image/svg+xml", "attachment", "application/octet-stream"),
     ],
 )
 def test_spaces_asset_disposition_follows_allow_list(

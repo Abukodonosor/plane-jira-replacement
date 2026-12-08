@@ -7,6 +7,7 @@ from django.urls import path
 
 from plane.app.views import (
     PageViewSet,
+    PageAttachmentEndpoint,
     PageFavoriteViewSet,
     PagesDescriptionViewSet,
     PageVersionEndpoint,
@@ -35,6 +36,16 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/",
         PageViewSet.as_view({"get": "retrieve", "patch": "partial_update", "delete": "destroy"}),
         name="project-pages",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/attachments/",
+        PageAttachmentEndpoint.as_view(),
+        name="page-attachments",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/attachments/<uuid:pk>/",
+        PageAttachmentEndpoint.as_view(),
+        name="page-attachment",
     ),
     # manual order in the page tree
     path(
