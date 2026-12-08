@@ -79,3 +79,53 @@ class PageCommentEdit(ProjectBaseModel):
 
     def __str__(self):
         return f"{self.comment_id} @ {self.created_at}"
+
+
+class PageCommentMention(ProjectBaseModel):
+    """A person @mentioned in a page comment. Taken from the comment's HTML on every save."""
+
+    comment = models.ForeignKey(PageComment, on_delete=models.CASCADE, related_name="mentions")
+    mentioned_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="page_comment_mentions"
+    )
+
+    class Meta:
+        verbose_name = "Page Comment Mention"
+        verbose_name_plural = "Page Comment Mentions"
+        db_table = "page_comment_mentions"
+        ordering = ("created_at",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=["comment", "mentioned_user"],
+                condition=models.Q(deleted_at__isnull=True),
+                name="page_comment_mention_unique_when_deleted_at_null",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.comment_id} @{self.mentioned_user_id}"
+
+
+class PageCommentThreadEvent(ProjectBaseModel):
+    """
+    One resolve or reopen of a thread, kept so its history shows every round rather than only
+    the current state (which stays on PageComment.resolved_at for quick filtering).
+    """
+
+    RESOLVED = "resolved"
+    REOPENED = "reopened"
+
+    thread = models.ForeignKey(PageComment, on_delete=models.CASCADE, related_name="thread_events")
+    event = models.CharField(max_length=20, choices=((RESOLVED, "Resolved"), (REOPENED, "Reopened")))
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="page_comment_thread_events"
+    )
+
+    class Meta:
+        verbose_name = "Page Comment Thread Event"
+        verbose_name_plural = "Page Comment Thread Events"
+        db_table = "page_comment_thread_events"
+        ordering = ("created_at",)
+
+    def __str__(self):
+        return f"{self.thread_id} {self.event}"
