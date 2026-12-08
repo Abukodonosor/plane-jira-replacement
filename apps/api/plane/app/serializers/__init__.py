@@ -78,6 +78,7 @@ from .issue import (
     IssueDetailSerializer,
     IssueReactionLiteSerializer,
     IssueAttachmentLiteSerializer,
+    IssueAttachmentWebhookSerializer,
     IssueLinkLiteSerializer,
     IssueVersionDetailSerializer,
     IssueDescriptionVersionDetailSerializer,

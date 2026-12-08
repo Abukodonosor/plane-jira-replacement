@@ -34,8 +34,10 @@ from plane.api.serializers import (
     UserLiteSerializer,
     IntakeIssueSerializer,
 )
+from plane.app.serializers import IssueAttachmentWebhookSerializer
 from plane.db.models import (
     Cycle,
+    FileAsset,
     CycleIssue,
     Issue,
     IssueComment,
@@ -65,6 +67,7 @@ SERIALIZER_MAPPER = {
     "issue_comment": IssueCommentSerializer,
     "user": UserLiteSerializer,
     "intake_issue": IntakeIssueSerializer,
+    "issue_attachment": IssueAttachmentWebhookSerializer,
 }
 
 MODEL_MAPPER = {
@@ -77,6 +80,7 @@ MODEL_MAPPER = {
     "issue_comment": IssueComment,
     "user": User,
     "intake_issue": IntakeIssue,
+    "issue_attachment": FileAsset,
 }
 
 
@@ -446,7 +450,9 @@ def webhook_activity(
         if event == "project":
             webhooks = webhooks.filter(project=True)
 
-        if event == "issue":
+        # Attachments go to webhooks subscribed to work items: an attachment is part of the work
+        # item, and reusing that flag needs no new webhook setting (or migration).
+        if event in ("issue", "issue_attachment"):
             webhooks = webhooks.filter(issue=True)
 
         if event == "module" or event == "module_issue":

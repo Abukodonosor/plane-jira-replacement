@@ -22,6 +22,7 @@ import { LiteTextEditor } from "@/components/editor/lite-text";
 // local imports
 import { CommentReactions } from "../comment-reaction";
 import { CommentCardEditForm } from "./edit-form";
+import type { TCommentAttachmentUpload } from "../use-comment-file-attachments";
 import { EmojiReactionButton, EmojiReactionPicker } from "@plane/blocks/emoji-reaction";
 import { useMember } from "@/hooks/store/use-member";
 
@@ -41,6 +42,7 @@ export type TCommentCardDisplayProps = {
   renderQuickActions?: () => ReactNode;
   /** Draw the timeline rail down to the next entry. */
   showConnector?: boolean;
+  uploadAttachment?: TCommentAttachmentUpload;
 };
 
 export const CommentCardDisplay = observer(function CommentCardDisplay(props: TCommentCardDisplayProps) {
@@ -58,6 +60,7 @@ export const CommentCardDisplay = observer(function CommentCardDisplay(props: TC
     renderFooter,
     renderQuickActions,
     showConnector = true,
+    uploadAttachment,
   } = props;
   // states
   const [isHighlighted, setIsHighlighted] = useState(false);
@@ -172,6 +175,7 @@ export const CommentCardDisplay = observer(function CommentCardDisplay(props: TC
             projectId={projectId}
             workspaceId={workspaceId}
             workspaceSlug={workspaceSlug}
+            uploadAttachment={uploadAttachment}
           />
         ) : (
           <LiteTextEditor

@@ -21,6 +21,8 @@ export * from "@/helpers/yjs-utils";
 
 export { CORE_EXTENSIONS } from "@/constants/extension";
 export { ADDITIONAL_EXTENSIONS } from "@/constants/extensions";
+// image types the editor embeds; anything else pasted into a comment becomes an attachment
+export { ACCEPTED_IMAGE_MIME_TYPES } from "@/constants/config";
 
 // types
 export * from "@/types";
