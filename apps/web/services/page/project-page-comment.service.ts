@@ -7,6 +7,8 @@
 import { API_BASE_URL } from "@plane/constants";
 import type {
   TPageComment,
+  TPageCommentActivity,
+  TPageCommentMentionable,
   TPageCommentCreatePayload,
   TPageCommentEdit,
   TPageCommentUpdatePayload,
@@ -77,6 +79,27 @@ export class ProjectPageCommentService extends APIService {
 
   async reopen(workspaceSlug: string, projectId: string, pageId: string, commentId: string): Promise<TPageComment> {
     return this.delete(this.url(workspaceSlug, projectId, pageId, commentId, "resolve/"))
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  async fetchActivity(
+    workspaceSlug: string,
+    projectId: string,
+    pageId: string,
+    threadId: string
+  ): Promise<TPageCommentActivity[]> {
+    return this.get(this.url(workspaceSlug, projectId, pageId, threadId, "activity/"))
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  async fetchMentionable(workspaceSlug: string, projectId: string, pageId: string): Promise<TPageCommentMentionable[]> {
+    return this.get(`${this.url(workspaceSlug, projectId, pageId)}mentionable/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

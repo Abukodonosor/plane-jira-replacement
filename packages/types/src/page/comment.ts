@@ -22,8 +22,31 @@ export type TPageComment = {
   anchor_id: string | null;
   /** the text that was commented on, kept for when that text is later deleted */
   anchor_text: string;
+  /** people @mentioned in this comment */
+  mention_ids: string[];
   created_at: string;
   updated_at: string;
+};
+
+/** one step in a thread's history, oldest first */
+export type TPageCommentActivity = {
+  type: "created" | "replied" | "edited" | "removed" | "resolved" | "reopened";
+  comment_id: string;
+  /** null when not shown, e.g. the author of a removed thread starter */
+  actor: string | null;
+  at: string;
+  /** for "edited": the text the edit replaced */
+  previous_html?: string;
+};
+
+/** someone the @mention picker offers; only those with access can be tagged */
+export type TPageCommentMentionable = {
+  id: string;
+  display_name: string;
+  first_name: string;
+  last_name: string;
+  avatar_url: string | null;
+  can_access: boolean;
 };
 
 export type TPageCommentEdit = {

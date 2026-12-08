@@ -10,6 +10,8 @@ import { computedFn } from "mobx-utils";
 // plane imports
 import type {
   TPageComment,
+  TPageCommentActivity,
+  TPageCommentMentionable,
   TPageCommentCreatePayload,
   TPageCommentEdit,
   TPageCommentUpdatePayload,
@@ -37,6 +39,10 @@ export interface IPageCommentStore {
   getThreads: (pageId: string) => TPageCommentThread[];
   getFilteredThreads: (pageId: string, anchoredIds?: Set<string>) => TPageCommentThread[];
   getThreadIdByAnchorId: (pageId: string, anchorId: string) => string | undefined;
+  getThreadCounts: (pageId: string) => { open: number; resolved: number };
+  mentionableByPageId: Record<string, TPageCommentMentionable[] | undefined>;
+  fetchMentionable: (pageId: string) => Promise<TPageCommentMentionable[]>;
+  fetchActivity: (pageId: string, threadId: string) => Promise<TPageCommentActivity[]>;
   // actions
   setFilter: (filter: TPageCommentThreadFilter) => void;
   setActiveThread: (pageId: string, threadId: string | null) => void;
@@ -58,6 +64,7 @@ export class PageCommentStore implements IPageCommentStore {
   filter: TPageCommentThreadFilter = "open";
   anchoredIdsByPageId: Record<string, string[] | undefined> = {};
   draftAnchorByPageId: Record<string, TPageCommentDraftAnchor | null> = {};
+  mentionableByPageId: Record<string, TPageCommentMentionable[] | undefined> = {};
   // service
   private service = new ProjectPageCommentService();
 
@@ -69,6 +76,7 @@ export class PageCommentStore implements IPageCommentStore {
       filter: observable.ref,
       anchoredIdsByPageId: observable,
       draftAnchorByPageId: observable,
+      mentionableByPageId: observable,
       setFilter: action,
       setActiveThread: action,
       setAnchoredIds: action,
@@ -109,6 +117,27 @@ export class PageCommentStore implements IPageCommentStore {
     (pageId: string, anchorId: string) =>
       Object.values(this.commentsByPageId[pageId] ?? {}).find((comment) => comment.anchor_id === anchorId)?.id
   );
+
+  getThreadCounts = computedFn((pageId: string) => {
+    const threads = this.getThreads(pageId);
+    const resolved = threads.filter((thread) => thread.isResolved).length;
+    return { open: threads.length - resolved, resolved };
+  });
+
+  /** who the mention picker offers on a page; loaded once per page, when first needed */
+  fetchMentionable = async (pageId: string) => {
+    const cached = this.mentionableByPageId[pageId];
+    if (cached) return cached;
+    const { workspaceSlug, projectId } = this.route;
+    const people = await this.service.fetchMentionable(workspaceSlug, projectId, pageId);
+    runInAction(() => set(this.mentionableByPageId, [pageId], people));
+    return people;
+  };
+
+  fetchActivity = async (pageId: string, threadId: string) => {
+    const { workspaceSlug, projectId } = this.route;
+    return this.service.fetchActivity(workspaceSlug, projectId, pageId, threadId);
+  };
 
   setFilter = (filter: TPageCommentThreadFilter) => {
     this.filter = filter;

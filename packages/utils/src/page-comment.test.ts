@@ -6,7 +6,12 @@
 
 import { describe, expect, it } from "vitest";
 import type { TPageComment } from "@plane/types";
-import { filterPageCommentThreads, groupPageCommentThreads, plainTextToCommentHtml } from "./page-comment";
+import {
+  filterPageCommentThreads,
+  getMentionQuery,
+  groupPageCommentThreads,
+  plainTextToCommentHtml,
+} from "./page-comment";
 
 const comment = (id: string, created_at: string, fields: Partial<TPageComment> = {}): TPageComment => ({
   id,
@@ -89,5 +94,46 @@ describe("plainTextToCommentHtml", () => {
 
   it("returns nothing for blank input", () => {
     expect(plainTextToCommentHtml(" \n \n")).toBe("");
+  });
+});
+
+describe("plainTextToCommentHtml with mentions", () => {
+  it("wraps picked people as mentions and escapes the rest", () => {
+    const html = plainTextToCommentHtml("ask @dana smith & @dana <now>", [
+      { userId: "u1", label: "@dana" },
+      { userId: "u2", label: "@dana smith" },
+    ]);
+
+    expect(html).toBe(
+      '<p>ask <span data-mention-user-id="u2">@dana smith</span> &amp; <span data-mention-user-id="u1">@dana</span> &lt;now&gt;</p>'
+    );
+  });
+
+  it("leaves typed lookalikes as text", () => {
+    expect(plainTextToCommentHtml("hi @omar", [{ userId: "u1", label: "@dana" }])).toBe("<p>hi @omar</p>");
+  });
+
+  it("does not let a label inject markup", () => {
+    expect(plainTextToCommentHtml('@x"><b>', [{ userId: 'u"1', label: '@x"><b>' }])).toBe(
+      '<p><span data-mention-user-id="u&quot;1">@x&quot;&gt;&lt;b&gt;</span></p>'
+    );
+  });
+});
+
+describe("getMentionQuery", () => {
+  it.each([
+    ["hello @da", 9, { start: 6, query: "da" }],
+    ["@", 1, { start: 0, query: "" }],
+    ["line\n@om", 8, { start: 5, query: "om" }],
+  ])("finds the query in %j", (text, caret, expected) => {
+    expect(getMentionQuery(text, caret)).toEqual(expected);
+  });
+
+  it.each([
+    ["email@example.com", 17],
+    ["@dana done", 10],
+    ["no mention", 10],
+  ])("ignores %j", (text, caret) => {
+    expect(getMentionQuery(text, caret)).toBeNull();
   });
 });
