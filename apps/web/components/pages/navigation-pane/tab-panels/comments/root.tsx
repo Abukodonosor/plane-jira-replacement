@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect } from "react";
+import { useMemo } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
@@ -22,39 +22,66 @@ import { PageCommentThreadCard } from "./thread";
 
 type Props = {
   page: TPageInstance;
-  /** comment mark ids present in the page, once known; used to spot threads whose text is gone */
-  anchoredIds?: Set<string>;
-  onFocusAnchor?: (anchorId: string) => void;
-  onThreadDeleted?: (anchorId: string) => void;
 };
 
 const FILTERS: TPageCommentThreadFilter[] = ["open", "resolved", "all"];
 
 export const PageNavigationPaneCommentsTabPanel = observer(function PageNavigationPaneCommentsTabPanel(props: Props) {
-  const { page, anchoredIds, onFocusAnchor, onThreadDeleted } = props;
+  const { page } = props;
   const { t } = useTranslation();
   const store = usePageComments();
   const pageId = page.id;
   // Same rule the server applies to writing comments: the people who can change the page.
   const canWrite = page.isContentEditable;
 
-  useEffect(() => {
-    if (!pageId) return;
-    store
-      .fetchComments(pageId)
-      .catch(() =>
-        setToast({ type: "error", title: "Error!", message: t("page_navigation_pane.tabs.comments.error") })
-      );
-  }, [pageId, store, t]);
+  // comments are loaded by the page's inline comments bridge, which also reports these ids
+  const editorRef = page.editor.editorRef;
+  const anchoredIdList = pageId ? store.anchoredIdsByPageId[pageId] : undefined;
+  const anchoredIds = useMemo(() => (anchoredIdList ? new Set(anchoredIdList) : undefined), [anchoredIdList]);
+  const showError = () =>
+    setToast({ type: "error", title: "Error!", message: t("page_navigation_pane.tabs.comments.error") });
 
   if (!pageId) return null;
   const threads = store.getFilteredThreads(pageId, anchoredIds);
   const hasAnyThread = store.getThreads(pageId).length > 0;
   const activeThreadId = store.activeThreadIdByPageId[pageId] ?? null;
+  const draft = canWrite ? store.draftAnchorByPageId[pageId] : null;
+
+  const discardDraft = () => {
+    if (!draft) return;
+    editorRef?.removePageComment(draft.anchorId);
+    store.setDraftAnchor(pageId, null);
+  };
 
   return (
     <div className="flex size-full flex-col gap-3 overflow-hidden">
       <div className="flex flex-col gap-3 px-4">
+        {draft && (
+          <div className="flex flex-col gap-2 rounded-md border border-accent-strong p-3">
+            <blockquote className="line-clamp-3 border-l-2 border-accent-strong pl-2 text-caption-sm-regular text-secondary">
+              {draft.text}
+            </blockquote>
+            <PageCommentComposer
+              placeholder={t("page_navigation_pane.tabs.comments.placeholder")}
+              submitLabel={t("page_navigation_pane.tabs.comments.submit")}
+              onCancel={discardDraft}
+              onSubmit={async (commentHtml) => {
+                try {
+                  const comment = await store.createComment(pageId, {
+                    comment_html: commentHtml,
+                    anchor_id: draft.anchorId,
+                    anchor_text: draft.text,
+                  });
+                  store.setDraftAnchor(pageId, null);
+                  store.setActiveThread(pageId, comment.id);
+                  if (store.filter === "resolved") store.setFilter("open");
+                } catch {
+                  showError();
+                }
+              }}
+            />
+          </div>
+        )}
         {canWrite ? (
           <PageCommentComposer
             placeholder={t("page_navigation_pane.tabs.comments.placeholder")}
@@ -65,7 +92,7 @@ export const PageNavigationPaneCommentsTabPanel = observer(function PageNavigati
                 store.setActiveThread(pageId, comment.id);
                 if (store.filter === "resolved") store.setFilter("open");
               } catch {
-                setToast({ type: "error", title: "Error!", message: t("page_navigation_pane.tabs.comments.error") });
+                showError();
               }
             }}
           />
@@ -101,8 +128,8 @@ export const PageNavigationPaneCommentsTabPanel = observer(function PageNavigati
               thread={thread}
               canWrite={canWrite}
               isActive={thread.root.id === activeThreadId}
-              onFocusAnchor={onFocusAnchor}
-              onThreadDeleted={onThreadDeleted}
+              onFocusAnchor={(anchorId) => editorRef?.scrollToPageComment(anchorId)}
+              onThreadDeleted={(anchorId) => editorRef?.removePageComment(anchorId)}
             />
           ))}
         </div>

@@ -21,6 +21,7 @@ import type { TPageInstance } from "@/store/pages/base-page";
 import { Banner } from "@makeplane/propel/components/banner";
 // local imports
 import { PageNavigationPaneRoot } from "../navigation-pane";
+import { PageInlineCommentsBridge } from "./inline-comments-bridge";
 import { PageVersionsOverlay } from "../version";
 import { PagesVersionEditor } from "../version/editor";
 import { PageEditorBody } from "./editor-body";
@@ -195,6 +196,7 @@ export const PageRoot = observer(function PageRoot(props: TPageRootProps) {
           />
         </div>
       </div>
+      <PageInlineCommentsBridge page={page} />
       <PageNavigationPaneRoot
         storeType={storeType}
         handleClose={handleCloseNavigationPane}

@@ -21,12 +21,18 @@ import { ProjectPageCommentService } from "@/services/page";
 // store
 import type { CoreRootStore } from "../root.store";
 
+/** An inline thread being written: its mark is already in the page, the comment is not posted yet. */
+export type TPageCommentDraftAnchor = { anchorId: string; text: string };
+
 export interface IPageCommentStore {
   // observables
   commentsByPageId: Record<string, Record<string, TPageComment>>; // pageId => commentId => comment
   isLoadingByPageId: Record<string, boolean>;
   activeThreadIdByPageId: Record<string, string | null>;
   filter: TPageCommentThreadFilter;
+  /** comment mark ids currently in each page's document, once the editor reported them */
+  anchoredIdsByPageId: Record<string, string[] | undefined>;
+  draftAnchorByPageId: Record<string, TPageCommentDraftAnchor | null>;
   // helpers
   getThreads: (pageId: string, anchoredIds?: Set<string>) => TPageCommentThread[];
   getFilteredThreads: (pageId: string, anchoredIds?: Set<string>) => TPageCommentThread[];
@@ -34,6 +40,8 @@ export interface IPageCommentStore {
   // actions
   setFilter: (filter: TPageCommentThreadFilter) => void;
   setActiveThread: (pageId: string, threadId: string | null) => void;
+  setAnchoredIds: (pageId: string, anchorIds: string[]) => void;
+  setDraftAnchor: (pageId: string, draft: TPageCommentDraftAnchor | null) => void;
   fetchComments: (pageId: string) => Promise<void>;
   createComment: (pageId: string, payload: TPageCommentCreatePayload) => Promise<TPageComment>;
   updateComment: (pageId: string, commentId: string, payload: TPageCommentUpdatePayload) => Promise<void>;
@@ -48,6 +56,8 @@ export class PageCommentStore implements IPageCommentStore {
   isLoadingByPageId: Record<string, boolean> = {};
   activeThreadIdByPageId: Record<string, string | null> = {};
   filter: TPageCommentThreadFilter = "open";
+  anchoredIdsByPageId: Record<string, string[] | undefined> = {};
+  draftAnchorByPageId: Record<string, TPageCommentDraftAnchor | null> = {};
   // service
   private service = new ProjectPageCommentService();
 
@@ -57,8 +67,12 @@ export class PageCommentStore implements IPageCommentStore {
       isLoadingByPageId: observable,
       activeThreadIdByPageId: observable,
       filter: observable.ref,
+      anchoredIdsByPageId: observable,
+      draftAnchorByPageId: observable,
       setFilter: action,
       setActiveThread: action,
+      setAnchoredIds: action,
+      setDraftAnchor: action,
       fetchComments: action,
       createComment: action,
       updateComment: action,
@@ -98,6 +112,14 @@ export class PageCommentStore implements IPageCommentStore {
 
   setActiveThread = (pageId: string, threadId: string | null) => {
     set(this.activeThreadIdByPageId, [pageId], threadId);
+  };
+
+  setAnchoredIds = (pageId: string, anchorIds: string[]) => {
+    set(this.anchoredIdsByPageId, [pageId], anchorIds);
+  };
+
+  setDraftAnchor = (pageId: string, draft: TPageCommentDraftAnchor | null) => {
+    set(this.draftAnchorByPageId, [pageId], draft);
   };
 
   fetchComments = async (pageId: string) => {
