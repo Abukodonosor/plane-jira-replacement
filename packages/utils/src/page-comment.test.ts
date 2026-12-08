@@ -1,0 +1,83 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { describe, expect, it } from "vitest";
+import type { TPageComment } from "@plane/types";
+import { filterPageCommentThreads, groupPageCommentThreads } from "./page-comment";
+
+const comment = (id: string, created_at: string, fields: Partial<TPageComment> = {}): TPageComment => ({
+  id,
+  page: "p",
+  parent: null,
+  actor: "u",
+  comment_html: `<p>${id}</p>`,
+  comment_json: {},
+  edited_at: null,
+  edit_count: 0,
+  is_removed: false,
+  resolved_at: null,
+  resolved_by: null,
+  anchor_id: null,
+  anchor_text: "",
+  created_at,
+  updated_at: created_at,
+  ...fields,
+});
+
+describe("groupPageCommentThreads", () => {
+  it("groups replies under their thread, oldest first at both levels", () => {
+    const threads = groupPageCommentThreads([
+      comment("r2", "2026-01-04", { parent: "b" }),
+      comment("b", "2026-01-02"),
+      comment("a", "2026-01-01"),
+      comment("r1", "2026-01-03", { parent: "b" }),
+    ]);
+
+    expect(threads.map((t) => t.root.id)).toEqual(["a", "b"]);
+    expect(threads[1].replies.map((r) => r.id)).toEqual(["r1", "r2"]);
+  });
+
+  it("drops replies whose thread is gone", () => {
+    expect(groupPageCommentThreads([comment("r", "2026-01-01", { parent: "missing" })])).toEqual([]);
+  });
+
+  it("reports inline threads whose text left the document as detached", () => {
+    const comments = [
+      comment("kept", "2026-01-01", { anchor_id: "m1" }),
+      comment("gone", "2026-01-02", { anchor_id: "m2" }),
+      comment("page-level", "2026-01-03"),
+    ];
+
+    const threads = groupPageCommentThreads(comments, new Set(["m1"]));
+
+    expect(threads.map((t) => [t.root.id, t.isDetached])).toEqual([
+      ["kept", false],
+      ["gone", true],
+      ["page-level", false],
+    ]);
+  });
+
+  it("does not call anything detached before the document is known", () => {
+    const [thread] = groupPageCommentThreads([comment("a", "2026-01-01", { anchor_id: "m1" })]);
+
+    expect(thread.isDetached).toBe(false);
+  });
+});
+
+describe("filterPageCommentThreads", () => {
+  const threads = groupPageCommentThreads([
+    comment("open", "2026-01-01"),
+    comment("done", "2026-01-02", { resolved_at: "2026-01-03" }),
+  ]);
+
+  it.each([
+    ["open", ["open"]],
+    ["resolved", ["done"]],
+    ["all", ["open", "done"]],
+  ] as const)("keeps %s threads", (filter, ids) => {
+    expect(filterPageCommentThreads(threads, filter).map((t) => t.root.id)).toEqual(ids);
+  });
+});
