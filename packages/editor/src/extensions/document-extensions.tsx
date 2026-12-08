@@ -6,7 +6,7 @@
 
 import type { HocuspocusProvider } from "@hocuspocus/provider";
 import type { AnyExtension } from "@tiptap/core";
-import { SlashCommands } from "@/extensions";
+import { PageCommentExtension, SlashCommands } from "@/extensions";
 // types
 import type { IEditorProps, TExtensions, TUserDetails } from "@/types";
 
@@ -25,6 +25,11 @@ export type TDocumentEditorAdditionalExtensionsRegistry = {
 };
 
 const extensionRegistry: TDocumentEditorAdditionalExtensionsRegistry[] = [
+  // always on: the schema must know the comment mark or collaborative sync would drop it
+  {
+    isEnabled: () => true,
+    getExtension: () => PageCommentExtension,
+  },
   {
     isEnabled: (disabledExtensions) => !disabledExtensions.includes("slash-commands"),
     getExtension: ({ disabledExtensions, flaggedExtensions }) =>
