@@ -92,8 +92,8 @@ ATTRIBUTES = {
         "type",
         "xmlns",
         # common editor data-* attributes seen in stored HTML
-        # (wildcards like data-* are NOT supported by nh3; we add known keys
-        # here and dynamically include all data-* seen in the input below)
+        # (wildcards like data-* are NOT supported by nh3, so every data-* attribute that must
+        # survive has to be listed here; anything else is stripped)
         "data-tight",
         "data-node-type",
         "data-type",
@@ -110,6 +110,9 @@ ATTRIBUTES = {
         "data-emoji-url",
         "data-logo-in-use",
         "data-block-type",
+        # page comments: the id an inline comment anchors to in the page, and @mentions
+        "data-comment-id",
+        "data-mention-user-id",
     },
     "a": {"href", "target"},
     # editor node/tag attributes
