@@ -31,6 +31,10 @@
     "epics": "史诗",
     "upgrade_plan": "升级计划",
     "plane_pro": "Plane Pro",
-    "business": "商业版"
+    "business": "商业版",
+    "page_tree": {
+      "project_pages": "{project} 中的页面",
+      "subpages": "{page} 的子页面"
+    }
   }
 }

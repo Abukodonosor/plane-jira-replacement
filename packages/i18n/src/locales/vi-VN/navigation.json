@@ -31,6 +31,10 @@
     "epics": "Epics",
     "upgrade_plan": "Nâng cấp gói",
     "plane_pro": "Plane Pro",
-    "business": "Doanh nghiệp"
+    "business": "Doanh nghiệp",
+    "page_tree": {
+      "project_pages": "Trang trong {project}",
+      "subpages": "Trang con của {page}"
+    }
   }
 }

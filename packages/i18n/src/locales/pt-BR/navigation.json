@@ -31,6 +31,10 @@
     "epics": "Épicos",
     "upgrade_plan": "Atualizar plano",
     "plane_pro": "Plane Pro",
-    "business": "Business"
+    "business": "Business",
+    "page_tree": {
+      "project_pages": "Páginas de {project}",
+      "subpages": "Subpáginas de {page}"
+    }
   }
 }

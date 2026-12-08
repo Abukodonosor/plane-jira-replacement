@@ -23,11 +23,17 @@ import type { EUserProjectRoles } from "@plane/types";
 // components
 import { ListItem, ListItemLabel } from "@makeplane/propel/components/list";
 import { ListItemLink } from "@makeplane/propel/elements/list";
+import { IconButton } from "@makeplane/propel/components/icon-button";
+import { ChevronRightOutline } from "@makeplane/propel/icons";
+import { cn } from "@plane/utils";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
+import { PAGES_ITEM_EXPANSION_ID, useSidebarPageTreeExpansion } from "@/hooks/pages/use-sidebar-page-tree-expansion";
+// local imports
+import { SidebarProjectPagesTree } from "./project-pages-tree";
 
 export type TNavigationItem = {
   name: string;
@@ -65,6 +71,8 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
     : undefined;
   const workItem = workItemId ? getIssueById(workItemId) : undefined;
   const project = getPartialProjectById(projectId);
+  const pageTreeExpansion = useSidebarPageTreeExpansion(workspaceSlug, projectId);
+  const isPagesTreeOpen = pageTreeExpansion.isExpanded(PAGES_ITEM_EXPANSION_ID);
   // handlers
   const handleProjectClick = () => {
     if (window.innerWidth < 768) {
@@ -77,12 +85,12 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
   };
 
   const baseNavigation = useCallback(
-    (workspaceSlug: string, projectId: string): TNavigationItem[] => [
+    (slug: string, id: string): TNavigationItem[] => [
       {
         i18n_key: "sidebar.work_items",
         key: "work_items",
         name: "Work items",
-        href: `/${workspaceSlug}/projects/${projectId}/issues`,
+        href: `/${slug}/projects/${id}/issues`,
         icon: WorkItemsOutline,
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
         shouldRender: true,
@@ -92,7 +100,7 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         i18n_key: "sidebar.cycles",
         key: "cycles",
         name: "Cycles",
-        href: `/${workspaceSlug}/projects/${projectId}/cycles`,
+        href: `/${slug}/projects/${id}/cycles`,
         icon: CyclesOutline,
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
         shouldRender: project?.cycle_view ?? false,
@@ -102,7 +110,7 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         i18n_key: "sidebar.modules",
         key: "modules",
         name: "Modules",
-        href: `/${workspaceSlug}/projects/${projectId}/modules`,
+        href: `/${slug}/projects/${id}/modules`,
         icon: ModuleOutline,
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
         shouldRender: project?.module_view ?? false,
@@ -112,7 +120,7 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         i18n_key: "sidebar.views",
         key: "views",
         name: "Views",
-        href: `/${workspaceSlug}/projects/${projectId}/views`,
+        href: `/${slug}/projects/${id}/views`,
         icon: ViewsOutline,
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
         shouldRender: project?.issue_views_view ?? false,
@@ -122,7 +130,7 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         i18n_key: "sidebar.pages",
         key: "pages",
         name: "Pages",
-        href: `/${workspaceSlug}/projects/${projectId}/pages`,
+        href: `/${slug}/projects/${id}/pages`,
         icon: PagesOutline,
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
         shouldRender: project?.page_view ?? false,
@@ -132,7 +140,7 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         i18n_key: "sidebar.intake",
         key: "intake",
         name: "Intake",
-        href: `/${workspaceSlug}/projects/${projectId}/intake`,
+        href: `/${slug}/projects/${id}/intake`,
         icon: IntakeOutline,
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
         shouldRender: project?.inbox_view ?? false,
@@ -144,18 +152,18 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
 
   // memoized navigation items and adding additional navigation items
   const navigationItemsMemo = useMemo(() => {
-    const navigationItems = (workspaceSlug: string, projectId: string): TNavigationItem[] => {
-      const navItems = baseNavigation(workspaceSlug, projectId);
+    const navigationItems = (slug: string, id: string): TNavigationItem[] => {
+      const navItems = baseNavigation(slug, id);
 
       if (additionalNavigationItems) {
-        navItems.push(...additionalNavigationItems(workspaceSlug, projectId));
+        navItems.push(...additionalNavigationItems(slug, id));
       }
 
       return navItems;
     };
 
     // sort navigation items by sortOrder
-    const sortedNavigationItems = navigationItems(workspaceSlug, projectId).sort(
+    const sortedNavigationItems = navigationItems(workspaceSlug, projectId).toSorted(
       (a, b) => (a.sortOrder || 0) - (b.sortOrder || 0)
     );
 
@@ -189,18 +197,57 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         const hasAccess = allowPermissions(item.access, EUserPermissionsLevel.PROJECT, workspaceSlug, project.id);
         if (!hasAccess) return null;
 
+        const link = (
+          <ListItemLink
+            href={item.href}
+            render={<Link href={item.href} />}
+            onClick={handleProjectClick}
+            // the Pages item stays highlighted only on the list; the tree highlights an open page
+            aria-current={
+              isActive(item) && !(item.key === "pages" && isPagesTreeOpen && pathname.split("/pages/")[1])
+                ? "page"
+                : undefined
+            }
+          >
+            <item.icon className={`size-4 flex-shrink-0 ${item.name === "Intake" ? "stroke-1" : "stroke-[1.5]"}`} />
+            <ListItemLabel>{t(item.i18n_key)}</ListItemLabel>
+          </ListItemLink>
+        );
+
+        if (item.key !== "pages")
+          return (
+            <ListItem key={item.key} density="compact">
+              {link}
+            </ListItem>
+          );
+
+        // Pages: the name opens the Pages list, the chevron only opens the tree beneath it
         return (
-          <ListItem key={item.key} density="compact">
-            <ListItemLink
-              href={item.href}
-              render={<Link href={item.href} />}
-              onClick={handleProjectClick}
-              aria-current={isActive(item) ? "page" : undefined}
-            >
-              <item.icon className={`size-4 flex-shrink-0 ${item.name === "Intake" ? "stroke-1" : "stroke-[1.5]"}`} />
-              <ListItemLabel>{t(item.i18n_key)}</ListItemLabel>
-            </ListItemLink>
-          </ListItem>
+          <React.Fragment key={item.key}>
+            <ListItem density="compact">
+              {link}
+              <IconButton
+                variant="ghost"
+                size="xs"
+                icon={
+                  <ChevronRightOutline
+                    className={cn("size-3.5 transition-transform", { "rotate-90": isPagesTreeOpen })}
+                  />
+                }
+                onClick={() => pageTreeExpansion.setExpanded(PAGES_ITEM_EXPANSION_ID, !isPagesTreeOpen)}
+                aria-expanded={isPagesTreeOpen}
+                aria-label={t("sidebar.page_tree.project_pages", { project: project.name })}
+              />
+            </ListItem>
+            {isPagesTreeOpen && (
+              <SidebarProjectPagesTree
+                workspaceSlug={workspaceSlug}
+                projectId={projectId}
+                expansion={pageTreeExpansion}
+                onNavigate={handleProjectClick}
+              />
+            )}
+          </React.Fragment>
         );
       })}
     </>

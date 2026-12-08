@@ -31,6 +31,10 @@
     "epics": "Epiky",
     "upgrade_plan": "Apgrejd plán",
     "plane_pro": "Plejn Pro",
-    "business": "Biznis"
+    "business": "Biznis",
+    "page_tree": {
+      "project_pages": "Stránky v projekte {project}",
+      "subpages": "Podstránky stránky {page}"
+    }
   }
 }

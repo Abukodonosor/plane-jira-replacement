@@ -31,6 +31,10 @@
     "epics": "Epiky",
     "upgrade_plan": "Plán upgradu",
     "plane_pro": "Plane Pro",
-    "business": "Byznys"
+    "business": "Byznys",
+    "page_tree": {
+      "project_pages": "Stránky v projektu {project}",
+      "subpages": "Podstránky stránky {page}"
+    }
   }
 }
