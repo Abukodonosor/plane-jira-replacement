@@ -84,6 +84,7 @@ from plane.db.models import (
 )
 from plane.settings.storage import S3Storage
 from plane.utils.path_validator import sanitize_filename
+from plane.utils.file_types import declared_content_type, file_too_large_message, storage_content_type
 from plane.utils.order_queryset import (
     ACTIVITY_ORDER_BY_ALLOWLIST,
     ISSUE_ORDER_BY_ALLOWLIST,
@@ -2059,13 +2060,16 @@ class IssueAttachmentListCreateAPIEndpoint(BaseAPIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        size_limit = min(size, settings.FILE_SIZE_LIMIT)
-
-        if not type or type not in settings.ATTACHMENT_MIME_TYPES:
+        if size > settings.FILE_SIZE_LIMIT:
             return Response(
-                {"error": "Invalid file type.", "status": False},
+                {"error": file_too_large_message(), "status": False},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        size_limit = size
+
+        # Any file type is accepted: the reported type is only a label, and the file is stored
+        # (and later served) with a safe type, see plane.utils.file_types.
+        type = declared_content_type(type)
 
         # Get the workspace
         workspace = Workspace.objects.get(slug=slug)
@@ -2118,7 +2122,9 @@ class IssueAttachmentListCreateAPIEndpoint(BaseAPIView):
         # Get the presigned URL
         storage = S3Storage(request=request)
         # Generate a presigned URL to share an S3 object
-        presigned_url = storage.generate_presigned_post(object_name=asset_key, file_type=type, file_size=size_limit)
+        presigned_url = storage.generate_presigned_post(
+            object_name=asset_key, file_type=storage_content_type(type), file_size=size_limit
+        )
         # Return the presigned URL
         return Response(
             {

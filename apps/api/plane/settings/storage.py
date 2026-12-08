@@ -132,7 +132,7 @@ class S3Storage(S3Boto3Storage):
         Inline is honoured only when ``content_type`` is in ``INLINE_SAFE_MIME_TYPES``,
         and that type is then pinned as the response Content-Type, whatever the stored
         object's own type is. Anything else, including SVG and HTML, or a missing type,
-        is served as an attachment.
+        is served as an attachment with ``application/octet-stream``.
         """
         if expiration is None:
             expiration = self.signed_url_expiration
@@ -142,6 +142,9 @@ class S3Storage(S3Boto3Storage):
             params["ResponseContentType"] = content_type
         else:
             disposition = "attachment"
+            # Downloads are plain binary whatever was stored (older objects may carry the
+            # uploader's type, e.g. text/html), so a browser never renders one.
+            params["ResponseContentType"] = "application/octet-stream"
         params["ResponseContentDisposition"] = self._get_content_disposition(disposition, filename)
         try:
             response = self.s3_client.generate_presigned_url(

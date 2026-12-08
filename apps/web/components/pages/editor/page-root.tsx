@@ -24,6 +24,7 @@ import { PageNavigationPaneRoot } from "../navigation-pane";
 import { PageInlineCommentsBridge } from "./inline-comments-bridge";
 import { PageVersionsOverlay } from "../version";
 import { PagesVersionEditor } from "../version/editor";
+import { PageAttachments } from "./attachments";
 import { PageEditorBody } from "./editor-body";
 import type { TEditorBodyConfig, TEditorBodyHandlers } from "./editor-body";
 import { PageEditorToolbarRoot } from "./toolbar";
@@ -195,6 +196,15 @@ export const PageRoot = observer(function PageRoot(props: TPageRootProps) {
             onCollaborationStateChange={setCollaborationState}
           />
         </div>
+        {projectId && page.id && (
+          <PageAttachments
+            key={page.id}
+            workspaceSlug={workspaceSlug}
+            projectId={projectId}
+            pageId={page.id}
+            canEdit={isContentEditable}
+          />
+        )}
       </div>
       <PageInlineCommentsBridge page={page} />
       <PageNavigationPaneRoot

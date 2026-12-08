@@ -150,7 +150,7 @@ class TestGenericAssetCrossWorkspaceIDOR:
     "claimed_type, expected_disposition, expected_type",
     [
         ("image/png", "inline", "image/png"),
-        ("image/svg+xml", "attachment", None),
+        ("image/svg+xml", "attachment", "application/octet-stream"),
     ],
 )
 def test_get_asset_disposition_follows_allow_list(

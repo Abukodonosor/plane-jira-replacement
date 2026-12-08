@@ -25,6 +25,7 @@ from plane.bgtasks.issue_activities_task import issue_activity
 from plane.app.permissions import allow_permission, issue_hidden_from_guest, ROLE
 from plane.settings.storage import S3Storage
 from plane.utils.path_validator import sanitize_filename
+from plane.utils.file_types import declared_content_type, file_too_large_message, storage_content_type
 from plane.bgtasks.storage_metadata_task import get_asset_object_metadata
 from plane.utils.host import base_host
 
@@ -127,12 +128,18 @@ class IssueAttachmentV2Endpoint(BaseAPIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
         name = sanitize_filename(request.data.get("name")) or "unnamed"
-        type = request.data.get("type", False)
-        size = int(request.data.get("size", settings.FILE_SIZE_LIMIT))
-
-        if not type or type not in settings.ATTACHMENT_MIME_TYPES:
+        # Any file type is accepted: the reported type is only a label, and the file is stored
+        # (and later served) with a safe type, see plane.utils.file_types.
+        type = declared_content_type(request.data.get("type"))
+        try:
+            size = int(request.data.get("size") or 0)
+        except (TypeError, ValueError, OverflowError):
+            size = 0
+        if size <= 0:
+            return Response({"error": "The file is empty.", "status": False}, status=status.HTTP_400_BAD_REQUEST)
+        if size > settings.FILE_SIZE_LIMIT:
             return Response(
-                {"error": "Invalid file type.", "status": False},
+                {"error": file_too_large_message(), "status": False},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -164,7 +171,9 @@ class IssueAttachmentV2Endpoint(BaseAPIView):
         storage = S3Storage(request=request)
 
         # Generate a presigned URL to share an S3 object
-        presigned_url = storage.generate_presigned_post(object_name=asset_key, file_type=type, file_size=size_limit)
+        presigned_url = storage.generate_presigned_post(
+            object_name=asset_key, file_type=storage_content_type(type), file_size=size_limit
+        )
 
         # Return the presigned URL
         return Response(
@@ -179,9 +188,7 @@ class IssueAttachmentV2Endpoint(BaseAPIView):
 
     @allow_permission([ROLE.ADMIN], creator=True, model=FileAsset)
     def delete(self, request, slug, project_id, issue_id, pk):
-        issue_attachment = FileAsset.objects.get(
-            pk=pk, workspace__slug=slug, project_id=project_id, issue_id=issue_id
-        )
+        issue_attachment = FileAsset.objects.get(pk=pk, workspace__slug=slug, project_id=project_id, issue_id=issue_id)
         issue_attachment.is_deleted = True
         issue_attachment.deleted_at = timezone.now()
         issue_attachment.save()
@@ -249,9 +256,7 @@ class IssueAttachmentV2Endpoint(BaseAPIView):
                 {"error": "You are not allowed to view this issue"},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        issue_attachment = FileAsset.objects.get(
-            pk=pk, workspace__slug=slug, project_id=project_id, issue_id=issue_id
-        )
+        issue_attachment = FileAsset.objects.get(pk=pk, workspace__slug=slug, project_id=project_id, issue_id=issue_id)
         serializer = IssueAttachmentSerializer(issue_attachment)
 
         # Send this activity only if the attachment is not uploaded before
