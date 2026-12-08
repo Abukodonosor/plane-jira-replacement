@@ -5,7 +5,13 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { buildPageTree, getPageDescendantIds, sortPagesManually, getPageReorderPayload } from "./page";
+import {
+  buildPageTree,
+  getPageDescendantIds,
+  sortPagesManually,
+  getPageReorderPayload,
+  buildProjectPageTree,
+} from "./page";
 import type { TPageTreeDropInstruction } from "./page";
 
 const page = (id: string, parent: string | null = null) => ({ id, parent });
@@ -106,5 +112,43 @@ describe("getPageReorderPayload", () => {
   it("refuses to place pages beside one whose real parent is hidden", () => {
     expect(payload("a", "orphan", "reorder-below")).toBeNull();
     expect(payload("a", "orphan", "make-child")).toEqual({ parent: "orphan", after: null });
+  });
+});
+
+const projectTreePage = (id: string, fields: Record<string, unknown> = {}) => ({
+  id,
+  parent: null as string | null,
+  sort_order: 1000,
+  created_at: new Date("2026-01-01"),
+  archived_at: null as string | null,
+  project_ids: ["p1"],
+  ...fields,
+});
+
+describe("buildProjectPageTree", () => {
+  it("orders every level manually and keeps only the project's active pages", () => {
+    const tree = buildProjectPageTree(
+      [
+        projectTreePage("second", { sort_order: 2000 }),
+        projectTreePage("first", { sort_order: 1000 }),
+        projectTreePage("child-b", { parent: "first", sort_order: 20 }),
+        projectTreePage("child-a", { parent: "first", sort_order: 10 }),
+        projectTreePage("archived", { archived_at: "2026-02-01" }),
+        projectTreePage("other-project", { project_ids: ["p2"] }),
+      ],
+      "p1"
+    );
+
+    expect(tree.rootIds).toEqual(["first", "second"]);
+    expect(tree.childIdsByParentId).toEqual({ first: ["child-a", "child-b"] });
+  });
+
+  it("shows a page whose parent is archived at the top level instead of dropping it", () => {
+    const tree = buildProjectPageTree(
+      [projectTreePage("parent", { archived_at: "2026-02-01" }), projectTreePage("child", { parent: "parent" })],
+      "p1"
+    );
+
+    expect(tree.rootIds).toEqual(["child"]);
   });
 });

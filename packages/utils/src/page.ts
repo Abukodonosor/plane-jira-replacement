@@ -233,3 +233,17 @@ export const getPageReorderPayload = (args: {
   const before = shownSiblings.slice(0, shownSiblings.indexOf(targetId));
   return { parent, after: lastRealChild(parent, before) };
 };
+
+/**
+ * @description one project's active page tree in the shared manual order: every page of the
+ * project the user can see (the server only returns public pages and the user's own private
+ * ones), all levels, archived pages left out as they live in the archive
+ * @param {Pick<TPage, "id" | "parent" | "sort_order" | "created_at" | "archived_at" | "project_ids">[]} pages
+ * @param {string} projectId
+ * @returns {TPageTree}
+ */
+export const buildProjectPageTree = (
+  pages: Pick<TPage, "id" | "parent" | "sort_order" | "created_at" | "archived_at" | "project_ids">[],
+  projectId: string
+): TPageTree =>
+  buildPageTree(sortPagesManually(pages.filter((page) => !page.archived_at && page.project_ids?.includes(projectId))));
