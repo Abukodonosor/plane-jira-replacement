@@ -282,6 +282,10 @@ export const coreRoutes: RouteConfigEntry[] = [
             ":workspaceSlug/settings/webhooks/:webhookId",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/webhooks/[webhookId]/page.tsx"
           ),
+          route(
+            ":workspaceSlug/settings/discord-notifications",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/discord-notifications/page.tsx"
+          ),
         ]),
 
         // --------------------------------------------------------------------

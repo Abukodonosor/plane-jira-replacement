@@ -240,6 +240,7 @@ from .webhook.base import (
     WebhookLogsEndpoint,
     WebhookSecretRegenerateEndpoint,
 )
+from .webhook.discord import DiscordWebhookEndpoint, DiscordWebhookTestEndpoint
 
 from .error_404 import custom_404_view
 
