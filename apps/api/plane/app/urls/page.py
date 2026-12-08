@@ -12,6 +12,12 @@ from plane.app.views import (
     PageVersionEndpoint,
     PageDuplicateEndpoint,
     PageLiveAccessEndpoint,
+    PageCommentEndpoint,
+    PageCommentDetailEndpoint,
+    PageCommentResolveEndpoint,
+    PageCommentHistoryEndpoint,
+    PageCommentThreadActivityEndpoint,
+    PageCommentMentionableEndpoint,
 )
 
 urlpatterns = [
@@ -29,6 +35,12 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/",
         PageViewSet.as_view({"get": "retrieve", "patch": "partial_update", "delete": "destroy"}),
         name="project-pages",
+    ),
+    # manual order in the page tree
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/reorder/",
+        PageViewSet.as_view({"post": "reorder"}),
+        name="project-page-reorder",
     ),
     # favorite pages
     path(
@@ -73,6 +85,37 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/duplicate/",
         PageDuplicateEndpoint.as_view(),
         name="page-duplicate",
+    ),
+    # page comments
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/comments/",
+        PageCommentEndpoint.as_view(),
+        name="page-comments",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/comments/<uuid:comment_id>/",
+        PageCommentDetailEndpoint.as_view(),
+        name="page-comment-detail",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/comments/<uuid:comment_id>/resolve/",
+        PageCommentResolveEndpoint.as_view(),
+        name="page-comment-resolve",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/comments/mentionable/",
+        PageCommentMentionableEndpoint.as_view(),
+        name="page-comment-mentionable",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/comments/<uuid:comment_id>/activity/",
+        PageCommentThreadActivityEndpoint.as_view(),
+        name="page-comment-thread-activity",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/comments/<uuid:comment_id>/history/",
+        PageCommentHistoryEndpoint.as_view(),
+        name="page-comment-history",
     ),
     # live server per-connection access check
     path(

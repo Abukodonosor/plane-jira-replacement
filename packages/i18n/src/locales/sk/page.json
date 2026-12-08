@@ -49,6 +49,49 @@
         "empty_state": {
           "title": "Žiadne komentáre",
           "description": "Pridávajte komentáre, aby ste ich videli tu."
+        },
+        "placeholder": "Pridať komentár",
+        "reply_placeholder": "Napísať odpoveď",
+        "submit": "Komentovať",
+        "reply": "Odpovedať",
+        "save": "Uložiť",
+        "cancel": "Zrušiť",
+        "edit": "Upraviť",
+        "delete": "Odstrániť",
+        "confirm_delete": "Kliknite znova na odstránenie",
+        "edited": "upravené",
+        "resolve": "Vyriešiť",
+        "reopen": "Znova otvoriť",
+        "removed": "Tento komentár bol odstránený.",
+        "text_removed": "Komentovaný text bol zo stránky odstránený.",
+        "read_only": "Komentáre na tejto stránke sú pre vás len na čítanie.",
+        "history_title": "História úprav",
+        "history_empty": "Žiadne staršie verzie.",
+        "current_version": "Aktuálna verzia",
+        "close": "Zavrieť",
+        "error": "Niečo sa pokazilo. Skúste to znova.",
+        "empty_filtered": "Tomuto filtru nezodpovedajú žiadne vlákna.",
+        "filters": {
+          "open": "Otvorené",
+          "resolved": "Vyriešené",
+          "all": "Všetky"
+        },
+        "mention": {
+          "label": "Spomenúť niekoho",
+          "empty": "Žiadne zodpovedajúce osoby",
+          "no_access": "Bez prístupu"
+        },
+        "history": {
+          "title": "História vlákna",
+          "open": "História",
+          "someone": "Niekto",
+          "created": "{name} začal(a) vlákno",
+          "replied": "{name} odpovedal(a)",
+          "edited": "{name} upravil(a) komentár",
+          "resolved": "{name} vyriešil(a) vlákno",
+          "reopened": "{name} znova otvoril(a) vlákno",
+          "removed": "Prvý komentár bol odstránený",
+          "previous": "Predchádzajúca verzia"
         }
       }
     },

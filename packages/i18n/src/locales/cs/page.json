@@ -49,6 +49,49 @@
         "empty_state": {
           "title": "Žádné komentáře",
           "description": "Přidejte komentáře, aby se zde zobrazily."
+        },
+        "placeholder": "Přidat komentář",
+        "reply_placeholder": "Napsat odpověď",
+        "submit": "Okomentovat",
+        "reply": "Odpovědět",
+        "save": "Uložit",
+        "cancel": "Zrušit",
+        "edit": "Upravit",
+        "delete": "Smazat",
+        "confirm_delete": "Klikněte znovu pro smazání",
+        "edited": "upraveno",
+        "resolve": "Vyřešit",
+        "reopen": "Znovu otevřít",
+        "removed": "Tento komentář byl smazán.",
+        "text_removed": "Komentovaný text byl ze stránky odstraněn.",
+        "read_only": "Komentáře na této stránce jsou pro vás jen pro čtení.",
+        "history_title": "Historie úprav",
+        "history_empty": "Žádné starší verze.",
+        "current_version": "Aktuální verze",
+        "close": "Zavřít",
+        "error": "Něco se pokazilo. Zkuste to prosím znovu.",
+        "empty_filtered": "Tomuto filtru neodpovídají žádná vlákna.",
+        "filters": {
+          "open": "Otevřené",
+          "resolved": "Vyřešené",
+          "all": "Vše"
+        },
+        "mention": {
+          "label": "Zmínit někoho",
+          "empty": "Žádné odpovídající osoby",
+          "no_access": "Bez přístupu"
+        },
+        "history": {
+          "title": "Historie vlákna",
+          "open": "Historie",
+          "someone": "Někdo",
+          "created": "{name} zahájil(a) vlákno",
+          "replied": "{name} odpověděl(a)",
+          "edited": "{name} upravil(a) komentář",
+          "resolved": "{name} vyřešil(a) vlákno",
+          "reopened": "{name} znovu otevřel(a) vlákno",
+          "removed": "První komentář byl smazán",
+          "previous": "Předchozí verze"
         }
       }
     },

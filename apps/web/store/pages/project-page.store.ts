@@ -10,16 +10,18 @@ import { computedFn } from "mobx-utils";
 // types
 import { EUserPermissions } from "@plane/constants";
 import type { TPage, TPageFilters, TPageNavigationTabs } from "@plane/types";
-import type { TPageTree } from "@plane/utils";
+import type { TPageReorderPayload, TPageTree } from "@plane/utils";
 import { EUserProjectRoles } from "@plane/types";
 // helpers
 import {
   buildPageTree,
+  buildProjectPageTree,
   filterPagesByPageType,
   getPageDescendantIds,
   getPageName,
   orderPages,
   shouldFilterPage,
+  sortPagesManually,
 } from "@plane/utils";
 // plane web constants
 // plane web store
@@ -56,6 +58,9 @@ export interface IProjectPageStore {
   getCurrentProjectFilteredPageIdsByTab: (pageType: TPageNavigationTabs) => string[] | undefined;
   getCurrentProjectFilteredPageTreeByTab: (pageType: TPageNavigationTabs) => TPageTree | undefined;
   getPageDescendantIds: (pageId: string) => Set<string>;
+  getProjectPageTree: (projectId: string) => TPageTree;
+  sidebarTreeStateByProjectId: Record<string, "loading" | "loaded" | "error" | undefined>;
+  fetchProjectPagesForSidebar: (workspaceSlug: string, projectId: string) => Promise<void>;
   getPageById: (pageId: string) => TProjectPage | undefined;
   updateFilters: <T extends keyof TPageFilters>(filterKey: T, filterValue: TPageFilters[T]) => void;
   clearAllFilters: () => void;
@@ -74,6 +79,7 @@ export interface IProjectPageStore {
   createPage: (pageData: Partial<TPage>) => Promise<TPage | undefined>;
   removePage: (params: { pageId: string; shouldSync?: boolean }) => Promise<void>;
   setSubtreeArchivedAt: (pageId: string, archivedAt: string | null) => void;
+  reorderPage: (pageId: string, payload: TPageReorderPayload, projectId?: string) => Promise<void>;
   movePage: (workspaceSlug: string, projectId: string, pageId: string, newProjectId: string) => Promise<void>;
 }
 
@@ -82,10 +88,12 @@ export class ProjectPageStore implements IProjectPageStore {
   loader: TLoader = "init-loader";
   data: Record<string, TProjectPage> = {}; // pageId => Page
   error: TError | undefined = undefined;
+  sidebarTreeStateByProjectId: Record<string, "loading" | "loaded" | "error" | undefined> = {};
   filters: TPageFilters = {
     searchQuery: "",
-    sortKey: "updated_at",
-    sortBy: "desc",
+    // the shared drag-and-drop order; other sorts are a per-viewer choice
+    sortKey: "manual",
+    sortBy: "asc",
   };
   // service
   service: ProjectPageService;
@@ -97,6 +105,7 @@ export class ProjectPageStore implements IProjectPageStore {
       loader: observable.ref,
       data: observable,
       error: observable,
+      sidebarTreeStateByProjectId: observable,
       filters: observable,
       // computed
       isAnyPageAvailable: computed,
@@ -110,6 +119,8 @@ export class ProjectPageStore implements IProjectPageStore {
       createPage: action,
       removePage: action,
       setSubtreeArchivedAt: action,
+      reorderPage: action,
+      fetchProjectPagesForSidebar: action,
       movePage: action,
     });
     this.rootStore = store;
@@ -207,6 +218,53 @@ export class ProjectPageStore implements IProjectPageStore {
   });
 
   /**
+   * @description one project's active page tree in the shared manual order, whatever the Pages
+   * list is filtered or sorted by; used by the sidebar
+   * @param {string} projectId
+   */
+  getProjectPageTree = computedFn((projectId: string) => buildProjectPageTree(Object.values(this.data), projectId));
+
+  /**
+   * @description load a project's pages for its tree in the sidebar. They go into the same
+   * store as the Pages list, so both show one order and every change, but this does not touch
+   * the list's loader (the list may be showing another project). Pages of the project that the
+   * server no longer returns (deleted, moved, or made private by someone else) are dropped.
+   * @param {string} workspaceSlug
+   * @param {string} projectId
+   */
+  fetchProjectPagesForSidebar = async (workspaceSlug: string, projectId: string) => {
+    if (this.sidebarTreeStateByProjectId[projectId] === "loading") return;
+    runInAction(() => set(this.sidebarTreeStateByProjectId, [projectId], "loading"));
+    try {
+      const pages = await this.service.fetchAll(workspaceSlug, projectId);
+      runInAction(() => {
+        const returnedIds = new Set(pages.map((page) => page.id));
+        Object.values(this.data).forEach((page) => {
+          const onlyInThisProject = page.project_ids?.length === 1 && page.project_ids[0] === projectId;
+          if (page.id && onlyInThisProject && !returnedIds.has(page.id)) unset(this.data, [page.id]);
+        });
+        this.mergePages(pages);
+        set(this.sidebarTreeStateByProjectId, [projectId], "loaded");
+      });
+    } catch (error) {
+      runInAction(() => set(this.sidebarTreeStateByProjectId, [projectId], "error"));
+      throw error;
+    }
+  };
+
+  /** adds new pages and refreshes known ones, keeping a name that may be mid-edit */
+  private mergePages = (pages: TPage[]) => {
+    for (const page of pages) {
+      if (!page?.id) continue;
+      const existingPage = this.getPageById(page.id);
+      if (existingPage) {
+        const { name: _name, ...otherFields } = page;
+        existingPage.mutateProperties(otherFields, false);
+      } else set(this.data, [page.id], new ProjectPage(this.store, page));
+    }
+  };
+
+  /**
    * @description ids of every loaded page below the given page
    * @param {string} pageId
    */
@@ -224,6 +282,60 @@ export class ProjectPageStore implements IProjectPageStore {
         if (descendant) descendant.archived_at = archivedAt;
       });
     });
+  };
+
+  /**
+   * @description move a page in the shared manual order. Shown at once; the server decides the
+   * exact sort_order (it also counts pages this user cannot see), and a refusal puts it back.
+   * @param {string} pageId
+   * @param {TPageReorderPayload} payload
+   * @param {string} projectId the project whose tree it is moved in; defaults to the one open
+   */
+  reorderPage = async (pageId: string, payload: TPageReorderPayload, projectIdOverride?: string) => {
+    const { workspaceSlug } = this.store.router;
+    const projectId = projectIdOverride ?? this.store.router.projectId;
+    const page = this.data[pageId];
+    if (!workspaceSlug || !projectId || !page) return;
+
+    const previous = { parent: page.parent, sort_order: page.sort_order };
+    // provisional position among the loaded siblings until the server answers
+    const siblings = sortPagesManually(
+      Object.values(this.data).filter(
+        (other) =>
+          other.id !== pageId && (other.parent ?? null) === payload.parent && other.project_ids?.includes(projectId)
+      )
+    );
+    const afterIndex = payload.after ? siblings.findIndex((other) => other.id === payload.after) : -1;
+    const before = siblings[afterIndex]?.sort_order;
+    const after = siblings[afterIndex + 1]?.sort_order;
+    const provisional =
+      before === undefined && after === undefined
+        ? (page.sort_order ?? 0)
+        : before === undefined
+          ? (after ?? 0) - 1
+          : after === undefined
+            ? before + 1
+            : (before + after) / 2;
+    runInAction(() => {
+      page.parent = payload.parent;
+      page.sort_order = provisional;
+    });
+
+    try {
+      const result = await this.service.reorder(workspaceSlug, projectId, pageId, payload);
+      runInAction(() => {
+        page.parent = result.parent ?? null;
+        page.sort_order = result.sort_order;
+      });
+      // the server renumbered the group (same order, new numbers): reload the siblings
+      if (result.renumbered) await this.fetchPagesList(workspaceSlug, projectId);
+    } catch (error) {
+      runInAction(() => {
+        page.parent = previous.parent;
+        page.sort_order = previous.sort_order;
+      });
+      throw error;
+    }
   };
 
   /**
@@ -261,20 +373,7 @@ export class ProjectPageStore implements IProjectPageStore {
 
       const pages = await this.service.fetchAll(workspaceSlug, projectId);
       runInAction(() => {
-        for (const page of pages) {
-          if (page?.id) {
-            const existingPage = this.getPageById(page.id);
-            if (existingPage) {
-              // If page already exists, update all fields except name
-
-              const { name, ...otherFields } = page;
-              existingPage.mutateProperties(otherFields, false);
-            } else {
-              // If new page, create a new instance with all data
-              set(this.data, [page.id], new ProjectPage(this.store, page));
-            }
-          }
-        }
+        this.mergePages(pages);
         this.loader = undefined;
       });
 

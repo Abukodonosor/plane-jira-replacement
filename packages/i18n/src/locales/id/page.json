@@ -49,6 +49,49 @@
         "empty_state": {
           "title": "Tidak ada komentar",
           "description": "Tambahkan komentar untuk melihatnya di sini."
+        },
+        "placeholder": "Tambahkan komentar",
+        "reply_placeholder": "Tulis balasan",
+        "submit": "Kirim komentar",
+        "reply": "Balas",
+        "save": "Simpan",
+        "cancel": "Batal",
+        "edit": "Edit",
+        "delete": "Hapus",
+        "confirm_delete": "Klik lagi untuk menghapus",
+        "edited": "diedit",
+        "resolve": "Selesaikan",
+        "reopen": "Buka kembali",
+        "removed": "Komentar ini telah dihapus.",
+        "text_removed": "Teks yang dikomentari telah dihapus dari halaman.",
+        "read_only": "Anda hanya dapat membaca komentar di halaman ini.",
+        "history_title": "Riwayat edit",
+        "history_empty": "Tidak ada versi sebelumnya.",
+        "current_version": "Versi saat ini",
+        "close": "Tutup",
+        "error": "Terjadi kesalahan. Silakan coba lagi.",
+        "empty_filtered": "Tidak ada utas yang cocok dengan filter ini.",
+        "filters": {
+          "open": "Terbuka",
+          "resolved": "Selesai",
+          "all": "Semua"
+        },
+        "mention": {
+          "label": "Sebut seseorang",
+          "empty": "Tidak ada orang yang cocok",
+          "no_access": "Tidak ada akses"
+        },
+        "history": {
+          "title": "Riwayat utas",
+          "open": "Riwayat",
+          "someone": "Seseorang",
+          "created": "{name} memulai utas",
+          "replied": "{name} membalas",
+          "edited": "{name} mengedit komentar",
+          "resolved": "{name} menyelesaikan utas",
+          "reopened": "{name} membuka kembali utas",
+          "removed": "Komentar pertama telah dihapus",
+          "previous": "Versi sebelumnya"
         }
       }
     },

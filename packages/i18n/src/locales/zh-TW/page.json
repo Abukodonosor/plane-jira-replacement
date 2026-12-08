@@ -49,6 +49,49 @@
         "empty_state": {
           "title": "沒有留言",
           "description": "新增留言以在此處檢視它們。"
+        },
+        "placeholder": "新增留言",
+        "reply_placeholder": "撰寫回覆",
+        "submit": "留言",
+        "reply": "回覆",
+        "save": "儲存",
+        "cancel": "取消",
+        "edit": "編輯",
+        "delete": "刪除",
+        "confirm_delete": "再次點擊以刪除",
+        "edited": "已編輯",
+        "resolve": "解決",
+        "reopen": "重新開啟",
+        "removed": "此留言已刪除。",
+        "text_removed": "留言所針對的文字已從頁面中移除。",
+        "read_only": "您只能檢視此頁面上的留言。",
+        "history_title": "編輯紀錄",
+        "history_empty": "沒有較早的版本。",
+        "current_version": "目前版本",
+        "close": "關閉",
+        "error": "發生問題，請再試一次。",
+        "empty_filtered": "沒有符合此篩選條件的討論。",
+        "filters": {
+          "open": "未解決",
+          "resolved": "已解決",
+          "all": "全部"
+        },
+        "mention": {
+          "label": "提及某人",
+          "empty": "沒有符合的人員",
+          "no_access": "無存取權限"
+        },
+        "history": {
+          "title": "討論紀錄",
+          "open": "紀錄",
+          "someone": "某人",
+          "created": "{name} 發起了討論",
+          "replied": "{name} 回覆了",
+          "edited": "{name} 編輯了留言",
+          "resolved": "{name} 解決了討論",
+          "reopened": "{name} 重新開啟了討論",
+          "removed": "第一則留言已刪除",
+          "previous": "先前版本"
         }
       }
     },

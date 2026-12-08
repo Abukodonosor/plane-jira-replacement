@@ -31,6 +31,10 @@
     "epics": "Epice",
     "upgrade_plan": "Actualizare plan",
     "plane_pro": "Plane Pro",
-    "business": "Business"
+    "business": "Business",
+    "page_tree": {
+      "project_pages": "Pagini din {project}",
+      "subpages": "Subpagini ale paginii {page}"
+    }
   }
 }

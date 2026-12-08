@@ -49,6 +49,49 @@
         "empty_state": {
           "title": "No comments",
           "description": "Add comments to see them here."
+        },
+        "placeholder": "Add a comment",
+        "reply_placeholder": "Write a reply",
+        "submit": "Comment",
+        "reply": "Reply",
+        "save": "Save",
+        "cancel": "Cancel",
+        "edit": "Edit",
+        "delete": "Delete",
+        "confirm_delete": "Click again to delete",
+        "edited": "edited",
+        "resolve": "Resolve",
+        "reopen": "Reopen",
+        "removed": "This comment was deleted.",
+        "text_removed": "The commented text was removed from the page.",
+        "read_only": "Comments on this page are read-only for you.",
+        "history_title": "Edit history",
+        "history_empty": "No earlier versions.",
+        "current_version": "Current version",
+        "close": "Close",
+        "error": "Something went wrong. Please try again.",
+        "empty_filtered": "No threads match this filter.",
+        "filters": {
+          "open": "Open",
+          "resolved": "Resolved",
+          "all": "All"
+        },
+        "mention": {
+          "label": "Mention someone",
+          "empty": "No matching people",
+          "no_access": "No access"
+        },
+        "history": {
+          "title": "Thread history",
+          "open": "History",
+          "someone": "Someone",
+          "created": "{name} started the thread",
+          "replied": "{name} replied",
+          "edited": "{name} edited a comment",
+          "resolved": "{name} resolved the thread",
+          "reopened": "{name} reopened the thread",
+          "removed": "The first comment was deleted",
+          "previous": "Previous version"
         }
       }
     },

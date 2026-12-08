@@ -26,6 +26,7 @@ export * from "./measure-text";
 export * from "./module";
 export * from "./notification";
 export * from "./page";
+export * from "./page-comment";
 export * from "./permission";
 export * from "./project-views";
 export * from "./project";

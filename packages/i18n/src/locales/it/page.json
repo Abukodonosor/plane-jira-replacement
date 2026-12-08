@@ -49,6 +49,49 @@
         "empty_state": {
           "title": "Nessun commento",
           "description": "Aggiungi commenti per vederli qui."
+        },
+        "placeholder": "Aggiungi un commento",
+        "reply_placeholder": "Scrivi una risposta",
+        "submit": "Commenta",
+        "reply": "Rispondi",
+        "save": "Salva",
+        "cancel": "Annulla",
+        "edit": "Modifica",
+        "delete": "Elimina",
+        "confirm_delete": "Fare di nuovo clic per eliminare",
+        "edited": "modificato",
+        "resolve": "Risolvi",
+        "reopen": "Riapri",
+        "removed": "Questo commento è stato eliminato.",
+        "text_removed": "Il testo commentato è stato rimosso dalla pagina.",
+        "read_only": "I commenti di questa pagina sono di sola lettura per Lei.",
+        "history_title": "Cronologia modifiche",
+        "history_empty": "Nessuna versione precedente.",
+        "current_version": "Versione attuale",
+        "close": "Chiudi",
+        "error": "Si è verificato un errore. Riprovi.",
+        "empty_filtered": "Nessuna discussione corrisponde a questo filtro.",
+        "filters": {
+          "open": "Aperti",
+          "resolved": "Risolti",
+          "all": "Tutti"
+        },
+        "mention": {
+          "label": "Menziona qualcuno",
+          "empty": "Nessuna persona corrispondente",
+          "no_access": "Nessun accesso"
+        },
+        "history": {
+          "title": "Cronologia della discussione",
+          "open": "Cronologia",
+          "someone": "Qualcuno",
+          "created": "{name} ha avviato la discussione",
+          "replied": "{name} ha risposto",
+          "edited": "{name} ha modificato un commento",
+          "resolved": "{name} ha risolto la discussione",
+          "reopened": "{name} ha riaperto la discussione",
+          "removed": "Il primo commento è stato eliminato",
+          "previous": "Versione precedente"
         }
       }
     },

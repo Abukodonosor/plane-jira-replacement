@@ -31,6 +31,10 @@
     "epics": "Epiki",
     "upgrade_plan": "Apgrejduj plan",
     "plane_pro": "Plejn Pro",
-    "business": "Biznes"
+    "business": "Biznes",
+    "page_tree": {
+      "project_pages": "Strony w projekcie {project}",
+      "subpages": "Podstrony strony {page}"
+    }
   }
 }

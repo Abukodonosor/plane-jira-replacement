@@ -7,6 +7,7 @@
 // types
 import { API_BASE_URL } from "@plane/constants";
 import type { TDocumentPayload, TPage } from "@plane/types";
+import type { TPageReorderPayload } from "@plane/utils";
 // helpers
 // services
 import { APIService } from "@/services/api.service";
@@ -171,6 +172,19 @@ export class ProjectPageService extends APIService {
       .then((response) => response?.data)
       .catch((error) => {
         throw error;
+      });
+  }
+
+  async reorder(
+    workspaceSlug: string,
+    projectId: string,
+    pageId: string,
+    data: TPageReorderPayload
+  ): Promise<Pick<TPage, "id" | "parent" | "sort_order"> & { renumbered: boolean }> {
+    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/pages/${pageId}/reorder/`, data)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
       });
   }
 

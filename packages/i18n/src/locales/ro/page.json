@@ -49,6 +49,49 @@
         "empty_state": {
           "title": "Niciun comentariu",
           "description": "Adaugă comentarii pentru a le vedea aici."
+        },
+        "placeholder": "Adăugați un comentariu",
+        "reply_placeholder": "Scrieți un răspuns",
+        "submit": "Comentați",
+        "reply": "Răspundeți",
+        "save": "Salvați",
+        "cancel": "Anulați",
+        "edit": "Editați",
+        "delete": "Ștergeți",
+        "confirm_delete": "Faceți clic din nou pentru a șterge",
+        "edited": "editat",
+        "resolve": "Rezolvați",
+        "reopen": "Redeschideți",
+        "removed": "Acest comentariu a fost șters.",
+        "text_removed": "Textul comentat a fost eliminat din pagină.",
+        "read_only": "Comentariile de pe această pagină sunt doar în citire pentru dumneavoastră.",
+        "history_title": "Istoricul editărilor",
+        "history_empty": "Nu există versiuni anterioare.",
+        "current_version": "Versiunea curentă",
+        "close": "Închideți",
+        "error": "Ceva nu a funcționat. Încercați din nou.",
+        "empty_filtered": "Niciun fir nu corespunde acestui filtru.",
+        "filters": {
+          "open": "Deschise",
+          "resolved": "Rezolvate",
+          "all": "Toate"
+        },
+        "mention": {
+          "label": "Menționați pe cineva",
+          "empty": "Nicio persoană potrivită",
+          "no_access": "Fără acces"
+        },
+        "history": {
+          "title": "Istoricul firului",
+          "open": "Istoric",
+          "someone": "Cineva",
+          "created": "{name} a început firul",
+          "replied": "{name} a răspuns",
+          "edited": "{name} a editat un comentariu",
+          "resolved": "{name} a rezolvat firul",
+          "reopened": "{name} a redeschis firul",
+          "removed": "Primul comentariu a fost șters",
+          "previous": "Versiunea anterioară"
         }
       }
     },

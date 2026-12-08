@@ -13,6 +13,7 @@ import type { BubbleMenuProps } from "@tiptap/react/menus";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 // plane imports
 import { Icon } from "@makeplane/propel/components/icon";
+import { ChatOutline } from "@makeplane/propel/icons";
 import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from "@makeplane/propel/elements/toolbar";
 // components
 import type { EditorMenuItem } from "@/components/menus";
@@ -115,6 +116,13 @@ export function EditorBubbleMenu(props: Props) {
       backgroundColor: COLORS_LIST.find((c) => BackgroundColorItem(currentEditor).isActive({ color: c.key })),
     }),
   });
+
+  // read at render: the bubble menu re-renders on every selection change
+  const onCreatePageComment = editor.extensionManager.extensions.some(
+    (extension) => extension.name === CORE_EXTENSIONS.PAGE_COMMENT
+  )
+    ? editor.storage[CORE_EXTENSIONS.PAGE_COMMENT].onCreateFromSelection
+    : null;
 
   const basicFormattingOptions = editorState.code
     ? [formattingItems.code]
@@ -266,6 +274,24 @@ export function EditorBubbleMenu(props: Props) {
             </ToolbarGroup>
             {!editorState.code && <ToolbarSeparator aria-hidden="true" />}
             <TextAlignmentSelector editor={editor} editorState={editorState} />
+            {/* shown only where the app has hooked up page comments; code cannot hold the mark */}
+            {!editorState.code && onCreatePageComment && (
+              <>
+                <ToolbarSeparator aria-hidden="true" />
+                <ToolbarButton
+                  type="button"
+                  size="sm"
+                  labeled={false}
+                  aria-label="Comment"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onCreatePageComment();
+                  }}
+                >
+                  <Icon icon={ChatOutline} />
+                </ToolbarButton>
+              </>
+            )}
           </Toolbar>
         </div>
       )}

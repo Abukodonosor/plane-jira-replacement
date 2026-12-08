@@ -511,3 +511,16 @@ span[data-name][data-type="emoji"] img {
   user-select: none;
   -webkit-user-select: none;
 }
+
+/* inline page comments: the mark itself stays unstyled; the editor decorates it by thread state */
+.ProseMirror .page-comment-mark--open {
+  background-color: color-mix(in srgb, var(--border-color-accent-strong) 15%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--border-color-accent-strong) 60%, transparent);
+  cursor: pointer;
+}
+
+.ProseMirror .page-comment-mark--active {
+  background-color: color-mix(in srgb, var(--border-color-accent-strong) 30%, transparent);
+  border-bottom: 2px solid var(--border-color-accent-strong);
+  cursor: pointer;
+}

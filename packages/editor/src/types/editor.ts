@@ -105,7 +105,29 @@ export type TDocumentInfo = {
   words: number;
 };
 
-export type CoreEditorRefApi = {
+export type TPageCommentEditorState = {
+  activeId: string | null;
+  resolvedIds: string[];
+  /** threads the app knows about; marks of other ids are not highlighted. null: highlight all */
+  threadIds: string[] | null;
+};
+
+export type TPageCommentRefApi = {
+  /** anchors a thread to the selected text; returns that text, or null when it could not */
+  addPageCommentToSelection: (commentId: string) => string | null;
+  removePageComment: (commentId: string) => void;
+  getPageCommentIds: () => string[];
+  /** called now and whenever the set of anchored threads in the document changes */
+  onPageCommentIdsChange: (callback: (commentIds: string[]) => void) => () => void;
+  setPageCommentState: (state: TPageCommentEditorState) => void;
+  setPageCommentHandlers: (handlers: {
+    onClick: ((commentIds: string[]) => void) | null;
+    onCreateFromSelection: (() => void) | null;
+  }) => void;
+  scrollToPageComment: (commentId: string) => void;
+};
+
+export type CoreEditorRefApi = TPageCommentRefApi & {
   blur: () => void;
   clearEditor: (emitUpdate?: boolean) => void;
   createSelectionAtCursorPosition: () => void;

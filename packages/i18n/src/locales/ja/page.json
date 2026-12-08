@@ -49,6 +49,49 @@
         "empty_state": {
           "title": "コメントがありません",
           "description": "コメントを追加してここで確認してください。"
+        },
+        "placeholder": "コメントを追加",
+        "reply_placeholder": "返信を入力",
+        "submit": "コメントする",
+        "reply": "返信",
+        "save": "保存",
+        "cancel": "キャンセル",
+        "edit": "編集",
+        "delete": "削除",
+        "confirm_delete": "もう一度クリックすると削除されます",
+        "edited": "編集済み",
+        "resolve": "解決",
+        "reopen": "再開",
+        "removed": "このコメントは削除されました。",
+        "text_removed": "コメント対象のテキストはページから削除されました。",
+        "read_only": "このページのコメントは閲覧のみ可能です。",
+        "history_title": "編集履歴",
+        "history_empty": "以前のバージョンはありません。",
+        "current_version": "現在のバージョン",
+        "close": "閉じる",
+        "error": "問題が発生しました。もう一度お試しください。",
+        "empty_filtered": "このフィルターに一致するスレッドはありません。",
+        "filters": {
+          "open": "未解決",
+          "resolved": "解決済み",
+          "all": "すべて"
+        },
+        "mention": {
+          "label": "メンションする",
+          "empty": "一致するユーザーがいません",
+          "no_access": "アクセス権なし"
+        },
+        "history": {
+          "title": "スレッドの履歴",
+          "open": "履歴",
+          "someone": "不明なユーザー",
+          "created": "{name} がスレッドを開始しました",
+          "replied": "{name} が返信しました",
+          "edited": "{name} がコメントを編集しました",
+          "resolved": "{name} がスレッドを解決しました",
+          "reopened": "{name} がスレッドを再開しました",
+          "removed": "最初のコメントは削除されました",
+          "previous": "以前のバージョン"
         }
       }
     },

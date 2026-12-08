@@ -46,6 +46,9 @@ export const orderPages = (
   let orderedPages: TPage[] = [];
   if (pages.length === 0 || !sortByKey) return [];
 
+  // the shared order set by drag and drop; direction does not apply to it
+  if (sortByKey === "manual") return sortPagesManually(pages);
+
   if (sortByKey === "name") {
     orderedPages = sortBy(pages, [(m) => m.name?.toLowerCase()]);
     if (sortByOrder === "desc") orderedPages = orderedPages.toReversed();
@@ -166,3 +169,81 @@ export const getPageDescendantIds = (pageId: string, pages: Pick<TPage, "id" | "
   }
   return descendantIds;
 };
+
+/**
+ * @description the manual order: sort_order, then creation time, then id, the same tie-break
+ * the server uses, so pages nobody has moved yet stay in creation order
+ */
+export const sortPagesManually = <T extends Pick<TPage, "id" | "sort_order" | "created_at">>(pages: T[]): T[] =>
+  sortBy(pages, [
+    (page) => page.sort_order ?? Number.MAX_SAFE_INTEGER,
+    (page) => getDate(page.created_at)?.getTime() ?? 0,
+    (page) => page.id,
+  ]);
+
+export type TPageTreeDropInstruction = "reorder-above" | "reorder-below" | "make-child";
+
+/** where the reorder endpoint should put a page: under parent, right after after (null: first) */
+export type TPageReorderPayload = { parent: string | null; after: string | null };
+
+/**
+ * @description turns a drop in the page tree into a reorder request, or null when the drop is
+ * not allowed (onto itself or into its own subtree, or beside a page shown at the top level
+ * only because its real parent is hidden, where "beside" has no meaning on the server).
+ * Neighbours are taken from the pages as shown, skipping the dragged page and any page whose
+ * real parent differs from the drop's parent.
+ * @param tree the tree as shown
+ * @param parentById every shown page's real parent
+ */
+export const getPageReorderPayload = (args: {
+  tree: TPageTree;
+  parentById: Record<string, string | null | undefined>;
+  sourceId: string;
+  targetId: string;
+  instruction: TPageTreeDropInstruction;
+}): TPageReorderPayload | null => {
+  const { tree, parentById, sourceId, targetId, instruction } = args;
+  if (sourceId === targetId) return null;
+  // no drop into the dragged page's own subtree
+  for (let id: string | null | undefined = parentById[targetId], depth = 0; id && depth < 1000; depth += 1) {
+    if (id === sourceId) return null;
+    id = parentById[id];
+  }
+
+  const realParentOf = (id: string) => parentById[id] ?? null;
+  const lastRealChild = (parent: string | null, shown: string[]) => {
+    for (let index = shown.length - 1; index >= 0; index -= 1) {
+      if (shown[index] !== sourceId && realParentOf(shown[index]) === parent) return shown[index];
+    }
+    return null;
+  };
+
+  if (instruction === "make-child") {
+    return { parent: targetId, after: lastRealChild(targetId, tree.childIdsByParentId[targetId] ?? []) };
+  }
+
+  const shownParent =
+    Object.keys(tree.childIdsByParentId).find((id) => tree.childIdsByParentId[id].includes(targetId)) ?? null;
+  const parent = realParentOf(targetId);
+  if (parent !== shownParent) return null;
+
+  if (instruction === "reorder-below") return { parent, after: targetId };
+
+  const shownSiblings = shownParent ? tree.childIdsByParentId[shownParent] : tree.rootIds;
+  const before = shownSiblings.slice(0, shownSiblings.indexOf(targetId));
+  return { parent, after: lastRealChild(parent, before) };
+};
+
+/**
+ * @description one project's active page tree in the shared manual order: every page of the
+ * project the user can see (the server only returns public pages and the user's own private
+ * ones), all levels, archived pages left out as they live in the archive
+ * @param {Pick<TPage, "id" | "parent" | "sort_order" | "created_at" | "archived_at" | "project_ids">[]} pages
+ * @param {string} projectId
+ * @returns {TPageTree}
+ */
+export const buildProjectPageTree = (
+  pages: Pick<TPage, "id" | "parent" | "sort_order" | "created_at" | "archived_at" | "project_ids">[],
+  projectId: string
+): TPageTree =>
+  buildPageTree(sortPagesManually(pages.filter((page) => !page.archived_at && page.project_ids?.includes(projectId))));

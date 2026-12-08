@@ -9,7 +9,7 @@ from datetime import datetime
 from django.core.serializers.json import DjangoJSONEncoder
 
 # Django imports
-from django.db import connection
+from django.db import connection, transaction
 from django.db.models import (
     Exists,
     OuterRef,
@@ -57,6 +57,7 @@ from plane.bgtasks.page_version_task import track_page_version
 from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.bgtasks.copy_s3_object import copy_s3_objects_of_description_and_assets
 from plane.app.permissions import ProjectPagePermission
+from .ordering import sort_order_after, sort_order_at_start
 
 
 def unarchive_archive_page_and_descendants(page_id, archived_at):
@@ -208,7 +209,11 @@ class PageViewSet(BaseViewSet):
         )
 
         if serializer.is_valid():
-            serializer.save()
+            created = serializer.save()
+            # a new page goes first among its siblings in the manual order
+            Page.objects.filter(pk=created.pk).update(
+                sort_order=sort_order_at_start(project_id, created.parent_id, exclude_id=created.pk)
+            )
             # capture the page transaction
             page_transaction.delay(
                 new_description_html=request.data.get("description_html", "<p></p>"),
@@ -270,6 +275,76 @@ class PageViewSet(BaseViewSet):
                 {"error": "Access cannot be updated since this page is owned by someone else"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+    def reorder(self, request, slug, project_id, page_id):
+        """
+        Move a page in the manual order: under `parent` (null for the top level), right after
+        the sibling `after` (null for first). The order is shared by everyone, so it is checked
+        like any other change to the page, and nothing about hidden pages is returned.
+        """
+        page = Page.objects.filter(
+            pk=page_id,
+            workspace__slug=slug,
+            project_pages__project_id=project_id,
+            project_pages__deleted_at__isnull=True,
+        ).first()
+        if page is None:
+            return Response({"error": "Page not found"}, status=status.HTTP_404_NOT_FOUND)
+        if page.is_locked:
+            return Response({"error": "Page is locked"}, status=status.HTTP_400_BAD_REQUEST)
+        if page.archived_at is not None:
+            return Response({"error": "An archived page cannot be moved"}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            raw_parent = request.data.get("parent", page.parent_id)
+            parent_id = uuid.UUID(str(raw_parent)) if raw_parent else None
+            raw_after = request.data.get("after")
+            after_id = uuid.UUID(str(raw_after)) if raw_after else None
+        except ValueError:
+            return Response({"error": "Invalid page id"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # same rules as moving a page under another one; staying put needs no new check
+        if parent_id != page.parent_id:
+            parent_error = validate_page_parent(parent_id, slug, project_id, request.user, page=page)
+            if parent_error:
+                return Response({"error": parent_error}, status=status.HTTP_400_BAD_REQUEST)
+
+        if after_id is not None:
+            # the neighbour must be a sibling the user can see; anything else gets one answer
+            is_visible_sibling = (
+                Page.objects.filter(
+                    pk=after_id,
+                    parent_id=parent_id,
+                    archived_at__isnull=True,
+                    project_pages__project_id=project_id,
+                    project_pages__deleted_at__isnull=True,
+                )
+                .exclude(pk=page.pk)
+                .filter(Q(owned_by=request.user) | Q(access=Page.PUBLIC_ACCESS))
+                .exists()
+            )
+            if not is_visible_sibling:
+                return Response({"error": "Page to place after not found"}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            with transaction.atomic():
+                sort_order, renumbered = sort_order_after(project_id, parent_id, page.pk, after_id)
+                # update(), not save(): reordering is not an edit of the page, keep updated_at
+                Page.objects.filter(pk=page.pk).update(parent_id=parent_id, sort_order=sort_order)
+        except ValueError:
+            # the neighbour moved elsewhere between the check above and the lock
+            return Response({"error": "Page to place after not found"}, status=status.HTTP_400_BAD_REQUEST)
+
+        return Response(
+            {
+                "id": str(page.pk),
+                "parent": str(parent_id) if parent_id else None,
+                "sort_order": sort_order,
+                # siblings got new numbers (same order): the client should reload them
+                "renumbered": renumbered,
+            },
+            status=status.HTTP_200_OK,
+        )
 
     def retrieve(self, request, slug, project_id, page_id=None):
         page = self.get_queryset().filter(pk=page_id).first()

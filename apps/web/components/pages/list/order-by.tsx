@@ -22,6 +22,8 @@ const PAGE_SORTING_KEY_OPTIONS: {
   key: TPageFiltersSortKey;
   label: string;
 }[] = [
+  // the shared order people arrange by dragging pages in the list
+  { key: "manual", label: "Manual" },
   { key: "name", label: "Name" },
   { key: "created_at", label: "Date created" },
   { key: "updated_at", label: "Date modified" },
@@ -34,13 +36,16 @@ export function PageOrderByDropdown(props: Props) {
 
   const orderByDetails = PAGE_SORTING_KEY_OPTIONS.find((option) => sortKey === option.key);
   const isDescending = sortBy === "desc";
+  // a hand-arranged order has no direction
+  const isManual = sortKey === "manual";
 
   return (
     <Menu>
       {/* propel: `getButtonStyling` has no counterpart, so the trigger borrows the styled button
           element and Base UI grafts the menu behavior onto it. */}
       <MenuTrigger render={<ButtonElement variant="secondary" size="md" stretch="auto" />}>
-        {!isDescending ? <SortAscendingOutline className="size-3" /> : <SortDescendingOutline className="size-3" />}
+        {!isManual &&
+          (!isDescending ? <SortAscendingOutline className="size-3" /> : <SortDescendingOutline className="size-3" />)}
         {orderByDetails?.label}
       </MenuTrigger>
       <MenuContent side="bottom" align="end">
@@ -52,31 +57,37 @@ export function PageOrderByDropdown(props: Props) {
             onClick={() =>
               onChange({
                 key: option.key,
+                // leaving the manual order: start from the natural direction, A-Z or newest first
+                ...(isManual && option.key !== "manual" ? { order: option.key === "name" ? "asc" : "desc" } : {}),
               })
             }
           />
         ))}
-        <MenuSeparator />
-        <MenuItem
-          label={t("common.sort.asc")}
-          selected={!isDescending}
-          onClick={() => {
-            if (isDescending)
-              onChange({
-                order: "asc",
-              });
-          }}
-        />
-        <MenuItem
-          label={t("common.sort.desc")}
-          selected={isDescending}
-          onClick={() => {
-            if (!isDescending)
-              onChange({
-                order: "desc",
-              });
-          }}
-        />
+        {!isManual && <MenuSeparator />}
+        {!isManual && (
+          <MenuItem
+            label={t("common.sort.asc")}
+            selected={!isDescending}
+            onClick={() => {
+              if (isDescending)
+                onChange({
+                  order: "asc",
+                });
+            }}
+          />
+        )}
+        {!isManual && (
+          <MenuItem
+            label={t("common.sort.desc")}
+            selected={isDescending}
+            onClick={() => {
+              if (!isDescending)
+                onChange({
+                  order: "desc",
+                });
+            }}
+          />
+        )}
       </MenuContent>
     </Menu>
   );
