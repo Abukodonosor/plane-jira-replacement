@@ -12,6 +12,7 @@ import type { TIssueComment, TCommentsOperations } from "@plane/types";
 // local imports
 import { CommentQuickActions } from "../quick-actions";
 import { CommentCardDisplay } from "./display";
+import type { TCommentAttachmentUpload } from "../use-comment-file-attachments";
 
 type TCommentCard = {
   workspaceSlug: string;
@@ -24,6 +25,7 @@ type TCommentCard = {
   enableReplies: boolean;
   disabled?: boolean;
   projectId?: string;
+  uploadAttachment?: TCommentAttachmentUpload;
 };
 
 export const CommentCard = observer(function CommentCard(props: TCommentCard) {
@@ -37,6 +39,7 @@ export const CommentCard = observer(function CommentCard(props: TCommentCard) {
     showCopyLinkOption,
     disabled = false,
     projectId,
+    uploadAttachment,
   } = props;
   // states
   const [isEditing, setIsEditing] = useState(false);
@@ -60,6 +63,7 @@ export const CommentCard = observer(function CommentCard(props: TCommentCard) {
       workspaceSlug={workspaceSlug}
       isEditing={isEditing}
       setIsEditing={setIsEditing}
+      uploadAttachment={uploadAttachment}
       showConnector={ends !== "bottom"}
       renderQuickActions={() => (
         <CommentQuickActions

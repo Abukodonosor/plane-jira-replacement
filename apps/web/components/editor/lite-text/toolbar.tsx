@@ -22,7 +22,7 @@ import {
   ToolbarSeparator,
   ToolbarToggle,
 } from "@makeplane/propel/components/toolbar";
-import { GlobeOutline, LockOutline } from "@makeplane/propel/icons";
+import { AttachOutline, GlobeOutline, LockOutline } from "@makeplane/propel/icons";
 import type { ISvgIcons } from "@plane/blocks/icons";
 import { Tooltip, TooltipProvider } from "@makeplane/propel/components/tooltip";
 // constants
@@ -41,6 +41,9 @@ type Props = {
   showSubmitButton: boolean;
   editorRef: EditorRefApi | null;
   submitButtonText?: string;
+  /** Shows a paperclip button that opens a file picker; files become work item attachments. */
+  onAttachFiles?: () => void;
+  isAttaching?: boolean;
 };
 
 type TCommentAccessType = {
@@ -81,6 +84,8 @@ export function IssueCommentToolbar(props: Props) {
     showSubmitButton,
     editorRef,
     submitButtonText = "common.comment",
+    onAttachFiles,
+    isAttaching = false,
   } = props;
   // State to manage active states of toolbar items
   const [activeStates, setActiveStates] = useState<Record<string, boolean>>({});
@@ -172,6 +177,22 @@ export function IssueCommentToolbar(props: Props) {
                 </ToolbarGroup>
               </React.Fragment>
             ))}
+            {onAttachFiles && (
+              <>
+                <ToolbarSeparator />
+                <ToolbarGroup>
+                  <Tooltip label={t("common.attach")}>
+                    <ToolbarButton
+                      aria-label={t("common.attach")}
+                      icon={<Icon icon={<AttachOutline />} />}
+                      disabled={isAttaching}
+                      onMouseDown={preserveEditorFocus}
+                      onClick={onAttachFiles}
+                    />
+                  </Tooltip>
+                </ToolbarGroup>
+              </>
+            )}
           </Toolbar>
         </div>
         {showSubmitButton && (

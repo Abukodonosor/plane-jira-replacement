@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useId, useMemo } from "react";
+import { useCallback, useId, useMemo } from "react";
 import uniq from "lodash-es/uniq";
 import { observer } from "mobx-react";
 // plane package imports
@@ -13,11 +13,14 @@ import { E_SORT_ORDER, EActivityFilterType, defaultActivityFilters } from "@plan
 import { useLocalStorage } from "@plane/hooks";
 // i18n
 import { useTranslation } from "@plane/i18n";
+import { getFileURL } from "@plane/utils";
 //types
 import type { TFileSignedURLResponse, TIssueComment } from "@plane/types";
 // components
 import { CommentCreate } from "@/components/comments/comment-create";
+import type { TCommentAttachmentUpload } from "@/components/comments/use-comment-file-attachments";
 // hooks
+import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 // local imports
 import { IssueActivityCommentRoot } from "./activity-comment-root";
@@ -105,6 +108,23 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
 
   // helper hooks
   const activityOperations = useWorkItemCommentOperations(workspaceSlug, projectId, issueId);
+  const {
+    attachment: { createAttachment },
+  } = useIssueDetail();
+  // Files a comment cannot embed become attachments of this work item: same endpoint, permission
+  // checks, type allowlist and size limit as the Attachments section, and they announce
+  // themselves through the work item attachment webhook. Intake items keep their own flow.
+  const uploadAttachment = useCallback<TCommentAttachmentUpload>(
+    async (file) => {
+      const attachment = await createAttachment(workspaceSlug, projectId, issueId, file);
+      // The app URL (permission-checked, redirects to a short-lived link on click), made absolute
+      // when the API shares the web app's origin.
+      const url = new URL(getFileURL(attachment.asset_url) ?? attachment.asset_url, window.location.origin).href;
+      return { name: attachment.attributes?.name || file.name, url };
+    },
+    [createAttachment, workspaceSlug, projectId, issueId]
+  );
+  const commentUploadAttachment = isIntakeIssue ? undefined : uploadAttachment;
 
   const project = getProjectById(projectId);
   const renderCommentCreationBox = useMemo(
@@ -114,9 +134,10 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
         entityId={issueId}
         activityOperations={activityOperations}
         projectId={projectId}
+        uploadAttachment={commentUploadAttachment}
       />
     ),
-    [workspaceSlug, issueId, activityOperations, projectId]
+    [workspaceSlug, issueId, activityOperations, projectId, commentUploadAttachment]
   );
   if (!project) return <></>;
 
@@ -167,6 +188,7 @@ export const IssueActivity = observer(function IssueActivity(props: TIssueActivi
               showAccessSpecifier={!!project.anchor}
               disabled={disabled}
               sortOrder={sortOrder || E_SORT_ORDER.ASC}
+              uploadAttachment={commentUploadAttachment}
             />
             {showCommentBox && sortOrder === E_SORT_ORDER.ASC && renderCommentCreationBox}
           </div>

@@ -21,6 +21,9 @@ import { IssueCommentToolbar } from "@/components/editor/lite-text/toolbar";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 // services
 import { FileService } from "@/services/file.service";
+// local
+import { useCommentFileAttachments } from "./use-comment-file-attachments";
+import type { TCommentAttachmentUpload } from "./use-comment-file-attachments";
 
 type TCommentCreate = {
   entityId: string;
@@ -28,13 +31,15 @@ type TCommentCreate = {
   activityOperations: TCommentsOperations;
   projectId?: string;
   onSubmitCallback?: (elementId: string) => void;
+  /** Work item comments only: files the editor cannot embed become attachments of the work item. */
+  uploadAttachment?: TCommentAttachmentUpload;
 };
 
 // services
 const fileService = new FileService();
 
 export const CommentCreate = observer(function CommentCreate(props: TCommentCreate) {
-  const { workspaceSlug, entityId, activityOperations, projectId, onSubmitCallback } = props;
+  const { workspaceSlug, entityId, activityOperations, projectId, onSubmitCallback, uploadAttachment } = props;
   // translation
   const { t } = useTranslation();
   // states
@@ -42,6 +47,7 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
   const [isEditorReady, setIsEditorReady] = useState(false);
   // refs
   const editorRef = useRef<EditorRefApi>(null);
+  const commentFiles = useCommentFileAttachments(editorRef, uploadAttachment);
   // store hooks
   const workspaceStore = useWorkspace();
   // derived values
@@ -91,6 +97,7 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
 
   return (
     <div
+      role="presentation"
       className="sticky bottom-0 z-[4] bg-surface-1 sm:static"
       onKeyDown={(e) => {
         if (
@@ -104,7 +111,9 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
         )
           handleSubmit(onSubmit)(e);
       }}
+      {...commentFiles.captureHandlers}
     >
+      {commentFiles.fileInput}
       <Controller
         name="access"
         control={control}
@@ -136,6 +145,8 @@ export const CommentCreate = observer(function CommentCreate(props: TCommentCrea
                     showAccessSpecifier={false}
                     showSubmitButton={false}
                     editorRef={isEditorReady ? editorRef.current : null}
+                    onAttachFiles={commentFiles.enabled ? commentFiles.openFilePicker : undefined}
+                    isAttaching={commentFiles.isAttaching}
                   />
                 }
                 editor={
