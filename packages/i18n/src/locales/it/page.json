@@ -49,6 +49,32 @@
         "empty_state": {
           "title": "Nessun commento",
           "description": "Aggiungi commenti per vederli qui."
+        },
+        "placeholder": "Aggiungi un commento",
+        "reply_placeholder": "Scrivi una risposta",
+        "submit": "Commenta",
+        "reply": "Rispondi",
+        "save": "Salva",
+        "cancel": "Annulla",
+        "edit": "Modifica",
+        "delete": "Elimina",
+        "confirm_delete": "Fare di nuovo clic per eliminare",
+        "edited": "modificato",
+        "resolve": "Risolvi",
+        "reopen": "Riapri",
+        "removed": "Questo commento è stato eliminato.",
+        "text_removed": "Il testo commentato è stato rimosso dalla pagina.",
+        "read_only": "I commenti di questa pagina sono di sola lettura per Lei.",
+        "history_title": "Cronologia modifiche",
+        "history_empty": "Nessuna versione precedente.",
+        "current_version": "Versione attuale",
+        "close": "Chiudi",
+        "error": "Si è verificato un errore. Riprovi.",
+        "empty_filtered": "Nessuna discussione corrisponde a questo filtro.",
+        "filters": {
+          "open": "Aperti",
+          "resolved": "Risolti",
+          "all": "Tutti"
         }
       }
     },

@@ -49,6 +49,32 @@
         "empty_state": {
           "title": "Yorum yok",
           "description": "Burada görmek için yorum ekleyin."
+        },
+        "placeholder": "Yorum ekleyin",
+        "reply_placeholder": "Yanıt yazın",
+        "submit": "Yorum yap",
+        "reply": "Yanıtla",
+        "save": "Kaydet",
+        "cancel": "İptal",
+        "edit": "Düzenle",
+        "delete": "Sil",
+        "confirm_delete": "Silmek için tekrar tıklayın",
+        "edited": "düzenlendi",
+        "resolve": "Çöz",
+        "reopen": "Yeniden aç",
+        "removed": "Bu yorum silindi.",
+        "text_removed": "Yorum yapılan metin sayfadan kaldırıldı.",
+        "read_only": "Bu sayfadaki yorumlar sizin için salt okunurdur.",
+        "history_title": "Düzenleme geçmişi",
+        "history_empty": "Önceki sürüm yok.",
+        "current_version": "Geçerli sürüm",
+        "close": "Kapat",
+        "error": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+        "empty_filtered": "Bu filtreyle eşleşen konu yok.",
+        "filters": {
+          "open": "Açık",
+          "resolved": "Çözüldü",
+          "all": "Tümü"
         }
       }
     },

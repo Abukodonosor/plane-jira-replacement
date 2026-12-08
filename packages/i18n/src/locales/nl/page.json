@@ -49,6 +49,32 @@
         "empty_state": {
           "title": "Geen reacties",
           "description": "Voeg reacties toe om ze hier te zien."
+        },
+        "placeholder": "Reactie toevoegen",
+        "reply_placeholder": "Schrijf een antwoord",
+        "submit": "Reageren",
+        "reply": "Beantwoorden",
+        "save": "Opslaan",
+        "cancel": "Annuleren",
+        "edit": "Bewerken",
+        "delete": "Verwijderen",
+        "confirm_delete": "Klik nogmaals om te verwijderen",
+        "edited": "bewerkt",
+        "resolve": "Oplossen",
+        "reopen": "Heropenen",
+        "removed": "Deze reactie is verwijderd.",
+        "text_removed": "De tekst waarop is gereageerd, is van de pagina verwijderd.",
+        "read_only": "Reacties op deze pagina zijn voor u alleen-lezen.",
+        "history_title": "Bewerkingsgeschiedenis",
+        "history_empty": "Geen eerdere versies.",
+        "current_version": "Huidige versie",
+        "close": "Sluiten",
+        "error": "Er is iets misgegaan. Probeer het opnieuw.",
+        "empty_filtered": "Geen discussies komen overeen met dit filter.",
+        "filters": {
+          "open": "Open",
+          "resolved": "Opgelost",
+          "all": "Alle"
         }
       }
     },

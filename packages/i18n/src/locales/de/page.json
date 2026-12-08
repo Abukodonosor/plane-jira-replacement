@@ -49,6 +49,32 @@
         "empty_state": {
           "title": "Keine Kommentare",
           "description": "Fügen Sie Kommentare hinzu, um sie hier zu sehen."
+        },
+        "placeholder": "Kommentar hinzufügen",
+        "reply_placeholder": "Antwort schreiben",
+        "submit": "Kommentieren",
+        "reply": "Antworten",
+        "save": "Speichern",
+        "cancel": "Abbrechen",
+        "edit": "Bearbeiten",
+        "delete": "Löschen",
+        "confirm_delete": "Zum Löschen erneut klicken",
+        "edited": "bearbeitet",
+        "resolve": "Als gelöst markieren",
+        "reopen": "Wieder öffnen",
+        "removed": "Dieser Kommentar wurde gelöscht.",
+        "text_removed": "Der kommentierte Text wurde von der Seite entfernt.",
+        "read_only": "Kommentare auf dieser Seite sind für Sie schreibgeschützt.",
+        "history_title": "Bearbeitungsverlauf",
+        "history_empty": "Keine früheren Versionen.",
+        "current_version": "Aktuelle Version",
+        "close": "Schließen",
+        "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+        "empty_filtered": "Keine Threads entsprechen diesem Filter.",
+        "filters": {
+          "open": "Offen",
+          "resolved": "Gelöst",
+          "all": "Alle"
         }
       }
     },

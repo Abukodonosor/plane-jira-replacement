@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { TPageComment } from "@plane/types";
-import { filterPageCommentThreads, groupPageCommentThreads } from "./page-comment";
+import { filterPageCommentThreads, groupPageCommentThreads, plainTextToCommentHtml } from "./page-comment";
 
 const comment = (id: string, created_at: string, fields: Partial<TPageComment> = {}): TPageComment => ({
   id,
@@ -79,5 +79,15 @@ describe("filterPageCommentThreads", () => {
     ["all", ["open", "done"]],
   ] as const)("keeps %s threads", (filter, ids) => {
     expect(filterPageCommentThreads(threads, filter).map((t) => t.root.id)).toEqual(ids);
+  });
+});
+
+describe("plainTextToCommentHtml", () => {
+  it("escapes markup and makes one paragraph per non-empty line", () => {
+    expect(plainTextToCommentHtml('a <b>&"x"\n\n  second  ')).toBe("<p>a &lt;b&gt;&amp;&quot;x&quot;</p><p>second</p>");
+  });
+
+  it("returns nothing for blank input", () => {
+    expect(plainTextToCommentHtml(" \n \n")).toBe("");
   });
 });

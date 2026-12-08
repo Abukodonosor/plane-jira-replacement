@@ -49,6 +49,32 @@
         "empty_state": {
           "title": "Sin comentarios",
           "description": "Agrega comentarios para verlos aquí."
+        },
+        "placeholder": "Añadir un comentario",
+        "reply_placeholder": "Escriba una respuesta",
+        "submit": "Comentar",
+        "reply": "Responder",
+        "save": "Guardar",
+        "cancel": "Cancelar",
+        "edit": "Editar",
+        "delete": "Eliminar",
+        "confirm_delete": "Haga clic de nuevo para eliminar",
+        "edited": "editado",
+        "resolve": "Resolver",
+        "reopen": "Reabrir",
+        "removed": "Este comentario se eliminó.",
+        "text_removed": "El texto comentado se eliminó de la página.",
+        "read_only": "Los comentarios de esta página son de solo lectura para usted.",
+        "history_title": "Historial de ediciones",
+        "history_empty": "No hay versiones anteriores.",
+        "current_version": "Versión actual",
+        "close": "Cerrar",
+        "error": "Algo salió mal. Inténtelo de nuevo.",
+        "empty_filtered": "Ningún hilo coincide con este filtro.",
+        "filters": {
+          "open": "Abiertos",
+          "resolved": "Resueltos",
+          "all": "Todos"
         }
       }
     },

@@ -50,3 +50,19 @@ export const groupPageCommentThreads = (comments: TPageComment[], anchoredIds?: 
  */
 export const filterPageCommentThreads = (threads: TPageCommentThread[], filter: TPageCommentThreadFilter) =>
   filter === "all" ? threads : threads.filter((thread) => thread.isResolved === (filter === "resolved"));
+
+const HTML_ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+/**
+ * @description turns what was typed into a comment into its HTML: one escaped paragraph per
+ * line, blank lines dropped
+ * @param {string} text
+ * @returns {string}
+ */
+export const plainTextToCommentHtml = (text: string): string =>
+  text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .map((line) => `<p>${line.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char])}</p>`)
+    .join("");

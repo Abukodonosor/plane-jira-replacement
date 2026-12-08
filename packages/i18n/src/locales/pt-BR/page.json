@@ -49,6 +49,32 @@
         "empty_state": {
           "title": "Nenhum comentário",
           "description": "Adicione comentários para vê-los aqui."
+        },
+        "placeholder": "Adicionar um comentário",
+        "reply_placeholder": "Escreva uma resposta",
+        "submit": "Comentar",
+        "reply": "Responder",
+        "save": "Salvar",
+        "cancel": "Cancelar",
+        "edit": "Editar",
+        "delete": "Excluir",
+        "confirm_delete": "Clique novamente para excluir",
+        "edited": "editado",
+        "resolve": "Resolver",
+        "reopen": "Reabrir",
+        "removed": "Este comentário foi excluído.",
+        "text_removed": "O texto comentado foi removido da página.",
+        "read_only": "Os comentários desta página são somente leitura para você.",
+        "history_title": "Histórico de edições",
+        "history_empty": "Nenhuma versão anterior.",
+        "current_version": "Versão atual",
+        "close": "Fechar",
+        "error": "Algo deu errado. Tente novamente.",
+        "empty_filtered": "Nenhuma conversa corresponde a este filtro.",
+        "filters": {
+          "open": "Abertos",
+          "resolved": "Resolvidos",
+          "all": "Todos"
         }
       }
     },

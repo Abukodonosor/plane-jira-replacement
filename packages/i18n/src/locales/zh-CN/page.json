@@ -49,6 +49,32 @@
         "empty_state": {
           "title": "暂无评论",
           "description": "添加评论以在此处查看。"
+        },
+        "placeholder": "添加评论",
+        "reply_placeholder": "撰写回复",
+        "submit": "评论",
+        "reply": "回复",
+        "save": "保存",
+        "cancel": "取消",
+        "edit": "编辑",
+        "delete": "删除",
+        "confirm_delete": "再次点击以删除",
+        "edited": "已编辑",
+        "resolve": "解决",
+        "reopen": "重新打开",
+        "removed": "此评论已删除。",
+        "text_removed": "评论所针对的文本已从页面中删除。",
+        "read_only": "您只能查看此页面上的评论。",
+        "history_title": "编辑历史",
+        "history_empty": "没有更早的版本。",
+        "current_version": "当前版本",
+        "close": "关闭",
+        "error": "出现问题，请重试。",
+        "empty_filtered": "没有符合此筛选条件的讨论。",
+        "filters": {
+          "open": "未解决",
+          "resolved": "已解决",
+          "all": "全部"
         }
       }
     },

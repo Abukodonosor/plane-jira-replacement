@@ -49,6 +49,32 @@
         "empty_state": {
           "title": "Tidak ada komentar",
           "description": "Tambahkan komentar untuk melihatnya di sini."
+        },
+        "placeholder": "Tambahkan komentar",
+        "reply_placeholder": "Tulis balasan",
+        "submit": "Kirim komentar",
+        "reply": "Balas",
+        "save": "Simpan",
+        "cancel": "Batal",
+        "edit": "Edit",
+        "delete": "Hapus",
+        "confirm_delete": "Klik lagi untuk menghapus",
+        "edited": "diedit",
+        "resolve": "Selesaikan",
+        "reopen": "Buka kembali",
+        "removed": "Komentar ini telah dihapus.",
+        "text_removed": "Teks yang dikomentari telah dihapus dari halaman.",
+        "read_only": "Anda hanya dapat membaca komentar di halaman ini.",
+        "history_title": "Riwayat edit",
+        "history_empty": "Tidak ada versi sebelumnya.",
+        "current_version": "Versi saat ini",
+        "close": "Tutup",
+        "error": "Terjadi kesalahan. Silakan coba lagi.",
+        "empty_filtered": "Tidak ada utas yang cocok dengan filter ini.",
+        "filters": {
+          "open": "Terbuka",
+          "resolved": "Selesai",
+          "all": "Semua"
         }
       }
     },

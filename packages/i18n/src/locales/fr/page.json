@@ -49,6 +49,32 @@
         "empty_state": {
           "title": "Aucun commentaire",
           "description": "Ajoutez des commentaires pour les voir ici."
+        },
+        "placeholder": "Ajouter un commentaire",
+        "reply_placeholder": "Rédiger une réponse",
+        "submit": "Commenter",
+        "reply": "Répondre",
+        "save": "Enregistrer",
+        "cancel": "Annuler",
+        "edit": "Modifier",
+        "delete": "Supprimer",
+        "confirm_delete": "Cliquez à nouveau pour supprimer",
+        "edited": "modifié",
+        "resolve": "Résoudre",
+        "reopen": "Rouvrir",
+        "removed": "Ce commentaire a été supprimé.",
+        "text_removed": "Le texte commenté a été supprimé de la page.",
+        "read_only": "Les commentaires de cette page sont en lecture seule pour vous.",
+        "history_title": "Historique des modifications",
+        "history_empty": "Aucune version antérieure.",
+        "current_version": "Version actuelle",
+        "close": "Fermer",
+        "error": "Une erreur s’est produite. Veuillez réessayer.",
+        "empty_filtered": "Aucun fil ne correspond à ce filtre.",
+        "filters": {
+          "open": "Ouverts",
+          "resolved": "Résolus",
+          "all": "Tous"
         }
       }
     },
