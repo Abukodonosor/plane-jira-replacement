@@ -6,7 +6,7 @@
 
 import { useEffect, useRef } from "react";
 import { observer } from "mobx-react";
-import { useParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
@@ -33,7 +33,9 @@ type Props = {
 export const SidebarProjectPagesTree = observer(function SidebarProjectPagesTree(props: Props) {
   const { workspaceSlug, projectId, expansion, onNavigate } = props;
   const { t } = useTranslation();
-  const { pageId: routePageId, projectId: routeProjectId } = useParams();
+  // the sidebar is rendered above the page route, so its params are not visible here
+  const pathname = usePathname();
+  const [, routeProjectId, routePageId] = pathname.match(/\/projects\/([^/]+)\/pages\/([^/]+)/) ?? [];
   const containerRef = useRef<HTMLDivElement | null>(null);
   // store hooks
   const { data, getProjectPageTree, sidebarTreeStateByProjectId, fetchProjectPagesForSidebar } = usePageStore(
@@ -43,7 +45,7 @@ export const SidebarProjectPagesTree = observer(function SidebarProjectPagesTree
   // derived values
   const loadState = sidebarTreeStateByProjectId[projectId];
   const pageTree = getProjectPageTree(projectId);
-  const activePageId = routeProjectId?.toString() === projectId ? routePageId?.toString() : undefined;
+  const activePageId = routeProjectId === projectId ? routePageId : undefined;
   // the server checks every move; the handle is only offered to people who could make one
   const canArrange = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
