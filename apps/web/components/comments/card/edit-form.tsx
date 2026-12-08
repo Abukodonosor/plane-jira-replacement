@@ -17,6 +17,9 @@ import { isCommentEmpty } from "@plane/utils";
 // components
 import { LiteTextEditor } from "@/components/editor/lite-text";
 import { IssueCommentToolbar } from "@/components/editor/lite-text/toolbar";
+// local
+import { useCommentFileAttachments } from "../use-comment-file-attachments";
+import type { TCommentAttachmentUpload } from "../use-comment-file-attachments";
 
 type Props = {
   activityOperations: TCommentsOperations;
@@ -27,6 +30,7 @@ type Props = {
   setIsEditing: (isEditing: boolean) => void;
   workspaceId: string;
   workspaceSlug: string;
+  uploadAttachment?: TCommentAttachmentUpload;
 };
 
 export const CommentCardEditForm = observer(function CommentCardEditForm(props: Props) {
@@ -39,10 +43,12 @@ export const CommentCardEditForm = observer(function CommentCardEditForm(props: 
     setIsEditing,
     workspaceId,
     workspaceSlug,
+    uploadAttachment,
   } = props;
   const { t } = useTranslation();
   // refs
   const editorRef = useRef<EditorRefApi>(null);
+  const commentFiles = useCommentFileAttachments(editorRef, uploadAttachment);
   // states
   const [isEditorReady, setIsEditorReady] = useState(false);
   // form info
@@ -107,6 +113,8 @@ export const CommentCardEditForm = observer(function CommentCardEditForm(props: 
               showAccessSpecifier={false}
               showSubmitButton={false}
               editorRef={isEditorReady ? editorRef.current : null}
+              onAttachFiles={commentFiles.enabled ? commentFiles.openFilePicker : undefined}
+              isAttaching={commentFiles.isAttaching}
             />
           </div>
           <Button
@@ -128,7 +136,9 @@ export const CommentCardEditForm = observer(function CommentCardEditForm(props: 
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.metaKey && !isEmpty) handleSubmit(onEnter)(e);
           }}
+          {...commentFiles.captureHandlers}
         >
+          {commentFiles.fileInput}
           <LiteTextEditor
             editable
             workspaceId={workspaceId}

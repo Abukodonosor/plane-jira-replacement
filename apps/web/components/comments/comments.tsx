@@ -13,6 +13,7 @@ import type { TCommentsOperations, TIssueComment } from "@plane/types";
 // local components
 import { CommentCard } from "./card/root";
 import { CommentCreate } from "./comment-create";
+import type { TCommentAttachmentUpload } from "./use-comment-file-attachments";
 
 type TCommentsWrapper = {
   projectId?: string;
@@ -25,6 +26,8 @@ type TCommentsWrapper = {
   showAccessSpecifier?: boolean;
   showCopyLinkOption?: boolean;
   enableReplies?: boolean;
+  /** Work item comments only: files the editor cannot embed become work item attachments. */
+  uploadAttachment?: TCommentAttachmentUpload;
 };
 
 export const CommentsWrapper = observer(function CommentsWrapper(props: TCommentsWrapper) {
@@ -38,6 +41,7 @@ export const CommentsWrapper = observer(function CommentsWrapper(props: TComment
     showAccessSpecifier = false,
     showCopyLinkOption = false,
     enableReplies = false,
+    uploadAttachment,
   } = props;
   // router
   const { workspaceSlug: routerWorkspaceSlug } = useParams();
@@ -50,9 +54,10 @@ export const CommentsWrapper = observer(function CommentsWrapper(props: TComment
           entityId={entityId}
           activityOperations={activityOperations}
           projectId={projectId}
+          uploadAttachment={uploadAttachment}
         />
       ),
-    [isEditingAllowed, workspaceSlug, entityId, activityOperations, projectId]
+    [isEditingAllowed, workspaceSlug, entityId, activityOperations, projectId, uploadAttachment]
   );
 
   return (
@@ -81,6 +86,7 @@ export const CommentsWrapper = observer(function CommentsWrapper(props: TComment
               showAccessSpecifier={showAccessSpecifier}
               showCopyLinkOption={showCopyLinkOption}
               enableReplies={enableReplies}
+              uploadAttachment={uploadAttachment}
             />
           );
         })}
