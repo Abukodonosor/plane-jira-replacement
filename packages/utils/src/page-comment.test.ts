@@ -27,6 +27,7 @@ const comment = (id: string, created_at: string, fields: Partial<TPageComment> =
   resolved_by: null,
   anchor_id: null,
   anchor_text: "",
+  mention_ids: [],
   created_at,
   updated_at: created_at,
   ...fields,
