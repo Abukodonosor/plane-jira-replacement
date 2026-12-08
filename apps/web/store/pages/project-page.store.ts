@@ -10,7 +10,7 @@ import { computedFn } from "mobx-utils";
 // types
 import { EUserPermissions } from "@plane/constants";
 import type { TPage, TPageFilters, TPageNavigationTabs } from "@plane/types";
-import type { TPageTree } from "@plane/utils";
+import type { TPageReorderPayload, TPageTree } from "@plane/utils";
 import { EUserProjectRoles } from "@plane/types";
 // helpers
 import {
@@ -20,6 +20,7 @@ import {
   getPageName,
   orderPages,
   shouldFilterPage,
+  sortPagesManually,
 } from "@plane/utils";
 // plane web constants
 // plane web store
@@ -74,6 +75,7 @@ export interface IProjectPageStore {
   createPage: (pageData: Partial<TPage>) => Promise<TPage | undefined>;
   removePage: (params: { pageId: string; shouldSync?: boolean }) => Promise<void>;
   setSubtreeArchivedAt: (pageId: string, archivedAt: string | null) => void;
+  reorderPage: (pageId: string, payload: TPageReorderPayload) => Promise<void>;
   movePage: (workspaceSlug: string, projectId: string, pageId: string, newProjectId: string) => Promise<void>;
 }
 
@@ -84,8 +86,9 @@ export class ProjectPageStore implements IProjectPageStore {
   error: TError | undefined = undefined;
   filters: TPageFilters = {
     searchQuery: "",
-    sortKey: "updated_at",
-    sortBy: "desc",
+    // the shared drag-and-drop order; other sorts are a per-viewer choice
+    sortKey: "manual",
+    sortBy: "asc",
   };
   // service
   service: ProjectPageService;
@@ -110,6 +113,7 @@ export class ProjectPageStore implements IProjectPageStore {
       createPage: action,
       removePage: action,
       setSubtreeArchivedAt: action,
+      reorderPage: action,
       movePage: action,
     });
     this.rootStore = store;
@@ -224,6 +228,58 @@ export class ProjectPageStore implements IProjectPageStore {
         if (descendant) descendant.archived_at = archivedAt;
       });
     });
+  };
+
+  /**
+   * @description move a page in the shared manual order. Shown at once; the server decides the
+   * exact sort_order (it also counts pages this user cannot see), and a refusal puts it back.
+   * @param {string} pageId
+   * @param {TPageReorderPayload} payload
+   */
+  reorderPage = async (pageId: string, payload: TPageReorderPayload) => {
+    const { workspaceSlug, projectId } = this.store.router;
+    const page = this.data[pageId];
+    if (!workspaceSlug || !projectId || !page) return;
+
+    const previous = { parent: page.parent, sort_order: page.sort_order };
+    // provisional position among the loaded siblings until the server answers
+    const siblings = sortPagesManually(
+      Object.values(this.data).filter(
+        (other) =>
+          other.id !== pageId && (other.parent ?? null) === payload.parent && other.project_ids?.includes(projectId)
+      )
+    );
+    const afterIndex = payload.after ? siblings.findIndex((other) => other.id === payload.after) : -1;
+    const before = siblings[afterIndex]?.sort_order;
+    const after = siblings[afterIndex + 1]?.sort_order;
+    const provisional =
+      before === undefined && after === undefined
+        ? (page.sort_order ?? 0)
+        : before === undefined
+          ? (after ?? 0) - 1
+          : after === undefined
+            ? before + 1
+            : (before + after) / 2;
+    runInAction(() => {
+      page.parent = payload.parent;
+      page.sort_order = provisional;
+    });
+
+    try {
+      const result = await this.service.reorder(workspaceSlug, projectId, pageId, payload);
+      runInAction(() => {
+        page.parent = result.parent ?? null;
+        page.sort_order = result.sort_order;
+      });
+      // the server renumbered the group (same order, new numbers): reload the siblings
+      if (result.renumbered) await this.fetchPagesList(workspaceSlug, projectId);
+    } catch (error) {
+      runInAction(() => {
+        page.parent = previous.parent;
+        page.sort_order = previous.sort_order;
+      });
+      throw error;
+    }
   };
 
   /**
