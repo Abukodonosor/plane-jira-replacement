@@ -16,6 +16,8 @@ from plane.app.views import (
     PageCommentDetailEndpoint,
     PageCommentResolveEndpoint,
     PageCommentHistoryEndpoint,
+    PageCommentThreadActivityEndpoint,
+    PageCommentMentionableEndpoint,
 )
 
 urlpatterns = [
@@ -99,6 +101,16 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/comments/<uuid:comment_id>/resolve/",
         PageCommentResolveEndpoint.as_view(),
         name="page-comment-resolve",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/comments/mentionable/",
+        PageCommentMentionableEndpoint.as_view(),
+        name="page-comment-mentionable",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/comments/<uuid:comment_id>/activity/",
+        PageCommentThreadActivityEndpoint.as_view(),
+        name="page-comment-thread-activity",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/pages/<uuid:page_id>/comments/<uuid:comment_id>/history/",

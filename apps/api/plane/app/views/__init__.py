@@ -180,6 +180,8 @@ from .page.comment import (
     PageCommentDetailEndpoint,
     PageCommentResolveEndpoint,
     PageCommentHistoryEndpoint,
+    PageCommentThreadActivityEndpoint,
+    PageCommentMentionableEndpoint,
 )
 
 from .search.base import GlobalSearchEndpoint, SearchEndpoint
