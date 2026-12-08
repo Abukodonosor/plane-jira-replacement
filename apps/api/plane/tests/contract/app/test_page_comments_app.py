@@ -24,6 +24,8 @@ from plane.db.models import (
     Page,
     PageComment,
     PageCommentEdit,
+    PageCommentMention,
+    PageCommentThreadEvent,
     Project,
     ProjectMember,
     ProjectPage,
@@ -412,3 +414,229 @@ class TestInlineCommentAnchors:
         )
 
         assert response.json()["anchor_text"] == ""
+
+
+def _mention(user, name="someone"):
+    return f'<span data-mention-user-id="{user.id}">@{name}</span>'
+
+
+def _post(client, workspace, project, page, html, **extra):
+    return client.post(_url(workspace, project, page), {"comment_html": html, **extra}, format="json")
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestPageCommentMentions:
+    def test_mentioning_a_reader_is_stored(self, session_client, workspace, project, page, member):
+        response = _post(session_client, workspace, project, page, f"<p>hi {_mention(member)}</p>")
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.json()["mention_ids"] == [str(member.id)]
+        assert PageCommentMention.objects.filter(mentioned_user=member).count() == 1
+
+    def test_cannot_mention_someone_outside_the_project(self, session_client, workspace, project, page):
+        outsider = UserFactory()
+        WorkspaceMember.objects.create(workspace=workspace, member=outsider, role=MEMBER)
+
+        response = _post(session_client, workspace, project, page, f"<p>{_mention(outsider)}</p>")
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert not PageCommentMention.objects.exists()
+
+    def test_cannot_mention_someone_who_cannot_see_a_private_page(
+        self, session_client, workspace, project, create_user, member
+    ):
+        private = _page(workspace, project, create_user, access=Page.PRIVATE_ACCESS)
+
+        response = _post(session_client, workspace, project, private, f"<p>{_mention(member)}</p>")
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    def test_guest_mentionable_only_where_guests_can_see_the_page(self, session_client, workspace, project, page):
+        guest = _member(workspace, project, GUEST)
+
+        blocked = _post(session_client, workspace, project, page, f"<p>{_mention(guest)}</p>")
+        project.guest_view_all_features = True
+        project.save()
+        allowed = _post(session_client, workspace, project, page, f"<p>{_mention(guest)}</p>")
+
+        assert blocked.status_code == status.HTTP_400_BAD_REQUEST
+        assert allowed.status_code == status.HTTP_201_CREATED
+
+    def test_malformed_mention_is_rejected(self, session_client, workspace, project, page):
+        response = _post(session_client, workspace, project, page, '<p><span data-mention-user-id="x">@x</span></p>')
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    def test_mentions_follow_edits_and_deletion(self, session_client, workspace, project, page, member):
+        other = _member(workspace, project, MEMBER)
+        comment_id = _post(session_client, workspace, project, page, f"<p>{_mention(member)}</p>").json()["id"]
+        comment = PageComment.objects.get(pk=comment_id)
+
+        session_client.patch(
+            _url(workspace, project, page, comment), {"comment_html": f"<p>{_mention(other)}</p>"}, format="json"
+        )
+        assert list(PageCommentMention.objects.filter(comment=comment).values_list("mentioned_user_id", flat=True)) == [
+            other.id
+        ]
+
+        session_client.delete(_url(workspace, project, page, comment))
+        assert not PageCommentMention.all_objects.filter(comment_id=comment_id).exists()
+
+    def test_picker_marks_who_can_see_the_page(self, session_client, workspace, project, page, create_user, member):
+        guest = _member(workspace, project, GUEST)
+        inactive_in_project = _member(workspace, project, MEMBER)
+        ProjectMember.objects.filter(member=inactive_in_project).update(is_active=False)
+        outside_project = UserFactory()
+        WorkspaceMember.objects.create(workspace=workspace, member=outside_project, role=MEMBER)
+
+        def offered(target):
+            url = f"/api/workspaces/{workspace.slug}/projects/{project.id}/pages/{target.id}/comments/mentionable/"
+            return {u["id"]: u["can_access"] for u in session_client.get(url).json()}
+
+        public = offered(page)
+        private = offered(_page(workspace, project, create_user, access=Page.PRIVATE_ACCESS))
+
+        # every workspace member is listed; only readers can be tagged
+        assert public == {
+            str(create_user.id): True,
+            str(member.id): True,
+            str(guest.id): False,
+            str(inactive_in_project.id): False,
+            str(outside_project.id): False,
+        }
+        assert {uid for uid, ok in private.items() if ok} == {str(create_user.id)}
+
+    def test_picker_needs_access_to_the_page(self, workspace, project, create_user, member):
+        private = _page(workspace, project, create_user, access=Page.PRIVATE_ACCESS)
+        url = f"/api/workspaces/{workspace.slug}/projects/{project.id}/pages/{private.id}/comments/mentionable/"
+
+        assert _client(member).get(url).status_code == status.HTTP_404_NOT_FOUND
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestMentionedPeopleResolve:
+    @pytest.fixture
+    def guest(self, workspace, project):
+        project.guest_view_all_features = True
+        project.save()
+        return _member(workspace, project, GUEST)
+
+    def test_mentioned_guest_can_resolve_and_reopen_but_not_write(
+        self, session_client, workspace, project, page, create_user, guest
+    ):
+        thread = _comment(page, project, create_user)
+        session_client.post(
+            _url(workspace, project, page),
+            {"comment_html": f"<p>{_mention(guest)} can you check?</p>", "parent": str(thread.id)},
+            format="json",
+        )
+        client = _client(guest)
+
+        resolved = client.post(_url(workspace, project, page, thread, "resolve/"))
+        reopened = client.delete(_url(workspace, project, page, thread, "resolve/"))
+        reply = _post(client, workspace, project, page, "<p>done</p>", parent=str(thread.id))
+
+        assert resolved.status_code == status.HTTP_200_OK
+        assert reopened.status_code == status.HTTP_200_OK
+        assert reply.status_code == status.HTTP_403_FORBIDDEN
+
+    def test_guest_not_mentioned_cannot_resolve(self, workspace, project, page, create_user, guest):
+        thread = _comment(page, project, create_user)
+
+        response = _client(guest).post(_url(workspace, project, page, thread, "resolve/"))
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+    def test_mention_in_another_thread_does_not_count(self, workspace, project, page, create_user, guest):
+        mentioned_in = _comment(page, project, create_user, html=f"<p>{_mention(guest)}</p>")
+        PageCommentMention.objects.create(comment=mentioned_in, mentioned_user=guest, project=project)
+        other_thread = _comment(page, project, create_user)
+
+        response = _client(guest).post(_url(workspace, project, page, other_thread, "resolve/"))
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+    def test_mention_never_grants_access(self, workspace, project, create_user, member):
+        private = _page(workspace, project, create_user, access=Page.PRIVATE_ACCESS)
+        thread = _comment(private, project, create_user)
+        # a stale mention (e.g. the page was made private afterwards)
+        PageCommentMention.objects.create(comment=thread, mentioned_user=member, project=project)
+        client = _client(member)
+
+        assert client.post(_url(workspace, project, private, thread, "resolve/")).status_code == 404
+        assert client.get(_url(workspace, project, private)).status_code == 404
+
+    def test_mentioned_people_cannot_resolve_on_a_locked_page(self, workspace, project, create_user, guest):
+        locked = _page(workspace, project, create_user, is_locked=True)
+        thread = _comment(locked, project, create_user)
+        PageCommentMention.objects.create(comment=thread, mentioned_user=guest, project=project)
+
+        response = _client(guest).post(_url(workspace, project, locked, thread, "resolve/"))
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestThreadHistory:
+    def _activity(self, client, workspace, project, page, thread):
+        return client.get(_url(workspace, project, page, thread, "activity/"))
+
+    def test_history_keeps_every_round(self, session_client, workspace, project, page, create_user, member):
+        thread = _comment(page, project, create_user, html="<p>v1</p>")
+        session_client.patch(_url(workspace, project, page, thread), {"comment_html": "<p>v2</p>"}, format="json")
+        _post(_client(member), workspace, project, page, "<p>reply</p>", parent=str(thread.id))
+        resolve_url = _url(workspace, project, page, thread, "resolve/")
+        session_client.post(resolve_url)
+        _client(member).delete(resolve_url)
+        session_client.post(resolve_url)
+
+        response = self._activity(session_client, workspace, project, page, thread)
+
+        assert response.status_code == status.HTTP_200_OK
+        types = [item["type"] for item in response.json()]
+        assert types == ["created", "edited", "replied", "resolved", "reopened", "resolved"]
+        edited = response.json()[1]
+        assert edited["previous_html"] == "<p>v1</p>" and edited["actor"] == str(create_user.id)
+        assert response.json()[4]["actor"] == str(member.id)
+
+    def test_repeated_resolve_or_reopen_records_once(self, session_client, workspace, project, page, create_user):
+        thread = _comment(page, project, create_user)
+        resolve_url = _url(workspace, project, page, thread, "resolve/")
+
+        session_client.delete(resolve_url)  # already open: nothing happens
+        session_client.post(resolve_url)
+        session_client.post(resolve_url)  # already resolved: nothing new
+
+        assert list(PageCommentThreadEvent.objects.filter(thread=thread).values_list("event", flat=True)) == [
+            "resolved"
+        ]
+
+    def test_removed_starter_shows_as_removed_without_its_author(
+        self, session_client, workspace, project, page, create_user, member
+    ):
+        thread = _comment(page, project, create_user)
+        _comment(page, project, member, parent=thread)
+        session_client.delete(_url(workspace, project, page, thread))
+
+        activity = self._activity(session_client, workspace, project, page, thread).json()
+
+        assert [item["type"] for item in activity] == ["created", "replied", "removed"]
+        assert activity[0]["actor"] is None
+
+    def test_history_follows_page_access(self, workspace, project, create_user, member):
+        private = _page(workspace, project, create_user, access=Page.PRIVATE_ACCESS)
+        thread = _comment(private, project, create_user)
+
+        response = self._activity(_client(member), workspace, project, private, thread)
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
+
+    def test_history_is_per_thread(self, session_client, workspace, project, page, create_user):
+        reply = _comment(page, project, create_user, parent=_comment(page, project, create_user))
+
+        response = self._activity(session_client, workspace, project, page, reply)
+
+        assert response.status_code == status.HTTP_404_NOT_FOUND
