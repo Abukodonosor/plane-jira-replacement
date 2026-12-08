@@ -17,6 +17,7 @@ from django.utils import timezone
 # Module imports
 from plane.app.serializers import IssueActivitySerializer
 from plane.bgtasks.notification_task import notifications
+from plane.bgtasks.webhook_task import webhook_activity
 from plane.db.models import (
     CommentReaction,
     Cycle,
@@ -1546,6 +1547,34 @@ def create_intake_activity(
 
 
 # Receive message from room group
+def send_attachment_webhook(current_instance, actor_id, project, origin):
+    """Queue an `issue_attachment` webhook for an uploaded work item attachment.
+
+    Hooked here rather than in the views because every upload path (app multipart, app and
+    public-API presigned uploads) already reports "attachment.activity.created" exactly once,
+    when the file is in storage, so one call covers them all.
+    """
+    try:
+        attachment_id = (json.loads(current_instance) or {}).get("id") if current_instance else None
+    except (TypeError, ValueError):
+        attachment_id = None
+    if not is_valid_uuid(str(attachment_id)):
+        return
+    webhook_activity.delay(
+        event="issue_attachment",
+        verb="created",
+        field=None,
+        old_value=None,
+        new_value=None,
+        actor_id=str(actor_id),
+        slug=project.workspace.slug,
+        current_site=origin,
+        event_id=str(attachment_id),
+        old_identifier=None,
+        new_identifier=None,
+    )
+
+
 @shared_task
 def issue_activity(
     type,
@@ -1628,6 +1657,9 @@ def issue_activity(
 
         # Save all the values to database
         issue_activities_created = IssueActivity.objects.bulk_create(issue_activities)
+
+        if type == "attachment.activity.created":
+            send_attachment_webhook(current_instance, actor_id, project, origin)
 
         if notification:
             notifications.delay(
