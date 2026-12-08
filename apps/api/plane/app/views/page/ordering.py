@@ -6,8 +6,9 @@
 Manual order of the pages in a project's page tree.
 
 Siblings (pages of one project under the same parent) are ordered by
-(sort_order, created_at, id). Every page starts at Page.DEFAULT_SORT_ORDER, so until someone
-reorders a group the tie-break keeps it in creation order. A move places the page at the
+(sort_order, created_at, id). Migration 0126 numbered the pages that existed before manual
+ordering in the order the list showed them (last modified first), and new pages are placed
+first among their siblings; the tie-break only matters for pages that still share a value. A move places the page at the
 midpoint between its new neighbours; when there is no usable gap (ties, or floats worn
 thin) the group is renumbered first, in its current order, so nobody's relative position
 changes.
@@ -82,7 +83,10 @@ def sort_order_after(project_id, parent_id, page_id, after_id):
     return _between(previous, following), renumbered
 
 
-def sort_order_at_end(project_id, parent_id, exclude_id=None):
-    """The sort_order that puts a page after all current children of parent_id."""
+def sort_order_at_start(project_id, parent_id, exclude_id=None):
+    """
+    The sort_order that puts a page before all current children of parent_id: new pages show
+    first, as they did when the list was ordered by last modified.
+    """
     siblings = _siblings(project_id, parent_id, exclude_id=exclude_id)
-    return siblings[-1].sort_order + SORT_ORDER_STEP if siblings else Page.DEFAULT_SORT_ORDER
+    return siblings[0].sort_order - SORT_ORDER_STEP if siblings else Page.DEFAULT_SORT_ORDER

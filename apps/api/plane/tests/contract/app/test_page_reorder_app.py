@@ -129,13 +129,13 @@ class TestManualOrder:
             expected = ["a", moving.name] + [n for n in ("b", "c") if n != moving.name]
             assert _order(session_client, workspace, project) == expected
 
-    def test_new_page_goes_to_the_end(self, session_client, workspace, project, pages):
+    def test_new_page_goes_first(self, session_client, workspace, project, pages):
         _reorder(session_client, workspace, project, pages["c"], after=None)
 
         response = session_client.post(f"/api/workspaces/{workspace.slug}/projects/{project.id}/pages/", {"name": "d"})
 
         assert response.status_code == status.HTTP_201_CREATED
-        assert _order(session_client, workspace, project) == ["c", "a", "b", "d"]
+        assert _order(session_client, workspace, project) == ["d", "c", "a", "b"]
 
     def test_reorder_does_not_count_as_an_edit(self, session_client, workspace, project, pages):
         before = pages["c"].updated_at
@@ -271,3 +271,40 @@ class TestPrivatePagesInTheOrder:
 
         assert response.status_code == status.HTTP_200_OK
         assert _order(_client(owner), workspace, project)[0] == "mine"
+
+
+@pytest.mark.contract
+@pytest.mark.django_db
+class TestInitialManualOrderMigration:
+    """Migration 0126 freezes the order the list showed before manual ordering existed."""
+
+    def _run_migration(self):
+        from importlib import import_module
+
+        from django.apps import apps
+
+        import_module("plane.db.migrations.0126_page_initial_manual_order").freeze_current_page_order(apps, None)
+
+    def test_existing_pages_keep_their_last_modified_first_order(
+        self, session_client, workspace, project, pages, create_user
+    ):
+        child = _page(workspace, project, create_user, "child", parent=pages["a"])
+        _page(workspace, project, create_user, "child-2", parent=pages["a"])
+        # last modified: b, then a, then c
+        base = timezone.now()
+        for name, minutes_ago in (("b", 1), ("a", 2), ("c", 3)):
+            Page.objects.filter(pk=pages[name].pk).update(updated_at=base - timedelta(minutes=minutes_ago))
+        Page.objects.filter(pk=child.pk).update(updated_at=base)
+
+        self._run_migration()
+
+        assert _order(session_client, workspace, project) == ["b", "a", "c"]
+        assert _order(session_client, workspace, project, parent=pages["a"]) == ["child", "child-2"]
+
+    def test_order_no_longer_follows_later_edits(self, session_client, workspace, project, pages):
+        self._run_migration()
+        before = _order(session_client, workspace, project)
+
+        Page.objects.filter(pk=pages[before[-1]].pk).update(updated_at=timezone.now() + timedelta(days=1))
+
+        assert _order(session_client, workspace, project) == before

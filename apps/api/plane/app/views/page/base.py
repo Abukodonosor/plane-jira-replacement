@@ -57,7 +57,7 @@ from plane.bgtasks.page_version_task import track_page_version
 from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.bgtasks.copy_s3_object import copy_s3_objects_of_description_and_assets
 from plane.app.permissions import ProjectPagePermission
-from .ordering import sort_order_after, sort_order_at_end
+from .ordering import sort_order_after, sort_order_at_start
 
 
 def unarchive_archive_page_and_descendants(page_id, archived_at):
@@ -210,9 +210,9 @@ class PageViewSet(BaseViewSet):
 
         if serializer.is_valid():
             created = serializer.save()
-            # a new page goes to the end of its siblings in the manual order
+            # a new page goes first among its siblings in the manual order
             Page.objects.filter(pk=created.pk).update(
-                sort_order=sort_order_at_end(project_id, created.parent_id, exclude_id=created.pk)
+                sort_order=sort_order_at_start(project_id, created.parent_id, exclude_id=created.pk)
             )
             # capture the page transaction
             page_transaction.delay(
