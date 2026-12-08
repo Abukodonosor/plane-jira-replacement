@@ -4,32 +4,21 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef, useState } from "react";
-import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
-import { draggable, dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
-import type { Instruction } from "@atlaskit/pragmatic-drag-and-drop-hitbox/tree-item";
-import { attachInstruction, extractInstruction } from "@atlaskit/pragmatic-drag-and-drop-hitbox/tree-item";
+import { useCallback, useRef, useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { DragHandle, DropIndicator } from "@plane/blocks/common";
-import type { TPageTree, TPageTreeDropInstruction } from "@plane/utils";
+import type { TPageTree } from "@plane/utils";
 import { cn } from "@plane/utils";
 // plane web hooks
 import type { EPageStoreType } from "@/hooks/store";
 import { usePage, usePageStore } from "@/hooks/store";
+import type { TPageTreeDragAndDrop } from "@/hooks/pages/use-page-tree-drag-and-drop";
+import { usePageTreeRowDragAndDrop } from "@/hooks/pages/use-page-tree-drag-and-drop";
 // local imports
 import { PageListBlock } from "./block";
 
-/** marks drags that started from a page tree row, so other drop targets can ignore them */
-const PAGE_TREE_DRAG_TYPE = "page-tree-item";
 const INDENT_PER_LEVEL_PX = 20;
-const DROP_INSTRUCTIONS: TPageTreeDropInstruction[] = ["reorder-above", "reorder-below", "make-child"];
-
-export type TPageTreeDragAndDrop = {
-  /** whether a drop of sourceId on targetId with this instruction is allowed */
-  canDrop: (sourceId: string, targetId: string, instruction: TPageTreeDropInstruction) => boolean;
-  onDrop: (sourceId: string, targetId: string, instruction: TPageTreeDropInstruction) => void;
-};
 
 type Props = {
   pageId: string;
@@ -48,8 +37,6 @@ export const PageListTreeNode = observer(function PageListTreeNode(props: Props)
   const dragHandleRef = useRef<HTMLButtonElement | null>(null);
   // states
   const [isExpanded, setIsExpanded] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
-  const [instruction, setInstruction] = useState<Instruction | null>(null);
   // store hooks
   const { filters } = usePageStore(storeType);
   const page = usePage({ pageId, storeType });
@@ -61,50 +48,20 @@ export const PageListTreeNode = observer(function PageListTreeNode(props: Props)
   const canDrag = !!dragAndDrop && !!page?.canCurrentUserEditPage && !page.is_locked && !page.archived_at;
   const hasOpenChildren = showChildren && childIds.length > 0;
 
-  useEffect(() => {
-    const element = rowRef.current;
-    if (!element || !dragAndDrop) return;
-
-    return combine(
-      draggable({
-        element,
-        dragHandle: dragHandleRef.current ?? undefined,
-        canDrag: () => canDrag,
-        getInitialData: () => ({ type: PAGE_TREE_DRAG_TYPE, id: pageId }),
-        onDragStart: () => setIsDragging(true),
-        onDrop: () => setIsDragging(false),
-      }),
-      dropTargetForElements({
-        element,
-        canDrop: ({ source }) => source.data.type === PAGE_TREE_DRAG_TYPE && source.data.id !== pageId,
-        getData: ({ input, element: target, source }) =>
-          attachInstruction(
-            { id: pageId },
-            {
-              input,
-              element: target,
-              currentLevel: depth,
-              indentPerLevel: INDENT_PER_LEVEL_PX,
-              // with its children open below it, "below" this row means "first child"
-              mode: hasOpenChildren ? "expanded" : isLastInGroup ? "last-in-group" : "standard",
-              block: DROP_INSTRUCTIONS.filter(
-                (candidate) => !dragAndDrop.canDrop(String(source.data.id), pageId, candidate)
-              ),
-            }
-          ),
-        onDrag: ({ self }) => setInstruction(extractInstruction(self.data)),
-        onDragLeave: () => setInstruction(null),
-        onDrop: ({ self, source }) => {
-          setInstruction(null);
-          const dropped = extractInstruction(self.data);
-          if (!dropped || !DROP_INSTRUCTIONS.includes(dropped.type as TPageTreeDropInstruction)) return;
-          // show where the page went when it was nested into a collapsed row
-          if (dropped.type === "make-child") setIsExpanded(true);
-          dragAndDrop.onDrop(String(source.data.id), pageId, dropped.type as TPageTreeDropInstruction);
-        },
-      })
-    );
-  }, [canDrag, depth, dragAndDrop, hasOpenChildren, isLastInGroup, pageId]);
+  // show where the page went when it was nested into a collapsed row
+  const handleNested = useCallback(() => setIsExpanded(true), []);
+  const { isDragging, instruction } = usePageTreeRowDragAndDrop({
+    rowRef,
+    dragHandleRef,
+    pageId,
+    depth,
+    indentPerLevel: INDENT_PER_LEVEL_PX,
+    isLastInGroup,
+    hasOpenChildren,
+    canDrag,
+    dragAndDrop,
+    onNested: handleNested,
+  });
 
   return (
     <>

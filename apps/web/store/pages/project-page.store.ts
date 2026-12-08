@@ -75,7 +75,7 @@ export interface IProjectPageStore {
   createPage: (pageData: Partial<TPage>) => Promise<TPage | undefined>;
   removePage: (params: { pageId: string; shouldSync?: boolean }) => Promise<void>;
   setSubtreeArchivedAt: (pageId: string, archivedAt: string | null) => void;
-  reorderPage: (pageId: string, payload: TPageReorderPayload) => Promise<void>;
+  reorderPage: (pageId: string, payload: TPageReorderPayload, projectId?: string) => Promise<void>;
   movePage: (workspaceSlug: string, projectId: string, pageId: string, newProjectId: string) => Promise<void>;
 }
 
@@ -235,9 +235,11 @@ export class ProjectPageStore implements IProjectPageStore {
    * exact sort_order (it also counts pages this user cannot see), and a refusal puts it back.
    * @param {string} pageId
    * @param {TPageReorderPayload} payload
+   * @param {string} projectId the project whose tree it is moved in; defaults to the one open
    */
-  reorderPage = async (pageId: string, payload: TPageReorderPayload) => {
-    const { workspaceSlug, projectId } = this.store.router;
+  reorderPage = async (pageId: string, payload: TPageReorderPayload, projectIdOverride?: string) => {
+    const { workspaceSlug } = this.store.router;
+    const projectId = projectIdOverride ?? this.store.router.projectId;
     const page = this.data[pageId];
     if (!workspaceSlug || !projectId || !page) return;
 
