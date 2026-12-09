@@ -34,7 +34,9 @@
     "business": "Business",
     "page_tree": {
       "project_pages": "Pagini din {project}",
-      "subpages": "Subpagini ale paginii {page}"
+      "subpages": "Subpagini ale paginii {page}",
+      "add_page": "Adăugați o pagină",
+      "add_subpage": "Adăugați o subpagină la {page}"
     }
   }
 }

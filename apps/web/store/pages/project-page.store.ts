@@ -76,7 +76,7 @@ export interface IProjectPageStore {
     pageId: string,
     options?: { trackVisit?: boolean }
   ) => Promise<TPage | undefined>;
-  createPage: (pageData: Partial<TPage>) => Promise<TPage | undefined>;
+  createPage: (pageData: Partial<TPage>, targetProjectId?: string) => Promise<TPage | undefined>;
   removePage: (params: { pageId: string; shouldSync?: boolean }) => Promise<void>;
   setSubtreeArchivedAt: (pageId: string, archivedAt: string | null) => void;
   reorderPage: (pageId: string, payload: TPageReorderPayload, projectId?: string) => Promise<void>;
@@ -437,9 +437,11 @@ export class ProjectPageStore implements IProjectPageStore {
    * @description create a page
    * @param {Partial<TPage>} pageData
    */
-  createPage = async (pageData: Partial<TPage>) => {
+  createPage = async (pageData: Partial<TPage>, targetProjectId?: string) => {
     try {
-      const { workspaceSlug, projectId } = this.store.router;
+      const { workspaceSlug, projectId: routeProjectId } = this.store.router;
+      // the sidebar can add a page to a project other than the one on screen
+      const projectId = targetProjectId ?? routeProjectId;
       if (!workspaceSlug || !projectId) return undefined;
 
       runInAction(() => {

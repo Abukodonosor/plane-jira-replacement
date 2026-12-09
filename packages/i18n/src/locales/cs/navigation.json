@@ -34,7 +34,9 @@
     "business": "Byznys",
     "page_tree": {
       "project_pages": "Stránky v projektu {project}",
-      "subpages": "Podstránky stránky {page}"
+      "subpages": "Podstránky stránky {page}",
+      "add_page": "Přidat stránku",
+      "add_subpage": "Přidat podstránku ke stránce {page}"
     }
   }
 }

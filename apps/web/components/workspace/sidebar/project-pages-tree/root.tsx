@@ -8,10 +8,12 @@ import { useEffect, useRef } from "react";
 import { observer } from "mobx-react";
 import { usePathname } from "next/navigation";
 // plane imports
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { EPageAccess, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { TextButton } from "@makeplane/propel/components/text-button";
+import { AddOutline } from "@makeplane/propel/icons";
 // hooks
+import { useCreateSidebarPage } from "@/hooks/pages/use-create-sidebar-page";
 import { usePageTreeDragAndDrop } from "@/hooks/pages/use-page-tree-drag-and-drop";
 import type { TSidebarPageTreeExpansion } from "@/hooks/pages/use-sidebar-page-tree-expansion";
 import { EPageStoreType, usePageStore } from "@/hooks/store";
@@ -42,6 +44,7 @@ export const SidebarProjectPagesTree = observer(function SidebarProjectPagesTree
     EPageStoreType.PROJECT
   );
   const { allowPermissions } = useUserPermissions();
+  const createPage = useCreateSidebarPage(workspaceSlug, projectId);
   // derived values
   const loadState = sidebarTreeStateByProjectId[projectId];
   const pageTree = getProjectPageTree(projectId);
@@ -89,9 +92,23 @@ export const SidebarProjectPagesTree = observer(function SidebarProjectPagesTree
     );
   if (loadState !== "loaded" && pageTree.rootIds.length === 0)
     return <div aria-busy className="ml-7 h-6 w-24 animate-pulse rounded-sm bg-layer-1" />;
+  const addPageButton = canArrange && (
+    <div className="py-1 pl-4">
+      <TextButton
+        size="md"
+        variant="secondary"
+        icon={<AddOutline className="size-3.5" />}
+        label={t("sidebar.page_tree.add_page")}
+        onClick={() => createPage({ access: EPageAccess.PUBLIC })}
+      />
+    </div>
+  );
   if (pageTree.rootIds.length === 0)
     return (
-      <p className="py-1 pl-7 text-caption-sm-regular text-tertiary">{t("wiki_collections.list.no_pages_title")}</p>
+      <>
+        <p className="py-1 pl-7 text-caption-sm-regular text-tertiary">{t("wiki_collections.list.no_pages_title")}</p>
+        {addPageButton}
+      </>
     );
 
   return (
@@ -111,6 +128,7 @@ export const SidebarProjectPagesTree = observer(function SidebarProjectPagesTree
           onNavigate={onNavigate}
         />
       ))}
+      {addPageButton}
     </div>
   );
 });

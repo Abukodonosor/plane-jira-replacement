@@ -34,7 +34,9 @@
     "business": "ビジネス",
     "page_tree": {
       "project_pages": "{project} のページ",
-      "subpages": "{page} のサブページ"
+      "subpages": "{page} のサブページ",
+      "add_page": "ページを追加",
+      "add_subpage": "{page} にサブページを追加"
     }
   }
 }

@@ -34,7 +34,9 @@
     "business": "Bisnis",
     "page_tree": {
       "project_pages": "Halaman di {project}",
-      "subpages": "Subhalaman dari {page}"
+      "subpages": "Subhalaman dari {page}",
+      "add_page": "Tambah halaman",
+      "add_subpage": "Tambah subhalaman ke {page}"
     }
   }
 }

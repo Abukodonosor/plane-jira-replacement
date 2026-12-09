@@ -34,7 +34,9 @@
     "business": "Business",
     "page_tree": {
       "project_pages": "Pagina's in {project}",
-      "subpages": "Subpagina's van {page}"
+      "subpages": "Subpagina's van {page}",
+      "add_page": "Pagina toevoegen",
+      "add_subpage": "Subpagina toevoegen aan {page}"
     }
   }
 }
