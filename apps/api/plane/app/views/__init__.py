@@ -150,6 +150,8 @@ from .issue.reaction import IssueReactionViewSet
 
 from .issue.sub_issue import SubIssuesEndpoint
 
+from .epic.base import EpicViewSet, EpicDetailEndpoint, EpicIssuesEndpoint, EpicProgressEndpoint
+
 from .issue.subscriber import IssueSubscriberViewSet
 
 from .issue.version import IssueVersionEndpoint, WorkItemDescriptionVersionEndpoint
