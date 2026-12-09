@@ -169,6 +169,12 @@ class IssueSerializer(BaseSerializer):
         ):
             raise serializers.ValidationError("Parent is not valid issue_id please pass a valid issue_id")
 
+        # Epics have their own endpoints, which keep them top-level and out of cycles; a type
+        # from another workspace is not this workspace's to use.
+        issue_type = data.get("type")
+        if issue_type and (issue_type.is_epic or str(issue_type.workspace_id) != str(self.context.get("workspace_id"))):
+            raise serializers.ValidationError({"type_id": "Not a work item type of this workspace"})
+
         if (
             data.get("estimate_point")
             and not EstimatePoint.objects.filter(

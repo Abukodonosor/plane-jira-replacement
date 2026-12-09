@@ -115,6 +115,9 @@ class IssueCreateSerializer(BaseSerializer):
             "deleted_at",
             "archived_at",
             "sequence_id",
+            # Set by the view (the epics endpoints), never by the client: changing it would
+            # turn a work item into an epic or back and bypass the epic nesting rules.
+            "type",
         ]
 
     def get_fields(self):
