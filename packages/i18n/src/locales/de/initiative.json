@@ -1,0 +1,33 @@
+{
+  "initiative": {
+    "label": "Initiativen",
+    "add": "Initiative hinzufügen",
+    "create": "Initiative erstellen",
+    "edit": "Initiative bearbeiten",
+    "name_placeholder": "Name der Initiative",
+    "description_placeholder": "Was soll diese Initiative erreichen?",
+    "link_project": "Projekt verknüpfen",
+    "link_epic": "Epic verknüpfen",
+    "unlink": "Verknüpfung aufheben",
+    "work_items_done": "Erledigte Arbeitselemente: {completed}/{total}",
+    "points_done": "Erledigte Punkte: {completed}/{total}",
+    "no_projects": "Keine verknüpften Projekte, in denen Sie Mitglied sind.",
+    "no_epics": "Keine verknüpften Epics, die Sie sehen können.",
+    "search_epics": "Epics nach Name oder ID suchen",
+    "no_epics_found": "In Ihren Projekten gibt es keine Epics zum Verknüpfen.",
+    "delete_title": "Initiative löschen",
+    "delete_content": "Die Initiative und ihre Verknüpfungen werden gelöscht. Verknüpfte Projekte und Epics bleiben unverändert.",
+    "saved": "Initiative gespeichert.",
+    "deleted": "Initiative gelöscht.",
+    "not_found": "Initiative nicht gefunden.",
+    "error_name": "Bitte einen Namen eingeben.",
+    "error_dates": "Das Zieldatum muss am oder nach dem Startdatum liegen.",
+    "error_save": "Die Initiative konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "error_link": "Die Änderung konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "error_load": "Initiativen konnten nicht geladen werden.",
+    "empty_state": {
+      "title": "Ziele projektübergreifend verfolgen",
+      "description": "Initiativen bündeln Projekte und Epics unter einem Ziel und fassen ihren Fortschritt zusammen."
+    }
+  }
+}

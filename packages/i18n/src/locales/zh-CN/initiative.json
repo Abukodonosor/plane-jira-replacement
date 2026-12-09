@@ -1,0 +1,33 @@
+{
+  "initiative": {
+    "label": "举措",
+    "add": "添加举措",
+    "create": "创建举措",
+    "edit": "编辑举措",
+    "name_placeholder": "举措名称",
+    "description_placeholder": "此举措要达成什么目标？",
+    "link_project": "关联项目",
+    "link_epic": "关联史诗",
+    "unlink": "取消关联",
+    "work_items_done": "已完成的工作项：{completed}/{total}",
+    "points_done": "已完成的点数：{completed}/{total}",
+    "no_projects": "没有您所在的已关联项目。",
+    "no_epics": "没有您可查看的已关联史诗。",
+    "search_epics": "按名称或 ID 搜索史诗",
+    "no_epics_found": "您的项目中没有可关联的史诗。",
+    "delete_title": "删除举措",
+    "delete_content": "将删除该举措及其关联。已关联的项目和史诗不会改变。",
+    "saved": "举措已保存。",
+    "deleted": "举措已删除。",
+    "not_found": "未找到举措。",
+    "error_name": "请输入名称。",
+    "error_dates": "目标日期必须等于或晚于开始日期。",
+    "error_save": "无法保存举措，请重试。",
+    "error_link": "无法保存更改，请重试。",
+    "error_load": "无法加载举措。",
+    "empty_state": {
+      "title": "跨项目跟踪目标",
+      "description": "举措将项目和史诗归入同一目标，并汇总其进度。"
+    }
+  }
+}

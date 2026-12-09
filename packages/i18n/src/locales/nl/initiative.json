@@ -1,0 +1,33 @@
+{
+  "initiative": {
+    "label": "Initiatieven",
+    "add": "Initiatief toevoegen",
+    "create": "Initiatief maken",
+    "edit": "Initiatief bewerken",
+    "name_placeholder": "Naam van het initiatief",
+    "description_placeholder": "Wat moet dit initiatief bereiken?",
+    "link_project": "Project koppelen",
+    "link_epic": "Epic koppelen",
+    "unlink": "Ontkoppelen",
+    "work_items_done": "Voltooide werkitems: {completed}/{total}",
+    "points_done": "Voltooide punten: {completed}/{total}",
+    "no_projects": "Geen gekoppelde projecten waarvan u lid bent.",
+    "no_epics": "Geen gekoppelde epics die u kunt zien.",
+    "search_epics": "Epics zoeken op naam of ID",
+    "no_epics_found": "Er zijn geen epics om te koppelen in uw projecten.",
+    "delete_title": "Initiatief verwijderen",
+    "delete_content": "Het initiatief en de koppelingen worden verwijderd. Gekoppelde projecten en epics blijven ongewijzigd.",
+    "saved": "Initiatief opgeslagen.",
+    "deleted": "Initiatief verwijderd.",
+    "not_found": "Initiatief niet gevonden.",
+    "error_name": "Voer een naam in.",
+    "error_dates": "De streefdatum moet op of na de startdatum liggen.",
+    "error_save": "Het initiatief kon niet worden opgeslagen. Probeer het opnieuw.",
+    "error_link": "De wijziging kon niet worden opgeslagen. Probeer het opnieuw.",
+    "error_load": "Initiatieven konden niet worden geladen.",
+    "empty_state": {
+      "title": "Volg doelen over projecten heen",
+      "description": "Initiatieven bundelen projecten en epics onder één doel en tellen hun voortgang op."
+    }
+  }
+}

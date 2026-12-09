@@ -14,6 +14,7 @@ export const NAMESPACES = [
   "empty-state",
   "home",
   "inbox",
+  "initiative",
   "integration",
   "module",
   "navigation",

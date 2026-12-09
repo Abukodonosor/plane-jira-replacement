@@ -1,0 +1,33 @@
+{
+  "initiative": {
+    "label": "Sáng kiến",
+    "add": "Thêm sáng kiến",
+    "create": "Tạo sáng kiến",
+    "edit": "Chỉnh sửa sáng kiến",
+    "name_placeholder": "Tên sáng kiến",
+    "description_placeholder": "Sáng kiến này cần đạt được điều gì?",
+    "link_project": "Liên kết dự án",
+    "link_epic": "Liên kết epic",
+    "unlink": "Hủy liên kết",
+    "work_items_done": "Mục công việc đã hoàn thành: {completed}/{total}",
+    "points_done": "Điểm đã hoàn thành: {completed}/{total}",
+    "no_projects": "Không có dự án được liên kết mà bạn là thành viên.",
+    "no_epics": "Không có epic được liên kết mà bạn có thể xem.",
+    "search_epics": "Tìm epic theo tên hoặc ID",
+    "no_epics_found": "Không có epic nào để liên kết trong các dự án của bạn.",
+    "delete_title": "Xóa sáng kiến",
+    "delete_content": "Sáng kiến và các liên kết của nó sẽ bị xóa. Các dự án và epic được liên kết không thay đổi.",
+    "saved": "Đã lưu sáng kiến.",
+    "deleted": "Đã xóa sáng kiến.",
+    "not_found": "Không tìm thấy sáng kiến.",
+    "error_name": "Nhập tên.",
+    "error_dates": "Ngày mục tiêu phải trùng hoặc sau ngày bắt đầu.",
+    "error_save": "Không thể lưu sáng kiến. Vui lòng thử lại.",
+    "error_link": "Không thể lưu thay đổi. Vui lòng thử lại.",
+    "error_load": "Không thể tải các sáng kiến.",
+    "empty_state": {
+      "title": "Theo dõi mục tiêu trên nhiều dự án",
+      "description": "Sáng kiến nhóm các dự án và epic dưới một mục tiêu và tổng hợp tiến độ của chúng."
+    }
+  }
+}

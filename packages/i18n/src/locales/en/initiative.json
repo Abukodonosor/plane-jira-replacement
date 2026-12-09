@@ -1,0 +1,33 @@
+{
+  "initiative": {
+    "label": "Initiatives",
+    "add": "Add initiative",
+    "create": "Create initiative",
+    "edit": "Edit initiative",
+    "name_placeholder": "Initiative name",
+    "description_placeholder": "What should this initiative achieve?",
+    "link_project": "Link project",
+    "link_epic": "Link epic",
+    "unlink": "Unlink",
+    "work_items_done": "Work items done: {completed}/{total}",
+    "points_done": "Points done: {completed}/{total}",
+    "no_projects": "No linked projects that you are a member of.",
+    "no_epics": "No linked epics that you can see.",
+    "search_epics": "Search epics by name or ID",
+    "no_epics_found": "No epics to link in your projects.",
+    "delete_title": "Delete initiative",
+    "delete_content": "The initiative and its links will be deleted. Linked projects and epics are not changed.",
+    "saved": "Initiative saved.",
+    "deleted": "Initiative deleted.",
+    "not_found": "Initiative not found.",
+    "error_name": "Enter a name.",
+    "error_dates": "The target date must be on or after the start date.",
+    "error_save": "The initiative could not be saved. Try again.",
+    "error_link": "The change could not be saved. Try again.",
+    "error_load": "Initiatives could not be loaded.",
+    "empty_state": {
+      "title": "Track goals across projects",
+      "description": "Initiatives group projects and epics under one goal and roll up their progress."
+    }
+  }
+}
