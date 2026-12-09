@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "Tablou de bord",
+    "no_access": "Doar administratorii și membrii proiectului pot vedea tabloul de bord.",
+    "velocity": {
+      "title": "Viteză",
+      "cycle": "Ciclu",
+      "committed": "Asumate",
+      "completed": "Finalizate",
+      "average_work_items": "{count, plural, one {Medie: # activitate finalizată pe ciclu} few {Medie: # activități finalizate pe ciclu} other {Medie: # de activități finalizate pe ciclu}}",
+      "average_points": "{count, plural, one {# punct de estimare pe ciclu} few {# puncte de estimare pe ciclu} other {# de puncte de estimare pe ciclu}}",
+      "empty": {
+        "title": "Încă nu există cicluri încheiate",
+        "description": "Viteza apare după ce se încheie un ciclu al acestui proiect."
+      },
+      "cycles_disabled": {
+        "title": "Ciclurile sunt dezactivate",
+        "description": "Viteza se măsoară pe ciclu. Activați ciclurile în funcționalitățile proiectului pentru a o urmări.",
+        "action": "Deschideți funcționalitățile proiectului"
+      }
+    },
+    "workload": {
+      "title": "Volum de muncă",
+      "assignee": "Responsabil",
+      "open": "Deschise",
+      "estimate_points": "Puncte de estimare",
+      "overdue": "Întârziate",
+      "empty": "Nu există activități deschise în acest proiect."
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {# zi} few {# zile} other {# de zile}}",
+      "showing": "Se afișează {shown} din {total}",
+      "states": {
+        "title": "Timp în stare",
+        "description": "Activitățile deschise pe fiecare stare și de cât timp se află acolo de la ultima schimbare de stare.",
+        "open_work_items": "Activități deschise",
+        "average_age": "Vechime medie",
+        "oldest": "Cea mai veche"
+      },
+      "stalled": {
+        "title": "Activități stagnante",
+        "description": "{count, plural, one {Activități începute fără schimbare de stare de peste # zi} few {Activități începute fără schimbare de stare de peste # zile} other {Activități începute fără schimbare de stare de peste # de zile}}",
+        "empty": "Nicio activitate începută nu stagnează."
+      },
+      "blocked": {
+        "title": "Activități blocate",
+        "description": "Activități deschise care așteaptă un element blocant care nu este încă finalizat.",
+        "empty": "Nicio activitate deschisă nu este blocată.",
+        "blocked_by": "Blocată de",
+        "hidden_blockers": "{count, plural, one {# element blocant pe care nu îl puteți vedea} few {# elemente blocante pe care nu le puteți vedea} other {# de elemente blocante pe care nu le puteți vedea}}"
+      }
+    }
   }
 }

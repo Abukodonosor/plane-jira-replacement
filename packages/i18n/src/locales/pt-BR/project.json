@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "Painel",
+    "no_access": "Somente administradores e membros do projeto podem ver o painel.",
+    "velocity": {
+      "title": "Velocidade",
+      "cycle": "Ciclo",
+      "committed": "Comprometidos",
+      "completed": "Concluídos",
+      "average_work_items": "{count, plural, one {Média: # item de trabalho concluído por ciclo} many {Média: # de itens de trabalho concluídos por ciclo} other {Média: # itens de trabalho concluídos por ciclo}}",
+      "average_points": "{count, plural, one {# ponto de estimativa por ciclo} many {# de pontos de estimativa por ciclo} other {# pontos de estimativa por ciclo}}",
+      "empty": {
+        "title": "Nenhum ciclo encerrado ainda",
+        "description": "A velocidade aparece quando um ciclo deste projeto termina."
+      },
+      "cycles_disabled": {
+        "title": "Os ciclos estão desativados",
+        "description": "A velocidade é medida por ciclo. Ative os ciclos nas funcionalidades do projeto para acompanhá-la.",
+        "action": "Abrir funcionalidades do projeto"
+      }
+    },
+    "workload": {
+      "title": "Carga de trabalho",
+      "assignee": "Responsável",
+      "open": "Abertos",
+      "estimate_points": "Pontos de estimativa",
+      "overdue": "Atrasados",
+      "empty": "Nenhum item de trabalho aberto neste projeto."
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {# dia} many {# de dias} other {# dias}}",
+      "showing": "Mostrando {shown} de {total}",
+      "states": {
+        "title": "Tempo no estado",
+        "description": "Itens de trabalho abertos por estado e há quanto tempo estão nele desde a última mudança de estado.",
+        "open_work_items": "Itens de trabalho abertos",
+        "average_age": "Idade média",
+        "oldest": "Mais antigo"
+      },
+      "stalled": {
+        "title": "Itens de trabalho parados",
+        "description": "{count, plural, one {Itens de trabalho iniciados sem mudança de estado há mais de # dia} many {Itens de trabalho iniciados sem mudança de estado há mais de # de dias} other {Itens de trabalho iniciados sem mudança de estado há mais de # dias}}",
+        "empty": "Nenhum item de trabalho iniciado está parado."
+      },
+      "blocked": {
+        "title": "Itens de trabalho bloqueados",
+        "description": "Itens de trabalho abertos aguardando um bloqueador que ainda não foi concluído.",
+        "empty": "Nenhum item de trabalho aberto está bloqueado.",
+        "blocked_by": "Bloqueado por",
+        "hidden_blockers": "{count, plural, one {# bloqueador que você não pode ver} many {# de bloqueadores que você não pode ver} other {# bloqueadores que você não pode ver}}"
+      }
+    }
   }
 }

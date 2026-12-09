@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "Dasbor",
+    "no_access": "Hanya admin dan anggota proyek yang dapat melihat dasbor.",
+    "velocity": {
+      "title": "Kecepatan",
+      "cycle": "Siklus",
+      "committed": "Direncanakan",
+      "completed": "Selesai",
+      "average_work_items": "{count, plural, one {Rata-rata: # item kerja selesai per siklus} other {Rata-rata: # item kerja selesai per siklus}}",
+      "average_points": "{count, plural, one {# poin perkiraan per siklus} other {# poin perkiraan per siklus}}",
+      "empty": {
+        "title": "Belum ada siklus yang berakhir",
+        "description": "Kecepatan muncul setelah siklus proyek ini berakhir."
+      },
+      "cycles_disabled": {
+        "title": "Siklus dinonaktifkan",
+        "description": "Kecepatan diukur per siklus. Aktifkan Siklus di fitur proyek untuk melacaknya.",
+        "action": "Buka fitur proyek"
+      }
+    },
+    "workload": {
+      "title": "Beban kerja",
+      "assignee": "Penerima tugas",
+      "open": "Terbuka",
+      "estimate_points": "Poin perkiraan",
+      "overdue": "Terlambat",
+      "empty": "Tidak ada item kerja terbuka di proyek ini."
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {# hari} other {# hari}}",
+      "showing": "Menampilkan {shown} dari {total}",
+      "states": {
+        "title": "Waktu dalam status",
+        "description": "Item kerja terbuka per status dan berapa lama item tersebut berada di sana sejak perubahan status terakhir.",
+        "open_work_items": "Item kerja terbuka",
+        "average_age": "Usia rata-rata",
+        "oldest": "Terlama"
+      },
+      "stalled": {
+        "title": "Item kerja yang macet",
+        "description": "{count, plural, one {Item kerja yang sudah dimulai tanpa perubahan status selama lebih dari # hari} other {Item kerja yang sudah dimulai tanpa perubahan status selama lebih dari # hari}}",
+        "empty": "Tidak ada item kerja yang sudah dimulai yang macet."
+      },
+      "blocked": {
+        "title": "Item kerja yang diblokir",
+        "description": "Item kerja terbuka yang menunggu pemblokir yang belum selesai.",
+        "empty": "Tidak ada item kerja terbuka yang diblokir.",
+        "blocked_by": "Diblokir oleh",
+        "hidden_blockers": "{count, plural, one {# pemblokir yang tidak dapat Anda lihat} other {# pemblokir yang tidak dapat Anda lihat}}"
+      }
+    }
   }
 }

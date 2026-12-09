@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "Dashboard",
+    "no_access": "Only project admins and members can view the dashboard.",
+    "velocity": {
+      "title": "Velocity",
+      "cycle": "Cycle",
+      "committed": "Committed",
+      "completed": "Completed",
+      "average_work_items": "{count, plural, one {Average: # work item completed per cycle} other {Average: # work items completed per cycle}}",
+      "average_points": "{count, plural, one {# estimate point per cycle} other {# estimate points per cycle}}",
+      "empty": {
+        "title": "No ended cycles yet",
+        "description": "Velocity appears once a cycle of this project has ended."
+      },
+      "cycles_disabled": {
+        "title": "Cycles are turned off",
+        "description": "Velocity is measured per cycle. Turn on Cycles in the project features to track it.",
+        "action": "Open project features"
+      }
+    },
+    "workload": {
+      "title": "Workload",
+      "assignee": "Assignee",
+      "open": "Open",
+      "estimate_points": "Estimate points",
+      "overdue": "Overdue",
+      "empty": "No open work items in this project."
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {# day} other {# days}}",
+      "showing": "Showing {shown} of {total}",
+      "states": {
+        "title": "Time in state",
+        "description": "Open work items per state, and how long they have been there since their last state change.",
+        "open_work_items": "Open work items",
+        "average_age": "Average age",
+        "oldest": "Oldest"
+      },
+      "stalled": {
+        "title": "Stalled work items",
+        "description": "{count, plural, one {Started work items with no state change for more than # day} other {Started work items with no state change for more than # days}}",
+        "empty": "No started work item has stalled."
+      },
+      "blocked": {
+        "title": "Blocked work items",
+        "description": "Open work items waiting on a blocker that is not done yet.",
+        "empty": "No open work item is blocked.",
+        "blocked_by": "Blocked by",
+        "hidden_blockers": "{count, plural, one {# blocker you can't view} other {# blockers you can't view}}"
+      }
+    }
   }
 }

@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "ダッシュボード",
+    "no_access": "ダッシュボードを表示できるのはプロジェクトの管理者とメンバーのみです。",
+    "velocity": {
+      "title": "ベロシティ",
+      "cycle": "サイクル",
+      "committed": "計画",
+      "completed": "完了",
+      "average_work_items": "{count, plural, one {平均：サイクルあたり#件の作業項目を完了} other {平均：サイクルあたり#件の作業項目を完了}}",
+      "average_points": "{count, plural, one {サイクルあたり#見積もりポイント} other {サイクルあたり#見積もりポイント}}",
+      "empty": {
+        "title": "終了したサイクルはまだありません",
+        "description": "このプロジェクトのサイクルが終了すると、ベロシティが表示されます。"
+      },
+      "cycles_disabled": {
+        "title": "サイクルが無効になっています",
+        "description": "ベロシティはサイクルごとに測定されます。追跡するには、プロジェクトの機能でサイクルを有効にしてください。",
+        "action": "プロジェクトの機能を開く"
+      }
+    },
+    "workload": {
+      "title": "作業負荷",
+      "assignee": "担当者",
+      "open": "未完了",
+      "estimate_points": "見積もりポイント",
+      "overdue": "期限切れ",
+      "empty": "このプロジェクトには未完了の作業項目がありません。"
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {#日} other {#日}}",
+      "showing": "{total}件中{shown}件を表示",
+      "states": {
+        "title": "状態の滞在時間",
+        "description": "状態ごとの未完了の作業項目と、最後の状態変更からその状態にある期間です。",
+        "open_work_items": "未完了の作業項目",
+        "average_age": "平均経過日数",
+        "oldest": "最長"
+      },
+      "stalled": {
+        "title": "停滞している作業項目",
+        "description": "{count, plural, one {#日を超えて状態が変わっていない開始済みの作業項目} other {#日を超えて状態が変わっていない開始済みの作業項目}}",
+        "empty": "停滞している開始済みの作業項目はありません。"
+      },
+      "blocked": {
+        "title": "ブロックされている作業項目",
+        "description": "未完了のブロッカーを待っている未完了の作業項目です。",
+        "empty": "ブロックされている未完了の作業項目はありません。",
+        "blocked_by": "ブロック元",
+        "hidden_blockers": "{count, plural, one {表示できないブロッカー#件} other {表示できないブロッカー#件}}"
+      }
+    }
   }
 }

@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "Dashboard",
+    "no_access": "Alleen projectbeheerders en -leden kunnen het dashboard bekijken.",
+    "velocity": {
+      "title": "Snelheid",
+      "cycle": "Cyclus",
+      "committed": "Toegezegd",
+      "completed": "Voltooid",
+      "average_work_items": "{count, plural, one {Gemiddeld: # werkitem voltooid per cyclus} other {Gemiddeld: # werkitems voltooid per cyclus}}",
+      "average_points": "{count, plural, one {# schattingspunt per cyclus} other {# schattingspunten per cyclus}}",
+      "empty": {
+        "title": "Nog geen afgeronde cycli",
+        "description": "De snelheid verschijnt zodra een cyclus van dit project is afgelopen."
+      },
+      "cycles_disabled": {
+        "title": "Cycli zijn uitgeschakeld",
+        "description": "De snelheid wordt per cyclus gemeten. Schakel cycli in bij de projectfuncties om deze te volgen.",
+        "action": "Projectfuncties openen"
+      }
+    },
+    "workload": {
+      "title": "Werklast",
+      "assignee": "Toegewezene",
+      "open": "Open",
+      "estimate_points": "Schattingspunten",
+      "overdue": "Achterstallig",
+      "empty": "Geen open werkitems in dit project."
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {# dag} other {# dagen}}",
+      "showing": "{shown} van {total} weergegeven",
+      "states": {
+        "title": "Tijd in status",
+        "description": "Open werkitems per status en hoelang ze daar al staan sinds hun laatste statuswijziging.",
+        "open_work_items": "Open werkitems",
+        "average_age": "Gemiddelde leeftijd",
+        "oldest": "Oudste"
+      },
+      "stalled": {
+        "title": "Stilstaande werkitems",
+        "description": "{count, plural, one {Gestarte werkitems zonder statuswijziging gedurende meer dan # dag} other {Gestarte werkitems zonder statuswijziging gedurende meer dan # dagen}}",
+        "empty": "Geen gestart werkitem staat stil."
+      },
+      "blocked": {
+        "title": "Geblokkeerde werkitems",
+        "description": "Open werkitems die wachten op een blokkade die nog niet is afgerond.",
+        "empty": "Geen open werkitem is geblokkeerd.",
+        "blocked_by": "Geblokkeerd door",
+        "hidden_blockers": "{count, plural, one {# blokkade die je niet kunt bekijken} other {# blokkades die je niet kunt bekijken}}"
+      }
+    }
   }
 }
