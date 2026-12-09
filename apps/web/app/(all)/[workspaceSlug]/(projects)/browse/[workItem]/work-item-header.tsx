@@ -8,14 +8,19 @@ import React from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane ui
-import { WorkItemsOutline } from "@makeplane/propel/icons";
+import { EpicOutline, WorkItemsOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n";
+import { EIssuesStoreType } from "@plane/types";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { Header } from "@plane/blocks/layout";
 // components
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
+import { EpicQuickActions } from "@/components/epics/quick-actions";
 import { IssueDetailQuickActions } from "@/components/issues/issue-detail/issue-detail-quick-actions";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { useIssues } from "@/hooks/store/use-issues";
+import { useAppRouter } from "@/hooks/use-app-router";
 import { useProject } from "@/hooks/store/use-project";
 // plane web imports
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
@@ -24,8 +29,13 @@ import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb
 export const WorkItemDetailsHeader = observer(function WorkItemDetailsHeader() {
   // router
   const { workspaceSlug, workItem } = useParams();
+  const router = useAppRouter();
   // store hooks
+  const { t } = useTranslation();
   const { getProjectById, loader } = useProject();
+  const {
+    issues: { removeIssue: removeEpic },
+  } = useIssues(EIssuesStoreType.EPIC);
   const {
     issue: { getIssueById, getIssueIdByIdentifier },
   } = useIssueDetail();
@@ -48,11 +58,19 @@ export const WorkItemDetailsHeader = observer(function WorkItemDetailsHeader() {
           />
           <Breadcrumbs.Item
             component={
-              <BreadcrumbLink
-                label="Work Items"
-                href={`/${workspaceSlug}/projects/${projectId}/issues/`}
-                icon={<WorkItemsOutline className="h-4 w-4 text-tertiary" />}
-              />
+              issueDetails?.is_epic ? (
+                <BreadcrumbLink
+                  label={t("common.epics")}
+                  href={`/${workspaceSlug}/projects/${projectId}/epics/`}
+                  icon={<EpicOutline className="h-4 w-4 text-tertiary" />}
+                />
+              ) : (
+                <BreadcrumbLink
+                  label="Work Items"
+                  href={`/${workspaceSlug}/projects/${projectId}/issues/`}
+                  icon={<WorkItemsOutline className="h-4 w-4 text-tertiary" />}
+                />
+              )
             }
           />
           <Breadcrumbs.Item
@@ -65,7 +83,16 @@ export const WorkItemDetailsHeader = observer(function WorkItemDetailsHeader() {
         </Breadcrumbs>
       </Header.LeftItem>
       <Header.RightItem>
-        {projectId && issueId && (
+        {issueDetails?.is_epic ? (
+          <EpicQuickActions
+            parentRef={{ current: null }}
+            issue={issueDetails}
+            handleDelete={async () => {
+              await removeEpic(workspaceSlug.toString(), projectId, issueId);
+              router.push(`/${workspaceSlug}/projects/${projectId}/epics`);
+            }}
+          />
+        ) : (
           <IssueDetailQuickActions
             workspaceSlug={workspaceSlug?.toString()}
             projectId={projectId?.toString()}
