@@ -28,6 +28,7 @@ export * from "./notification";
 export * from "./page";
 export * from "./page-comment";
 export * from "./discord-webhook";
+export * from "./project-dashboard";
 export * from "./comment-files";
 export * from "./permission";
 export * from "./project-views";
