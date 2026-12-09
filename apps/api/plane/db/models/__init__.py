@@ -83,6 +83,8 @@ from .favorite import UserFavorite
 
 from .issue_type import IssueType
 
+from .initiative import Initiative, InitiativeEpic, InitiativeProject
+
 from .recent_visit import UserRecentVisit
 
 from .label import Label
