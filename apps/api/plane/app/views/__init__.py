@@ -226,6 +226,8 @@ from .analytic.project_analytics import (
     ProjectAdvanceAnalyticsChartEndpoint,
 )
 
+from .analytic.project_dashboard import ProjectWorkloadEndpoint, ProjectBottlenecksEndpoint
+
 from .notification.base import (
     NotificationViewSet,
     UnreadNotificationEndpoint,
