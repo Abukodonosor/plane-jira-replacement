@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { AddOutline, ChevronRightOutline, LockedOutline, PagesOutline } from "@makeplane/propel/icons";
@@ -24,6 +24,8 @@ import type { TPageTreeDragAndDrop } from "@/hooks/pages/use-page-tree-drag-and-
 import { usePageTreeRowDragAndDrop } from "@/hooks/pages/use-page-tree-drag-and-drop";
 import type { TSidebarPageTreeExpansion } from "@/hooks/pages/use-sidebar-page-tree-expansion";
 import { EPageStoreType, usePage } from "@/hooks/store";
+// local imports
+import { SidebarPageActionsMenu } from "./page-actions-menu";
 
 const INDENT_PER_LEVEL_PX = 12;
 
@@ -38,6 +40,7 @@ type Props = {
   expansion: TSidebarPageTreeExpansion;
   dragAndDrop: TPageTreeDragAndDrop | undefined;
   onNavigate: () => void;
+  onDeletePage: (pageId: string) => void;
 };
 
 export const SidebarPageTreeNode = observer(function SidebarPageTreeNode(props: Props) {
@@ -52,6 +55,7 @@ export const SidebarPageTreeNode = observer(function SidebarPageTreeNode(props: 
     expansion,
     dragAndDrop,
     onNavigate,
+    onDeletePage,
   } = props;
   const { t } = useTranslation();
   // refs
@@ -60,6 +64,8 @@ export const SidebarPageTreeNode = observer(function SidebarPageTreeNode(props: 
   // store
   const page = usePage({ pageId, storeType: EPageStoreType.PROJECT });
   const createPage = useCreateSidebarPage(workspaceSlug, projectId);
+  // states
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   // derived values
   const childIds = childIdsByParentId[pageId] ?? [];
   const isExpanded = expansion.isExpanded(pageId);
@@ -84,6 +90,11 @@ export const SidebarPageTreeNode = observer(function SidebarPageTreeNode(props: 
   });
 
   if (!page) return null;
+  // a subpage starts with its parent's access, so a private branch stays private
+  const handleAddSubpage = () => {
+    expansion.setExpanded(pageId, true);
+    createPage({ parent: pageId, access: page.access });
+  };
   const href = `/${workspaceSlug}/projects/${projectId}/pages/${pageId}`;
 
   return (
@@ -132,25 +143,36 @@ export const SidebarPageTreeNode = observer(function SidebarPageTreeNode(props: 
           </ListItemLink>
           {dragAndDrop && canDrag && (
             // outside the link: a link would start its own native drag instead
-            <span className="absolute top-1/2 right-7 z-[3] -translate-y-1/2 opacity-0 group-hover/sidebar-page:opacity-100 focus-within:opacity-100">
+            <span className="absolute top-1/2 right-12 z-[3] -translate-y-1/2 opacity-0 group-hover/sidebar-page:opacity-100 focus-within:opacity-100">
               <DragHandle ref={dragHandleRef} />
             </span>
           )}
-          {canAddSubpage && (
-            <span className="opacity-0 group-hover/sidebar-page:opacity-100 focus-within:opacity-100">
+          <span
+            className={cn("flex items-center opacity-0 group-hover/sidebar-page:opacity-100 focus-within:opacity-100", {
+              "opacity-100": isMenuOpen,
+            })}
+          >
+            {canAddSubpage && (
               <IconButton
                 variant="ghost"
                 size="xs"
                 icon={<AddOutline className="size-3.5" />}
-                // a subpage starts with its parent's access, so a private branch stays private
-                onClick={() => {
-                  expansion.setExpanded(pageId, true);
-                  createPage({ parent: pageId, access: page.access });
-                }}
+                onClick={handleAddSubpage}
                 aria-label={t("sidebar.page_tree.add_subpage", { page: pageName })}
               />
-            </span>
-          )}
+            )}
+            <SidebarPageActionsMenu
+              page={page}
+              workspaceSlug={workspaceSlug}
+              projectId={projectId}
+              activePageId={activePageId}
+              dragAndDrop={dragAndDrop}
+              canAddSubpage={canAddSubpage}
+              onAddSubpage={handleAddSubpage}
+              onOpenChange={setIsMenuOpen}
+              onDelete={() => onDeletePage(pageId)}
+            />
+          </span>
         </ListItem>
         <DropIndicator classNames="absolute bottom-0 z-[2]" isVisible={instruction?.type === "reorder-below"} />
       </div>

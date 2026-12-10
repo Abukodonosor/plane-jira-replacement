@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { usePathname } from "next/navigation";
 // plane imports
@@ -19,6 +19,7 @@ import type { TSidebarPageTreeExpansion } from "@/hooks/pages/use-sidebar-page-t
 import { EPageStoreType, usePageStore } from "@/hooks/store";
 import { useUserPermissions } from "@/hooks/store/user";
 // local imports
+import { SidebarDeletePageDialog } from "./delete-page-dialog";
 import { SidebarPageTreeNode } from "./node";
 
 type Props = {
@@ -45,6 +46,8 @@ export const SidebarProjectPagesTree = observer(function SidebarProjectPagesTree
   );
   const { allowPermissions } = useUserPermissions();
   const createPage = useCreateSidebarPage(workspaceSlug, projectId);
+  // the delete dialog lives here, not in the row: archiving hides the row before the delete ends
+  const [pageIdToDelete, setPageIdToDelete] = useState<string | null>(null);
   // derived values
   const loadState = sidebarTreeStateByProjectId[projectId];
   const pageTree = getProjectPageTree(projectId);
@@ -103,11 +106,24 @@ export const SidebarProjectPagesTree = observer(function SidebarProjectPagesTree
       />
     </div>
   );
+  const pageToDelete = pageIdToDelete ? data[pageIdToDelete] : undefined;
+  // closes by itself once the page is gone from the store
+  const deleteDialog = pageToDelete && (
+    <SidebarDeletePageDialog
+      isOpen
+      onClose={() => setPageIdToDelete(null)}
+      page={pageToDelete}
+      workspaceSlug={workspaceSlug}
+      projectId={projectId}
+      activePageId={activePageId}
+    />
+  );
   if (pageTree.rootIds.length === 0)
     return (
       <>
         <p className="py-1 pl-7 text-caption-sm-regular text-tertiary">{t("wiki_collections.list.no_pages_title")}</p>
         {addPageButton}
+        {deleteDialog}
       </>
     );
 
@@ -126,9 +142,11 @@ export const SidebarProjectPagesTree = observer(function SidebarProjectPagesTree
           expansion={expansion}
           dragAndDrop={dragAndDrop}
           onNavigate={onNavigate}
+          onDeletePage={setPageIdToDelete}
         />
       ))}
       {addPageButton}
+      {deleteDialog}
     </div>
   );
 });
