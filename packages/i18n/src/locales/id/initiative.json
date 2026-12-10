@@ -1,0 +1,33 @@
+{
+  "initiative": {
+    "label": "Inisiatif",
+    "add": "Tambah inisiatif",
+    "create": "Buat inisiatif",
+    "edit": "Edit inisiatif",
+    "name_placeholder": "Nama inisiatif",
+    "description_placeholder": "Apa yang ingin dicapai oleh inisiatif ini?",
+    "link_project": "Tautkan proyek",
+    "link_epic": "Tautkan epik",
+    "unlink": "Lepaskan tautan",
+    "work_items_done": "Item kerja selesai: {completed}/{total}",
+    "points_done": "Poin selesai: {completed}/{total}",
+    "no_projects": "Tidak ada proyek tertaut tempat Anda menjadi anggota.",
+    "no_epics": "Tidak ada epik tertaut yang dapat Anda lihat.",
+    "search_epics": "Cari epik berdasarkan nama atau ID",
+    "no_epics_found": "Tidak ada epik untuk ditautkan di proyek Anda.",
+    "delete_title": "Hapus inisiatif",
+    "delete_content": "Inisiatif dan tautannya akan dihapus. Proyek dan epik yang tertaut tidak berubah.",
+    "saved": "Inisiatif disimpan.",
+    "deleted": "Inisiatif dihapus.",
+    "not_found": "Inisiatif tidak ditemukan.",
+    "error_name": "Masukkan nama.",
+    "error_dates": "Tanggal target harus sama dengan atau setelah tanggal mulai.",
+    "error_save": "Inisiatif tidak dapat disimpan. Coba lagi.",
+    "error_link": "Perubahan tidak dapat disimpan. Coba lagi.",
+    "error_load": "Inisiatif tidak dapat dimuat.",
+    "empty_state": {
+      "title": "Lacak tujuan di berbagai proyek",
+      "description": "Inisiatif mengelompokkan proyek dan epik di bawah satu tujuan dan merangkum kemajuannya."
+    }
+  }
+}

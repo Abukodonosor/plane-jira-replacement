@@ -1,0 +1,33 @@
+{
+  "initiative": {
+    "label": "Girişimler",
+    "add": "Girişim ekle",
+    "create": "Girişim oluştur",
+    "edit": "Girişimi düzenle",
+    "name_placeholder": "Girişim adı",
+    "description_placeholder": "Bu girişim neyi başarmalı?",
+    "link_project": "Proje bağla",
+    "link_epic": "Epik bağla",
+    "unlink": "Bağlantıyı kaldır",
+    "work_items_done": "Tamamlanan iş öğeleri: {completed}/{total}",
+    "points_done": "Tamamlanan puanlar: {completed}/{total}",
+    "no_projects": "Üyesi olduğunuz bağlı proje yok.",
+    "no_epics": "Görebileceğiniz bağlı epik yok.",
+    "search_epics": "Epikleri ada veya ID'ye göre arayın",
+    "no_epics_found": "Projelerinizde bağlanacak epik yok.",
+    "delete_title": "Girişimi sil",
+    "delete_content": "Girişim ve bağlantıları silinecek. Bağlı projeler ve epikler değişmez.",
+    "saved": "Girişim kaydedildi.",
+    "deleted": "Girişim silindi.",
+    "not_found": "Girişim bulunamadı.",
+    "error_name": "Bir ad girin.",
+    "error_dates": "Hedef tarih, başlangıç tarihiyle aynı veya sonra olmalıdır.",
+    "error_save": "Girişim kaydedilemedi. Lütfen tekrar deneyin.",
+    "error_link": "Değişiklik kaydedilemedi. Lütfen tekrar deneyin.",
+    "error_load": "Girişimler yüklenemedi.",
+    "empty_state": {
+      "title": "Hedefleri projeler genelinde izleyin",
+      "description": "Girişimler, projeleri ve epikleri tek bir hedef altında toplar ve ilerlemelerini özetler."
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "initiative": {
+    "label": "Iniciativy",
+    "add": "Přidat iniciativu",
+    "create": "Vytvořit iniciativu",
+    "edit": "Upravit iniciativu",
+    "name_placeholder": "Název iniciativy",
+    "description_placeholder": "Čeho má tato iniciativa dosáhnout?",
+    "link_project": "Propojit projekt",
+    "link_epic": "Propojit epik",
+    "unlink": "Zrušit propojení",
+    "work_items_done": "Dokončené pracovní položky: {completed}/{total}",
+    "points_done": "Dokončené body: {completed}/{total}",
+    "no_projects": "Žádné propojené projekty, jejichž jste členem.",
+    "no_epics": "Žádné propojené epiky, které můžete vidět.",
+    "search_epics": "Hledat epiky podle názvu nebo ID",
+    "no_epics_found": "Ve vašich projektech nejsou žádné epiky k propojení.",
+    "delete_title": "Smazat iniciativu",
+    "delete_content": "Iniciativa a její propojení budou smazány. Propojené projekty a epiky se nezmění.",
+    "saved": "Iniciativa byla uložena.",
+    "deleted": "Iniciativa byla smazána.",
+    "not_found": "Iniciativa nebyla nalezena.",
+    "error_name": "Zadejte název.",
+    "error_dates": "Cílové datum musí být stejné jako datum zahájení nebo pozdější.",
+    "error_save": "Iniciativu se nepodařilo uložit. Zkuste to znovu.",
+    "error_link": "Změnu se nepodařilo uložit. Zkuste to znovu.",
+    "error_load": "Iniciativy se nepodařilo načíst.",
+    "empty_state": {
+      "title": "Sledujte cíle napříč projekty",
+      "description": "Iniciativy seskupují projekty a epiky pod jeden cíl a souhrnně ukazují jejich postup."
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "initiative": {
+    "label": "Inicjatywy",
+    "add": "Dodaj inicjatywę",
+    "create": "Utwórz inicjatywę",
+    "edit": "Edytuj inicjatywę",
+    "name_placeholder": "Nazwa inicjatywy",
+    "description_placeholder": "Co ma osiągnąć ta inicjatywa?",
+    "link_project": "Połącz projekt",
+    "link_epic": "Połącz epik",
+    "unlink": "Odłącz",
+    "work_items_done": "Ukończone elementy pracy: {completed}/{total}",
+    "points_done": "Ukończone punkty: {completed}/{total}",
+    "no_projects": "Brak połączonych projektów dostępnych dla tego konta.",
+    "no_epics": "Brak widocznych połączonych epików.",
+    "search_epics": "Szukaj epików po nazwie lub ID",
+    "no_epics_found": "Brak epików do połączenia w dostępnych projektach.",
+    "delete_title": "Usuń inicjatywę",
+    "delete_content": "Inicjatywa i jej połączenia zostaną usunięte. Połączone projekty i epiki nie zostaną zmienione.",
+    "saved": "Inicjatywa została zapisana.",
+    "deleted": "Inicjatywa została usunięta.",
+    "not_found": "Nie znaleziono inicjatywy.",
+    "error_name": "Wprowadź nazwę.",
+    "error_dates": "Data docelowa musi być taka sama jak data rozpoczęcia lub późniejsza.",
+    "error_save": "Nie udało się zapisać inicjatywy. Spróbuj ponownie.",
+    "error_link": "Nie udało się zapisać zmiany. Spróbuj ponownie.",
+    "error_load": "Nie udało się wczytać inicjatyw.",
+    "empty_state": {
+      "title": "Śledź cele w wielu projektach",
+      "description": "Inicjatywy grupują projekty i epiki wokół jednego celu i sumują ich postęp."
+    }
+  }
+}

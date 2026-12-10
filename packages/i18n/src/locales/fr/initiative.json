@@ -1,0 +1,33 @@
+{
+  "initiative": {
+    "label": "Initiatives",
+    "add": "Ajouter une initiative",
+    "create": "Créer une initiative",
+    "edit": "Modifier l’initiative",
+    "name_placeholder": "Nom de l’initiative",
+    "description_placeholder": "Quel est l’objectif de cette initiative ?",
+    "link_project": "Lier un projet",
+    "link_epic": "Lier un epic",
+    "unlink": "Délier",
+    "work_items_done": "Éléments de travail terminés : {completed}/{total}",
+    "points_done": "Points terminés : {completed}/{total}",
+    "no_projects": "Aucun projet lié dont vous êtes membre.",
+    "no_epics": "Aucun epic lié que vous pouvez voir.",
+    "search_epics": "Rechercher des epics par nom ou ID",
+    "no_epics_found": "Aucun epic à lier dans vos projets.",
+    "delete_title": "Supprimer l’initiative",
+    "delete_content": "L’initiative et ses liens seront supprimés. Les projets et epics liés ne sont pas modifiés.",
+    "saved": "Initiative enregistrée.",
+    "deleted": "Initiative supprimée.",
+    "not_found": "Initiative introuvable.",
+    "error_name": "Saisissez un nom.",
+    "error_dates": "La date cible doit être identique ou postérieure à la date de début.",
+    "error_save": "Impossible d’enregistrer l’initiative. Réessayez.",
+    "error_link": "Impossible d’enregistrer la modification. Réessayez.",
+    "error_load": "Impossible de charger les initiatives.",
+    "empty_state": {
+      "title": "Suivez vos objectifs sur plusieurs projets",
+      "description": "Les initiatives regroupent des projets et des epics autour d’un objectif et consolident leur progression."
+    }
+  }
+}

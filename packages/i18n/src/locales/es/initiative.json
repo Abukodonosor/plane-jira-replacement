@@ -1,0 +1,33 @@
+{
+  "initiative": {
+    "label": "Iniciativas",
+    "add": "Agregar iniciativa",
+    "create": "Crear iniciativa",
+    "edit": "Editar iniciativa",
+    "name_placeholder": "Nombre de la iniciativa",
+    "description_placeholder": "¿Qué debe lograr esta iniciativa?",
+    "link_project": "Vincular proyecto",
+    "link_epic": "Vincular epic",
+    "unlink": "Desvincular",
+    "work_items_done": "Elementos de trabajo completados: {completed}/{total}",
+    "points_done": "Puntos completados: {completed}/{total}",
+    "no_projects": "No hay proyectos vinculados de los que usted sea miembro.",
+    "no_epics": "No hay epics vinculados que usted pueda ver.",
+    "search_epics": "Buscar epics por nombre o ID",
+    "no_epics_found": "No hay epics para vincular en sus proyectos.",
+    "delete_title": "Eliminar iniciativa",
+    "delete_content": "Se eliminarán la iniciativa y sus vínculos. Los proyectos y epics vinculados no cambian.",
+    "saved": "Iniciativa guardada.",
+    "deleted": "Iniciativa eliminada.",
+    "not_found": "No se encontró la iniciativa.",
+    "error_name": "Ingrese un nombre.",
+    "error_dates": "La fecha objetivo debe ser igual o posterior a la fecha de inicio.",
+    "error_save": "No se pudo guardar la iniciativa. Inténtelo de nuevo.",
+    "error_link": "No se pudo guardar el cambio. Inténtelo de nuevo.",
+    "error_load": "No se pudieron cargar las iniciativas.",
+    "empty_state": {
+      "title": "Siga objetivos en varios proyectos",
+      "description": "Las iniciativas agrupan proyectos y epics bajo un mismo objetivo y consolidan su progreso."
+    }
+  }
+}

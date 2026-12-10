@@ -1,0 +1,33 @@
+{
+  "initiative": {
+    "label": "舉措",
+    "add": "新增舉措",
+    "create": "建立舉措",
+    "edit": "編輯舉措",
+    "name_placeholder": "舉措名稱",
+    "description_placeholder": "此舉措要達成什麼目標？",
+    "link_project": "連結專案",
+    "link_epic": "連結史詩",
+    "unlink": "取消連結",
+    "work_items_done": "已完成的工作事項：{completed}/{total}",
+    "points_done": "已完成的點數：{completed}/{total}",
+    "no_projects": "沒有您所屬的已連結專案。",
+    "no_epics": "沒有您可檢視的已連結史詩。",
+    "search_epics": "依名稱或 ID 搜尋史詩",
+    "no_epics_found": "您的專案中沒有可連結的史詩。",
+    "delete_title": "刪除舉措",
+    "delete_content": "將刪除此舉措及其連結。已連結的專案和史詩不會變更。",
+    "saved": "舉措已儲存。",
+    "deleted": "舉措已刪除。",
+    "not_found": "找不到舉措。",
+    "error_name": "請輸入名稱。",
+    "error_dates": "目標日期必須等於或晚於開始日期。",
+    "error_save": "無法儲存舉措，請再試一次。",
+    "error_link": "無法儲存變更，請再試一次。",
+    "error_load": "無法載入舉措。",
+    "empty_state": {
+      "title": "跨專案追蹤目標",
+      "description": "舉措將專案和史詩歸入同一目標，並彙總其進度。"
+    }
+  }
+}

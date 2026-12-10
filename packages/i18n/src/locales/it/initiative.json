@@ -1,0 +1,33 @@
+{
+  "initiative": {
+    "label": "Iniziative",
+    "add": "Aggiungi iniziativa",
+    "create": "Crea iniziativa",
+    "edit": "Modifica iniziativa",
+    "name_placeholder": "Nome dell'iniziativa",
+    "description_placeholder": "Quale obiettivo deve raggiungere questa iniziativa?",
+    "link_project": "Collega progetto",
+    "link_epic": "Collega epic",
+    "unlink": "Scollega",
+    "work_items_done": "Elementi di lavoro completati: {completed}/{total}",
+    "points_done": "Punti completati: {completed}/{total}",
+    "no_projects": "Nessun progetto collegato di cui Lei è membro.",
+    "no_epics": "Nessun epic collegato che Lei può vedere.",
+    "search_epics": "Cerca epic per nome o ID",
+    "no_epics_found": "Nei Suoi progetti non ci sono epic da collegare.",
+    "delete_title": "Elimina iniziativa",
+    "delete_content": "L'iniziativa e i suoi collegamenti verranno eliminati. I progetti e gli epic collegati non vengono modificati.",
+    "saved": "Iniziativa salvata.",
+    "deleted": "Iniziativa eliminata.",
+    "not_found": "Iniziativa non trovata.",
+    "error_name": "Inserisca un nome.",
+    "error_dates": "La data obiettivo deve essere uguale o successiva alla data di inizio.",
+    "error_save": "Impossibile salvare l'iniziativa. Riprovi.",
+    "error_link": "Impossibile salvare la modifica. Riprovi.",
+    "error_load": "Impossibile caricare le iniziative.",
+    "empty_state": {
+      "title": "Monitora gli obiettivi tra più progetti",
+      "description": "Le iniziative raggruppano progetti ed epic sotto un unico obiettivo e ne riepilogano l'avanzamento."
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "initiative": {
+    "label": "Inițiative",
+    "add": "Adaugă inițiativă",
+    "create": "Creează inițiativă",
+    "edit": "Editează inițiativa",
+    "name_placeholder": "Numele inițiativei",
+    "description_placeholder": "Ce ar trebui să realizeze această inițiativă?",
+    "link_project": "Conectează proiect",
+    "link_epic": "Conectează epic",
+    "unlink": "Deconectează",
+    "work_items_done": "Activități finalizate: {completed}/{total}",
+    "points_done": "Puncte finalizate: {completed}/{total}",
+    "no_projects": "Nu există proiecte conectate din care faceți parte.",
+    "no_epics": "Nu există epice conectate pe care le puteți vedea.",
+    "search_epics": "Căutați epice după nume sau ID",
+    "no_epics_found": "Nu există epice de conectat în proiectele dumneavoastră.",
+    "delete_title": "Șterge inițiativa",
+    "delete_content": "Inițiativa și conexiunile ei vor fi șterse. Proiectele și epicele conectate nu se modifică.",
+    "saved": "Inițiativa a fost salvată.",
+    "deleted": "Inițiativa a fost ștearsă.",
+    "not_found": "Inițiativa nu a fost găsită.",
+    "error_name": "Introduceți un nume.",
+    "error_dates": "Data țintă trebuie să fie aceeași cu data de început sau ulterioară.",
+    "error_save": "Inițiativa nu a putut fi salvată. Încercați din nou.",
+    "error_link": "Modificarea nu a putut fi salvată. Încercați din nou.",
+    "error_load": "Inițiativele nu au putut fi încărcate.",
+    "empty_state": {
+      "title": "Urmăriți obiective în mai multe proiecte",
+      "description": "Inițiativele grupează proiecte și epice sub un singur obiectiv și însumează progresul lor."
+    }
+  }
+}
