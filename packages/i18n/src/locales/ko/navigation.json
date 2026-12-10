@@ -37,7 +37,21 @@
       "project_pages": "{project}의 페이지",
       "subpages": "{page}의 하위 페이지",
       "add_page": "페이지 추가",
-      "add_subpage": "{page}에 하위 페이지 추가"
+      "add_subpage": "{page}에 하위 페이지 추가",
+      "actions": "{page} 작업",
+      "add_subpage_short": "하위 페이지 추가",
+      "rename": "이름 변경",
+      "move_up": "위로 이동",
+      "move_down": "아래로 이동",
+      "delete": {
+        "title": "페이지 삭제",
+        "body": "\"{page}\" 페이지는 아카이브된 후 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+        "body_archived": "\"{page}\" 페이지는 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+        "subpages": "{count, plural, one {하위 페이지는 삭제되지 않습니다. 아카이브에 남아 있으며 그곳에서 복원할 수 있습니다.} other {하위 페이지 #개는 삭제되지 않습니다. 아카이브에 남아 있으며 그곳에서 복원할 수 있습니다.}}",
+        "archive_failed": "페이지를 아카이브할 수 없어 삭제하지 않았습니다. 다시 시도하십시오.",
+        "delete_failed": "페이지가 아카이브되었지만 삭제할 수 없습니다. 아카이브에서 찾을 수 있습니다.",
+        "done": "\"{page}\" 페이지를 삭제했습니다."
+      }
     }
   }
 }

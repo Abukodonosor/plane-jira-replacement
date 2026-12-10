@@ -37,7 +37,21 @@
       "project_pages": "Trang trong {project}",
       "subpages": "Trang con của {page}",
       "add_page": "Thêm trang",
-      "add_subpage": "Thêm trang con vào {page}"
+      "add_subpage": "Thêm trang con vào {page}",
+      "actions": "Thao tác cho {page}",
+      "add_subpage_short": "Thêm trang con",
+      "rename": "Đổi tên",
+      "move_up": "Di chuyển lên",
+      "move_down": "Di chuyển xuống",
+      "delete": {
+        "title": "Xóa trang",
+        "body": "\"{page}\" sẽ được lưu trữ rồi bị xóa vĩnh viễn. Không thể hoàn tác thao tác này.",
+        "body_archived": "\"{page}\" sẽ bị xóa vĩnh viễn. Không thể hoàn tác thao tác này.",
+        "subpages": "{count, plural, one {Trang con của trang này không bị xóa. Trang con vẫn nằm trong kho lưu trữ, nơi bạn có thể khôi phục.} other {# trang con của trang này không bị xóa. Chúng vẫn nằm trong kho lưu trữ, nơi bạn có thể khôi phục.}}",
+        "archive_failed": "Không thể lưu trữ trang nên trang chưa bị xóa. Vui lòng thử lại.",
+        "delete_failed": "Trang đã được lưu trữ nhưng không thể xóa. Bạn có thể tìm thấy trang trong kho lưu trữ.",
+        "done": "Đã xóa \"{page}\"."
+      }
     }
   }
 }

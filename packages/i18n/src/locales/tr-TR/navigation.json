@@ -37,7 +37,21 @@
       "project_pages": "{project} sayfaları",
       "subpages": "{page} alt sayfaları",
       "add_page": "Sayfa ekle",
-      "add_subpage": "{page} sayfasına alt sayfa ekle"
+      "add_subpage": "{page} sayfasına alt sayfa ekle",
+      "actions": "{page} için eylemler",
+      "add_subpage_short": "Alt sayfa ekle",
+      "rename": "Yeniden adlandır",
+      "move_up": "Yukarı taşı",
+      "move_down": "Aşağı taşı",
+      "delete": {
+        "title": "Sayfayı sil",
+        "body": "\"{page}\" arşivlenecek ve ardından kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+        "body_archived": "\"{page}\" kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+        "subpages": "{count, plural, one {Alt sayfası silinmez. Arşivde kalır ve oradan geri yükleyebilirsiniz.} other {# alt sayfası silinmez. Arşivde kalırlar ve oradan geri yükleyebilirsiniz.}}",
+        "archive_failed": "Sayfa arşivlenemediği için silinmedi. Lütfen tekrar deneyin.",
+        "delete_failed": "Sayfa arşivlendi ancak silinemedi. Sayfayı arşivde bulabilirsiniz.",
+        "done": "\"{page}\" silindi."
+      }
     }
   }
 }

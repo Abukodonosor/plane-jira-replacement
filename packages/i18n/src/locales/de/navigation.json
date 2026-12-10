@@ -37,7 +37,21 @@
       "project_pages": "Seiten in {project}",
       "subpages": "Unterseiten von {page}",
       "add_page": "Seite hinzufügen",
-      "add_subpage": "Unterseite zu {page} hinzufügen"
+      "add_subpage": "Unterseite zu {page} hinzufügen",
+      "actions": "Aktionen für {page}",
+      "add_subpage_short": "Unterseite hinzufügen",
+      "rename": "Umbenennen",
+      "move_up": "Nach oben verschieben",
+      "move_down": "Nach unten verschieben",
+      "delete": {
+        "title": "Seite löschen",
+        "body": "„{page}“ wird archiviert und anschließend endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
+        "body_archived": "„{page}“ wird endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
+        "subpages": "{count, plural, one {Die Unterseite dieser Seite wird nicht gelöscht. Sie bleibt im Archiv, wo Sie sie wiederherstellen können.} other {Die # Unterseiten dieser Seite werden nicht gelöscht. Sie bleiben im Archiv, wo Sie sie wiederherstellen können.}}",
+        "archive_failed": "Die Seite konnte nicht archiviert werden und wurde daher nicht gelöscht. Bitte versuchen Sie es erneut.",
+        "delete_failed": "Die Seite wurde archiviert, konnte aber nicht gelöscht werden. Sie finden sie im Archiv.",
+        "done": "„{page}“ wurde gelöscht."
+      }
     }
   }
 }

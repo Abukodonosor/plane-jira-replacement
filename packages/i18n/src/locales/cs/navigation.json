@@ -37,7 +37,21 @@
       "project_pages": "Stránky v projektu {project}",
       "subpages": "Podstránky stránky {page}",
       "add_page": "Přidat stránku",
-      "add_subpage": "Přidat podstránku ke stránce {page}"
+      "add_subpage": "Přidat podstránku ke stránce {page}",
+      "actions": "Akce pro stránku {page}",
+      "add_subpage_short": "Přidat podstránku",
+      "rename": "Přejmenovat",
+      "move_up": "Posunout nahoru",
+      "move_down": "Posunout dolů",
+      "delete": {
+        "title": "Smazat stránku",
+        "body": "Stránka „{page}“ bude archivována a poté trvale smazána. Tuto akci nelze vrátit zpět.",
+        "body_archived": "Stránka „{page}“ bude trvale smazána. Tuto akci nelze vrátit zpět.",
+        "subpages": "{count, plural, one {Její podstránka se nesmaže. Zůstane v archivu, odkud ji můžete obnovit.} few {Její # podstránky se nesmažou. Zůstanou v archivu, odkud je můžete obnovit.} many {Jejích # podstránky se nesmaže. Zůstanou v archivu, odkud je můžete obnovit.} other {Jejích # podstránek se nesmaže. Zůstanou v archivu, odkud je můžete obnovit.}}",
+        "archive_failed": "Stránku se nepodařilo archivovat, a proto nebyla smazána. Zkuste to prosím znovu.",
+        "delete_failed": "Stránka byla archivována, ale nepodařilo se ji smazat. Najdete ji v archivu.",
+        "done": "Stránka „{page}“ byla smazána."
+      }
     }
   }
 }

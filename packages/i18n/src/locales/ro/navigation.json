@@ -37,7 +37,21 @@
       "project_pages": "Pagini din {project}",
       "subpages": "Subpagini ale paginii {page}",
       "add_page": "Adăugați o pagină",
-      "add_subpage": "Adăugați o subpagină la {page}"
+      "add_subpage": "Adăugați o subpagină la {page}",
+      "actions": "Acțiuni pentru {page}",
+      "add_subpage_short": "Adăugați o subpagină",
+      "rename": "Redenumiți",
+      "move_up": "Mutați în sus",
+      "move_down": "Mutați în jos",
+      "delete": {
+        "title": "Ștergeți pagina",
+        "body": "„{page}” va fi arhivată și apoi ștearsă definitiv. Această acțiune nu poate fi anulată.",
+        "body_archived": "„{page}” va fi ștearsă definitiv. Această acțiune nu poate fi anulată.",
+        "subpages": "{count, plural, one {Subpagina ei nu este ștearsă. Rămâne în arhivă, de unde o puteți restaura.} few {Cele # subpagini ale ei nu sunt șterse. Rămân în arhivă, de unde le puteți restaura.} other {Cele # de subpagini ale ei nu sunt șterse. Rămân în arhivă, de unde le puteți restaura.}}",
+        "archive_failed": "Pagina nu a putut fi arhivată, așa că nu a fost ștearsă. Încercați din nou.",
+        "delete_failed": "Pagina a fost arhivată, dar nu a putut fi ștearsă. O găsiți în arhivă.",
+        "done": "„{page}” a fost ștearsă."
+      }
     }
   }
 }

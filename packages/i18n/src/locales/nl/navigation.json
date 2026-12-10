@@ -37,7 +37,21 @@
       "project_pages": "Pagina's in {project}",
       "subpages": "Subpagina's van {page}",
       "add_page": "Pagina toevoegen",
-      "add_subpage": "Subpagina toevoegen aan {page}"
+      "add_subpage": "Subpagina toevoegen aan {page}",
+      "actions": "Acties voor {page}",
+      "add_subpage_short": "Subpagina toevoegen",
+      "rename": "Naam wijzigen",
+      "move_up": "Omhoog verplaatsen",
+      "move_down": "Omlaag verplaatsen",
+      "delete": {
+        "title": "Pagina verwijderen",
+        "body": "\"{page}\" wordt gearchiveerd en daarna definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
+        "body_archived": "\"{page}\" wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
+        "subpages": "{count, plural, one {De subpagina wordt niet verwijderd. Die blijft in het archief, waar je hem kunt herstellen.} other {De # subpagina's worden niet verwijderd. Ze blijven in het archief, waar je ze kunt herstellen.}}",
+        "archive_failed": "De pagina kon niet worden gearchiveerd en is daarom niet verwijderd. Probeer het opnieuw.",
+        "delete_failed": "De pagina is gearchiveerd maar kon niet worden verwijderd. Je vindt hem in het archief.",
+        "done": "\"{page}\" is verwijderd."
+      }
     }
   }
 }

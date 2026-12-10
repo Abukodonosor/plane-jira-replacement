@@ -37,7 +37,21 @@
       "project_pages": "Pages in {project}",
       "subpages": "Subpages of {page}",
       "add_page": "Add page",
-      "add_subpage": "Add subpage to {page}"
+      "add_subpage": "Add subpage to {page}",
+      "actions": "Actions for {page}",
+      "add_subpage_short": "Add subpage",
+      "rename": "Rename",
+      "move_up": "Move up",
+      "move_down": "Move down",
+      "delete": {
+        "title": "Delete page",
+        "body": "“{page}” will be archived and then deleted permanently. This cannot be undone.",
+        "body_archived": "“{page}” will be deleted permanently. This cannot be undone.",
+        "subpages": "{count, plural, one {Its subpage is not deleted. It is kept in the archive, where you can restore it.} other {Its # subpages are not deleted. They are kept in the archive, where you can restore them.}}",
+        "archive_failed": "The page could not be archived, so it was not deleted. Please try again.",
+        "delete_failed": "The page was archived but could not be deleted. You can find it in the archive.",
+        "done": "“{page}” was deleted."
+      }
     }
   }
 }

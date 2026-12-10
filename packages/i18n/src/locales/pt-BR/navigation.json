@@ -37,7 +37,21 @@
       "project_pages": "Páginas de {project}",
       "subpages": "Subpáginas de {page}",
       "add_page": "Adicionar página",
-      "add_subpage": "Adicionar subpágina a {page}"
+      "add_subpage": "Adicionar subpágina a {page}",
+      "actions": "Ações de {page}",
+      "add_subpage_short": "Adicionar subpágina",
+      "rename": "Renomear",
+      "move_up": "Mover para cima",
+      "move_down": "Mover para baixo",
+      "delete": {
+        "title": "Excluir página",
+        "body": "\"{page}\" será arquivada e depois excluída permanentemente. Esta ação não pode ser desfeita.",
+        "body_archived": "\"{page}\" será excluída permanentemente. Esta ação não pode ser desfeita.",
+        "subpages": "{count, plural, one {A subpágina desta página não é excluída. Ela fica no arquivo, onde você pode restaurá-la.} many {As # subpáginas desta página não são excluídas. Elas ficam no arquivo, onde você pode restaurá-las.} other {As # subpáginas desta página não são excluídas. Elas ficam no arquivo, onde você pode restaurá-las.}}",
+        "archive_failed": "Não foi possível arquivar a página, então ela não foi excluída. Tente novamente.",
+        "delete_failed": "A página foi arquivada, mas não pôde ser excluída. Você pode encontrá-la no arquivo.",
+        "done": "\"{page}\" foi excluída."
+      }
     }
   }
 }
