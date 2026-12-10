@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 import type { TIssue } from "@plane/types";
+import { EpicDetailRoot } from "@/components/epics/detail/root";
 import { IssueDetailRoot } from "@/components/issues/issue-detail/root";
 
 export type TWorkItemDetailRoot = {
@@ -17,6 +18,9 @@ export type TWorkItemDetailRoot = {
 
 export const WorkItemDetailRoot = observer(function WorkItemDetailRoot(props: TWorkItemDetailRoot) {
   const { workspaceSlug, projectId, issueId, issue } = props;
+
+  // Epics and work items share the browse URL (PROJ-12); the API marks which one this is.
+  if (issue?.is_epic) return <EpicDetailRoot workspaceSlug={workspaceSlug} projectId={projectId} epicId={issueId} />;
 
   return (
     <IssueDetailRoot
