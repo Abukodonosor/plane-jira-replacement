@@ -98,6 +98,10 @@ class IssueManager(SoftDeletionManager):
             .exclude(archived_at__isnull=False)
             .exclude(project__archived_at__isnull=False)
             .exclude(is_draft=True)
+            # Epics are issues too, but every list, count, search, cycle, module and
+            # analytics query built on issue_objects means "work items". Excluding them
+            # here covers all of those at once; epic views query Issue.objects themselves.
+            .exclude(type__is_epic=True)
         )
 
 

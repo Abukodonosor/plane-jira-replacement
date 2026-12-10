@@ -980,6 +980,15 @@ class CycleIssueListCreateAPIEndpoint(BaseAPIView):
 
         cycle = Cycle.objects.get(workspace__slug=slug, project_id=project_id, pk=cycle_id)
 
+        # Epics span cycles; only their work items are planned into one.
+        if Issue.objects.filter(
+            workspace__slug=slug, project_id=project_id, pk__in=issues, type__is_epic=True
+        ).exists():
+            return Response(
+                {"code": "EPIC_NOT_ALLOWED", "message": "Epics cannot be added to a cycle"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         if cycle.end_date is not None and cycle.end_date < timezone.now():
             return Response(
                 {

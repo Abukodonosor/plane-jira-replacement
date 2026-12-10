@@ -115,6 +115,9 @@ class IssueCreateSerializer(BaseSerializer):
             "deleted_at",
             "archived_at",
             "sequence_id",
+            # Set by the view (the epics endpoints), never by the client: changing it would
+            # turn a work item into an epic or back and bypass the epic nesting rules.
+            "type",
         ]
 
     def get_fields(self):
@@ -123,6 +126,12 @@ class IssueCreateSerializer(BaseSerializer):
         if self.instance is not None:
             fields["is_draft"].read_only = True
         return fields
+
+    def _is_epic(self):
+        if self.instance is not None:
+            return bool(self.instance.type_id and self.instance.type.is_epic)
+        issue_type = self.context.get("issue_type")
+        return bool(issue_type and issue_type.is_epic)
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -196,6 +205,10 @@ class IssueCreateSerializer(BaseSerializer):
         ):
             raise serializers.ValidationError("Parent is not valid issue_id please pass a valid issue_id")
 
+        # Epics are top-level: they hold work items but never sit under an epic or work item.
+        if attrs.get("parent") and self._is_epic():
+            raise serializers.ValidationError({"parent_id": "An epic cannot have a parent"})
+
         if (
             attrs.get("estimate_point")
             and not EstimatePoint.objects.filter(
@@ -216,7 +229,7 @@ class IssueCreateSerializer(BaseSerializer):
         default_assignee_id = self.context["default_assignee_id"]
 
         # Create Issue
-        issue = Issue.objects.create(**validated_data, project_id=project_id)
+        issue = Issue.objects.create(**validated_data, project_id=project_id, type=self.context.get("issue_type"))
 
         # Issue Audit Users
         created_by_id = issue.created_by_id
@@ -991,14 +1004,20 @@ class IssueDetailSerializer(IssueSerializer):
     description_html = serializers.CharField()
     is_subscribed = serializers.BooleanField(read_only=True)
     is_intake = serializers.BooleanField(read_only=True)
+    # Lets a client that opened an item by its identifier tell an epic from a work item.
+    is_epic = serializers.SerializerMethodField()
 
     class Meta(IssueSerializer.Meta):
         fields = IssueSerializer.Meta.fields + [
             "description_html",
             "is_subscribed",
             "is_intake",
+            "is_epic",
         ]
         read_only_fields = fields
+
+    def get_is_epic(self, obj):
+        return bool(obj.type_id and obj.type.is_epic)
 
 
 class IssuePublicSerializer(BaseSerializer):

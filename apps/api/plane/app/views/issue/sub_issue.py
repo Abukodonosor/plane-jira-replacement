@@ -42,6 +42,10 @@ from plane.utils.order_queryset import order_issue_queryset
 class SubIssuesEndpoint(BaseAPIView):
     permission_classes = [ProjectEntityPermission]
 
+    def get_parent_queryset(self):
+        """Issues that can take children here; the epics endpoint swaps in epics."""
+        return Issue.issue_objects.all()
+
     @method_decorator(gzip_page)
     def get(self, request, slug, project_id, issue_id):
         # A restricted guest may only see the sub-issues of issues they created,
@@ -56,9 +60,7 @@ class SubIssuesEndpoint(BaseAPIView):
         # in it, so an unscoped filter leaks sub-issue metadata across projects in the
         # same workspace.
         sub_issues = (
-            Issue.issue_objects.filter(
-                parent_id=issue_id, workspace__slug=slug, project_id=project_id
-            )
+            Issue.issue_objects.filter(parent_id=issue_id, workspace__slug=slug, project_id=project_id)
             .annotate(
                 cycle_id=Subquery(
                     CycleIssue.objects.filter(issue=OuterRef("id"), deleted_at__isnull=True).values("cycle_id")[:1]
@@ -239,9 +241,9 @@ class SubIssuesEndpoint(BaseAPIView):
         # SECURITY: bind the parent issue to the URL workspace + project. A bare
         # pk lookup let any project member re-parent issues under a parent in a
         # different project/workspace.
-        parent_issue = Issue.issue_objects.filter(
-            pk=issue_id, workspace__slug=slug, project_id=project_id
-        ).first()
+        parent_issue = (
+            self.get_parent_queryset().filter(pk=issue_id, workspace__slug=slug, project_id=project_id).first()
+        )
         if parent_issue is None:
             return Response(
                 {"error": "Parent issue not found"},
@@ -255,10 +257,17 @@ class SubIssuesEndpoint(BaseAPIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        # issue_objects below would silently skip an epic; say why it is not added instead.
+        if Issue.objects.filter(
+            id__in=sub_issue_ids, workspace__slug=slug, project_id=project_id, type__is_epic=True
+        ).exists():
+            return Response(
+                {"error": "An epic cannot be added under an epic or a work item"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         # Scope to workspace + project to prevent cross-project/cross-tenant IDOR
-        sub_issues = Issue.issue_objects.filter(
-            id__in=sub_issue_ids, workspace__slug=slug, project_id=project_id
-        )
+        sub_issues = Issue.issue_objects.filter(id__in=sub_issue_ids, workspace__slug=slug, project_id=project_id)
 
         for sub_issue in sub_issues:
             sub_issue.parent = parent_issue

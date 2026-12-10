@@ -40,7 +40,8 @@ class IssueSearchEndpoint(BaseAPIView):
         Search issues and epics by query excluding the parent
         """
 
-        issue = Issue.issue_objects.filter(pk=issue_id).first()
+        # The issue being edited may be an epic, which issue_objects leaves out.
+        issue = Issue.objects.filter(pk=issue_id).first()
         if issue:
             issues = issues.filter(~Q(pk=issue_id), ~Q(pk=issue.parent_id), ~Q(parent_id=issue_id))
         return issues
@@ -50,7 +51,8 @@ class IssueSearchEndpoint(BaseAPIView):
         Filter issues excluding related issues
         """
 
-        issue = Issue.issue_objects.filter(pk=issue_id).first()
+        # The issue being edited may be an epic, which issue_objects leaves out.
+        issue = Issue.objects.filter(pk=issue_id).first()
         related_issue_ids = (
             IssueRelation.objects.filter(Q(related_issue=issue) | Q(issue=issue))
             .values_list("issue_id", "related_issue_id")
@@ -69,10 +71,11 @@ class IssueSearchEndpoint(BaseAPIView):
         """
         Filter root issues only
         """
-        issue = Issue.issue_objects.filter(pk=issue_id).first()
+        # The issue being edited may be an epic, which issue_objects leaves out.
+        issue = Issue.objects.filter(pk=issue_id).first()
         if issue:
             issues = issues.filter(~Q(pk=issue_id), parent__isnull=True)
-        if issue.parent:
+        if issue and issue.parent_id:
             issues = issues.filter(~Q(pk=issue.parent_id))
         return issues
 
