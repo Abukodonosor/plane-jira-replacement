@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "Dashboard",
+    "no_access": "Nur Projektadministratoren und -mitglieder können das Dashboard sehen.",
+    "velocity": {
+      "title": "Geschwindigkeit",
+      "cycle": "Zyklus",
+      "committed": "Zugesagt",
+      "completed": "Abgeschlossen",
+      "average_work_items": "{count, plural, one {Durchschnitt: # Arbeitselement pro Zyklus abgeschlossen} other {Durchschnitt: # Arbeitselemente pro Zyklus abgeschlossen}}",
+      "average_points": "{count, plural, one {# Schätzpunkt pro Zyklus} other {# Schätzpunkte pro Zyklus}}",
+      "empty": {
+        "title": "Noch keine beendeten Zyklen",
+        "description": "Die Geschwindigkeit wird angezeigt, sobald ein Zyklus dieses Projekts beendet ist."
+      },
+      "cycles_disabled": {
+        "title": "Zyklen sind deaktiviert",
+        "description": "Die Geschwindigkeit wird pro Zyklus gemessen. Aktivieren Sie Zyklen in den Projektfunktionen, um sie zu verfolgen.",
+        "action": "Projektfunktionen öffnen"
+      }
+    },
+    "workload": {
+      "title": "Auslastung",
+      "assignee": "Zugewiesene Person",
+      "open": "Offen",
+      "estimate_points": "Schätzpunkte",
+      "overdue": "Überfällig",
+      "empty": "Keine offenen Arbeitselemente in diesem Projekt."
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {# Tag} other {# Tage}}",
+      "showing": "{shown} von {total} angezeigt",
+      "states": {
+        "title": "Zeit im Status",
+        "description": "Offene Arbeitselemente pro Status und wie lange sie seit der letzten Statusänderung dort sind.",
+        "open_work_items": "Offene Arbeitselemente",
+        "average_age": "Durchschnittliches Alter",
+        "oldest": "Ältestes"
+      },
+      "stalled": {
+        "title": "Stockende Arbeitselemente",
+        "description": "{count, plural, one {Begonnene Arbeitselemente ohne Statusänderung seit mehr als # Tag} other {Begonnene Arbeitselemente ohne Statusänderung seit mehr als # Tagen}}",
+        "empty": "Kein begonnenes Arbeitselement stockt."
+      },
+      "blocked": {
+        "title": "Blockierte Arbeitselemente",
+        "description": "Offene Arbeitselemente, die auf einen noch nicht erledigten Blocker warten.",
+        "empty": "Kein offenes Arbeitselement ist blockiert.",
+        "blocked_by": "Blockiert durch",
+        "hidden_blockers": "{count, plural, one {# Blocker, den Sie nicht sehen können} other {# Blocker, die Sie nicht sehen können}}"
+      }
+    }
   }
 }

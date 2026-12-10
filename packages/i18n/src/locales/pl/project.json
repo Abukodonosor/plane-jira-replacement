@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "Pulpit",
+    "no_access": "Pulpit mogą wyświetlać tylko administratorzy i członkowie projektu.",
+    "velocity": {
+      "title": "Prędkość",
+      "cycle": "Cykl",
+      "committed": "Zaplanowane",
+      "completed": "Ukończone",
+      "average_work_items": "{count, plural, one {Średnio: # element pracy ukończony na cykl} few {Średnio: # elementy pracy ukończone na cykl} many {Średnio: # elementów pracy ukończonych na cykl} other {Średnio: # elementu pracy ukończonego na cykl}}",
+      "average_points": "{count, plural, one {# punkt szacunkowy na cykl} few {# punkty szacunkowe na cykl} many {# punktów szacunkowych na cykl} other {# punktu szacunkowego na cykl}}",
+      "empty": {
+        "title": "Brak zakończonych cykli",
+        "description": "Prędkość pojawi się po zakończeniu cyklu w tym projekcie."
+      },
+      "cycles_disabled": {
+        "title": "Cykle są wyłączone",
+        "description": "Prędkość jest mierzona dla każdego cyklu. Aby ją śledzić, należy włączyć cykle w funkcjach projektu.",
+        "action": "Otwórz funkcje projektu"
+      }
+    },
+    "workload": {
+      "title": "Obciążenie",
+      "assignee": "Osoba przypisana",
+      "open": "Otwarte",
+      "estimate_points": "Punkty szacunkowe",
+      "overdue": "Zaległe",
+      "empty": "Brak otwartych elementów pracy w tym projekcie."
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}",
+      "showing": "Wyświetlono {shown} z {total}",
+      "states": {
+        "title": "Czas w stanie",
+        "description": "Otwarte elementy pracy w każdym stanie i czas, jaki w nim spędziły od ostatniej zmiany stanu.",
+        "open_work_items": "Otwarte elementy pracy",
+        "average_age": "Średni wiek",
+        "oldest": "Najstarszy"
+      },
+      "stalled": {
+        "title": "Utknięte elementy pracy",
+        "description": "{count, plural, one {Rozpoczęte elementy pracy bez zmiany stanu od ponad # dnia} few {Rozpoczęte elementy pracy bez zmiany stanu od ponad # dni} many {Rozpoczęte elementy pracy bez zmiany stanu od ponad # dni} other {Rozpoczęte elementy pracy bez zmiany stanu od ponad # dnia}}",
+        "empty": "Żaden rozpoczęty element pracy nie utknął."
+      },
+      "blocked": {
+        "title": "Zablokowane elementy pracy",
+        "description": "Otwarte elementy pracy czekające na element blokujący, który nie został jeszcze ukończony.",
+        "empty": "Żaden otwarty element pracy nie jest zablokowany.",
+        "blocked_by": "Zablokowany przez",
+        "hidden_blockers": "{count, plural, one {# element blokujący, którego nie można wyświetlić} few {# elementy blokujące, których nie można wyświetlić} many {# elementów blokujących, których nie można wyświetlić} other {# elementu blokującego, którego nie można wyświetlić}}"
+      }
+    }
   }
 }

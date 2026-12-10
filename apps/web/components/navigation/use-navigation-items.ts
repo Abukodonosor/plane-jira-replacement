@@ -9,6 +9,7 @@ import { useMemo, useCallback } from "react";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import {
   CyclesOutline,
+  DashboardsOutline,
   EpicOutline,
   IntakeOutline,
   ModuleOutline,
@@ -110,6 +111,16 @@ export const useNavigationItems = ({
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
         shouldRender: !!project?.inbox_view,
         sortOrder: 6,
+      },
+      {
+        i18n_key: "sidebar.dashboard",
+        key: "dashboard",
+        name: "Dashboard",
+        href: `/${workspaceSlug}/projects/${projectId}/dashboard`,
+        icon: DashboardsOutline,
+        access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
+        shouldRender: true,
+        sortOrder: 7,
       },
     ],
     [project]

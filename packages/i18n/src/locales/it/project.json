@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "Dashboard",
+    "no_access": "Solo gli amministratori e i membri del progetto possono visualizzare la dashboard.",
+    "velocity": {
+      "title": "Velocità",
+      "cycle": "Ciclo",
+      "committed": "Pianificati",
+      "completed": "Completati",
+      "average_work_items": "{count, plural, one {Media: # elemento di lavoro completato per ciclo} many {Media: # di elementi di lavoro completati per ciclo} other {Media: # elementi di lavoro completati per ciclo}}",
+      "average_points": "{count, plural, one {# punto di stima per ciclo} many {# di punti di stima per ciclo} other {# punti di stima per ciclo}}",
+      "empty": {
+        "title": "Nessun ciclo concluso",
+        "description": "La velocità viene mostrata quando un ciclo di questo progetto è concluso."
+      },
+      "cycles_disabled": {
+        "title": "I cicli sono disattivati",
+        "description": "La velocità si misura per ciclo. Attivi i cicli nelle funzionalità del progetto per monitorarla.",
+        "action": "Apri le funzionalità del progetto"
+      }
+    },
+    "workload": {
+      "title": "Carico di lavoro",
+      "assignee": "Assegnatario",
+      "open": "Aperti",
+      "estimate_points": "Punti di stima",
+      "overdue": "In ritardo",
+      "empty": "Nessun elemento di lavoro aperto in questo progetto."
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {# giorno} many {# di giorni} other {# giorni}}",
+      "showing": "{shown} di {total} visualizzati",
+      "states": {
+        "title": "Tempo nello stato",
+        "description": "Elementi di lavoro aperti per stato e da quanto tempo vi si trovano dall’ultimo cambio di stato.",
+        "open_work_items": "Elementi di lavoro aperti",
+        "average_age": "Età media",
+        "oldest": "Il più vecchio"
+      },
+      "stalled": {
+        "title": "Elementi di lavoro fermi",
+        "description": "{count, plural, one {Elementi di lavoro avviati senza cambi di stato da più di # giorno} many {Elementi di lavoro avviati senza cambi di stato da più di # di giorni} other {Elementi di lavoro avviati senza cambi di stato da più di # giorni}}",
+        "empty": "Nessun elemento di lavoro avviato è fermo."
+      },
+      "blocked": {
+        "title": "Elementi di lavoro bloccati",
+        "description": "Elementi di lavoro aperti in attesa di un bloccante non ancora completato.",
+        "empty": "Nessun elemento di lavoro aperto è bloccato.",
+        "blocked_by": "Bloccato da",
+        "hidden_blockers": "{count, plural, one {# bloccante che non può visualizzare} many {# di bloccanti che non può visualizzare} other {# bloccanti che non può visualizzare}}"
+      }
+    }
   }
 }

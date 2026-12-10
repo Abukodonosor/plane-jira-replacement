@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "Bảng điều khiển",
+    "no_access": "Chỉ quản trị viên và thành viên dự án mới có thể xem bảng điều khiển.",
+    "velocity": {
+      "title": "Tốc độ",
+      "cycle": "Chu kỳ",
+      "committed": "Đã cam kết",
+      "completed": "Đã hoàn thành",
+      "average_work_items": "{count, plural, one {Trung bình: # mục công việc hoàn thành mỗi chu kỳ} other {Trung bình: # mục công việc hoàn thành mỗi chu kỳ}}",
+      "average_points": "{count, plural, one {# điểm ước tính mỗi chu kỳ} other {# điểm ước tính mỗi chu kỳ}}",
+      "empty": {
+        "title": "Chưa có chu kỳ nào kết thúc",
+        "description": "Tốc độ sẽ hiển thị khi một chu kỳ của dự án này kết thúc."
+      },
+      "cycles_disabled": {
+        "title": "Chu kỳ đang tắt",
+        "description": "Tốc độ được đo theo từng chu kỳ. Hãy bật Chu kỳ trong tính năng của dự án để theo dõi.",
+        "action": "Mở tính năng dự án"
+      }
+    },
+    "workload": {
+      "title": "Khối lượng công việc",
+      "assignee": "Người phụ trách",
+      "open": "Đang mở",
+      "estimate_points": "Điểm ước tính",
+      "overdue": "Quá hạn",
+      "empty": "Không có mục công việc nào đang mở trong dự án này."
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {# ngày} other {# ngày}}",
+      "showing": "Đang hiển thị {shown} trên {total}",
+      "states": {
+        "title": "Thời gian ở trạng thái",
+        "description": "Các mục công việc đang mở theo trạng thái và thời gian chúng ở đó kể từ lần đổi trạng thái gần nhất.",
+        "open_work_items": "Mục công việc đang mở",
+        "average_age": "Thời gian trung bình",
+        "oldest": "Lâu nhất"
+      },
+      "stalled": {
+        "title": "Mục công việc bị đình trệ",
+        "description": "{count, plural, one {Các mục công việc đã bắt đầu nhưng không đổi trạng thái trong hơn # ngày} other {Các mục công việc đã bắt đầu nhưng không đổi trạng thái trong hơn # ngày}}",
+        "empty": "Không có mục công việc đã bắt đầu nào bị đình trệ."
+      },
+      "blocked": {
+        "title": "Mục công việc bị chặn",
+        "description": "Các mục công việc đang mở chờ một mục chặn chưa hoàn thành.",
+        "empty": "Không có mục công việc đang mở nào bị chặn.",
+        "blocked_by": "Bị chặn bởi",
+        "hidden_blockers": "{count, plural, one {# mục chặn mà bạn không thể xem} other {# mục chặn mà bạn không thể xem}}"
+      }
+    }
   }
 }

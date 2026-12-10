@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "Pano",
+    "no_access": "Panoyu yalnızca proje yöneticileri ve üyeleri görüntüleyebilir.",
+    "velocity": {
+      "title": "Hız",
+      "cycle": "Döngü",
+      "committed": "Taahhüt edilen",
+      "completed": "Tamamlanan",
+      "average_work_items": "{count, plural, one {Ortalama: döngü başına # iş öğesi tamamlandı} other {Ortalama: döngü başına # iş öğesi tamamlandı}}",
+      "average_points": "{count, plural, one {Döngü başına # tahmin puanı} other {Döngü başına # tahmin puanı}}",
+      "empty": {
+        "title": "Henüz biten döngü yok",
+        "description": "Hız, bu projenin bir döngüsü bittiğinde görünür."
+      },
+      "cycles_disabled": {
+        "title": "Döngüler kapalı",
+        "description": "Hız döngü başına ölçülür. İzlemek için proje özelliklerinden döngüleri açın.",
+        "action": "Proje özelliklerini aç"
+      }
+    },
+    "workload": {
+      "title": "İş Yükü",
+      "assignee": "Atanan",
+      "open": "Açık",
+      "estimate_points": "Tahmin puanları",
+      "overdue": "Gecikmiş",
+      "empty": "Bu projede açık iş öğesi yok."
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {# gün} other {# gün}}",
+      "showing": "{total} öğeden {shown} tanesi gösteriliyor",
+      "states": {
+        "title": "Durumda geçen süre",
+        "description": "Duruma göre açık iş öğeleri ve son durum değişikliğinden bu yana orada ne kadar kaldıkları.",
+        "open_work_items": "Açık iş öğeleri",
+        "average_age": "Ortalama yaş",
+        "oldest": "En eski"
+      },
+      "stalled": {
+        "title": "Duran iş öğeleri",
+        "description": "{count, plural, one {# günden uzun süredir durumu değişmeyen başlatılmış iş öğeleri} other {# günden uzun süredir durumu değişmeyen başlatılmış iş öğeleri}}",
+        "empty": "Duran başlatılmış iş öğesi yok."
+      },
+      "blocked": {
+        "title": "Engellenen iş öğeleri",
+        "description": "Henüz tamamlanmamış bir engelleyiciyi bekleyen açık iş öğeleri.",
+        "empty": "Engellenen açık iş öğesi yok.",
+        "blocked_by": "Engelleyen",
+        "hidden_blockers": "{count, plural, one {Görüntüleyemediğiniz # engelleyici} other {Görüntüleyemediğiniz # engelleyici}}"
+      }
+    }
   }
 }

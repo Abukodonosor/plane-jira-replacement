@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "Tableau de bord",
+    "no_access": "Seuls les administrateurs et les membres du projet peuvent voir le tableau de bord.",
+    "velocity": {
+      "title": "Vélocité",
+      "cycle": "Cycle",
+      "committed": "Engagés",
+      "completed": "Terminés",
+      "average_work_items": "{count, plural, one {Moyenne : # élément de travail terminé par cycle} many {Moyenne : # éléments de travail terminés par cycle} other {Moyenne : # éléments de travail terminés par cycle}}",
+      "average_points": "{count, plural, one {# point d’estimation par cycle} many {# points d’estimation par cycle} other {# points d’estimation par cycle}}",
+      "empty": {
+        "title": "Aucun cycle terminé pour le moment",
+        "description": "La vélocité apparaît dès qu’un cycle de ce projet est terminé."
+      },
+      "cycles_disabled": {
+        "title": "Les cycles sont désactivés",
+        "description": "La vélocité se mesure par cycle. Activez les cycles dans les fonctionnalités du projet pour la suivre.",
+        "action": "Ouvrir les fonctionnalités du projet"
+      }
+    },
+    "workload": {
+      "title": "Charge de travail",
+      "assignee": "Responsable",
+      "open": "Ouverts",
+      "estimate_points": "Points d’estimation",
+      "overdue": "En retard",
+      "empty": "Aucun élément de travail ouvert dans ce projet."
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {# jour} many {# jours} other {# jours}}",
+      "showing": "{shown} sur {total} affichés",
+      "states": {
+        "title": "Temps par état",
+        "description": "Éléments de travail ouverts par état, et depuis combien de temps ils s’y trouvent depuis leur dernier changement d’état.",
+        "open_work_items": "Éléments de travail ouverts",
+        "average_age": "Âge moyen",
+        "oldest": "Le plus ancien"
+      },
+      "stalled": {
+        "title": "Éléments de travail à l’arrêt",
+        "description": "{count, plural, one {Éléments de travail commencés sans changement d’état depuis plus de # jour} many {Éléments de travail commencés sans changement d’état depuis plus de # jours} other {Éléments de travail commencés sans changement d’état depuis plus de # jours}}",
+        "empty": "Aucun élément de travail commencé n’est à l’arrêt."
+      },
+      "blocked": {
+        "title": "Éléments de travail bloqués",
+        "description": "Éléments de travail ouverts en attente d’un bloqueur qui n’est pas encore terminé.",
+        "empty": "Aucun élément de travail ouvert n’est bloqué.",
+        "blocked_by": "Bloqué par",
+        "hidden_blockers": "{count, plural, one {# bloqueur que vous ne pouvez pas voir} many {# bloqueurs que vous ne pouvez pas voir} other {# bloqueurs que vous ne pouvez pas voir}}"
+      }
+    }
   }
 }

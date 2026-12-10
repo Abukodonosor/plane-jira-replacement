@@ -47,6 +47,7 @@ export * from "./search";
 export * from "./settings";
 export * from "./discord-webhook";
 export * from "./initiative";
+export * from "./project-dashboard";
 export * from "./state";
 export * from "./stickies";
 export * from "./timezone";

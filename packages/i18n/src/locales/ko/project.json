@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "대시보드",
+    "no_access": "프로젝트 관리자와 멤버만 대시보드를 볼 수 있습니다.",
+    "velocity": {
+      "title": "속도",
+      "cycle": "사이클",
+      "committed": "계획됨",
+      "completed": "완료됨",
+      "average_work_items": "{count, plural, one {평균: 사이클당 작업 항목 #개 완료} other {평균: 사이클당 작업 항목 #개 완료}}",
+      "average_points": "{count, plural, one {사이클당 추정 포인트 #점} other {사이클당 추정 포인트 #점}}",
+      "empty": {
+        "title": "아직 종료된 사이클이 없습니다",
+        "description": "이 프로젝트의 사이클이 종료되면 속도가 표시됩니다."
+      },
+      "cycles_disabled": {
+        "title": "사이클이 꺼져 있습니다",
+        "description": "속도는 사이클별로 측정됩니다. 추적하려면 프로젝트 기능에서 사이클을 켜십시오.",
+        "action": "프로젝트 기능 열기"
+      }
+    },
+    "workload": {
+      "title": "작업량",
+      "assignee": "담당자",
+      "open": "미완료",
+      "estimate_points": "추정 포인트",
+      "overdue": "기한 초과",
+      "empty": "이 프로젝트에 미완료 작업 항목이 없습니다."
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {#일} other {#일}}",
+      "showing": "{total}개 중 {shown}개 표시",
+      "states": {
+        "title": "상태 체류 시간",
+        "description": "상태별 미완료 작업 항목과 마지막 상태 변경 이후 해당 상태에 머문 기간입니다.",
+        "open_work_items": "미완료 작업 항목",
+        "average_age": "평균 경과 기간",
+        "oldest": "최장"
+      },
+      "stalled": {
+        "title": "정체된 작업 항목",
+        "description": "{count, plural, one {#일 넘게 상태가 바뀌지 않은 시작된 작업 항목} other {#일 넘게 상태가 바뀌지 않은 시작된 작업 항목}}",
+        "empty": "정체된 시작 작업 항목이 없습니다."
+      },
+      "blocked": {
+        "title": "차단된 작업 항목",
+        "description": "아직 완료되지 않은 차단 항목을 기다리는 미완료 작업 항목입니다.",
+        "empty": "차단된 미완료 작업 항목이 없습니다.",
+        "blocked_by": "차단 항목",
+        "hidden_blockers": "{count, plural, one {볼 수 없는 차단 항목 #개} other {볼 수 없는 차단 항목 #개}}"
+      }
+    }
   }
 }
