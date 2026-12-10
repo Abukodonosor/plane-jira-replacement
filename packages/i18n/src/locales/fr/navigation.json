@@ -37,7 +37,21 @@
       "project_pages": "Pages de {project}",
       "subpages": "Sous-pages de {page}",
       "add_page": "Ajouter une page",
-      "add_subpage": "Ajouter une sous-page à {page}"
+      "add_subpage": "Ajouter une sous-page à {page}",
+      "actions": "Actions pour {page}",
+      "add_subpage_short": "Ajouter une sous-page",
+      "rename": "Renommer",
+      "move_up": "Monter",
+      "move_down": "Descendre",
+      "delete": {
+        "title": "Supprimer la page",
+        "body": "« {page} » sera archivée puis supprimée définitivement. Cette action est irréversible.",
+        "body_archived": "« {page} » sera supprimée définitivement. Cette action est irréversible.",
+        "subpages": "{count, plural, one {Sa sous-page n’est pas supprimée. Elle est conservée dans l’archive, où vous pouvez la restaurer.} many {Ses # sous-pages ne sont pas supprimées. Elles sont conservées dans l’archive, où vous pouvez les restaurer.} other {Ses # sous-pages ne sont pas supprimées. Elles sont conservées dans l’archive, où vous pouvez les restaurer.}}",
+        "archive_failed": "La page n’a pas pu être archivée, elle n’a donc pas été supprimée. Veuillez réessayer.",
+        "delete_failed": "La page a été archivée mais n’a pas pu être supprimée. Vous la trouverez dans l’archive.",
+        "done": "« {page} » a été supprimée."
+      }
     }
   }
 }

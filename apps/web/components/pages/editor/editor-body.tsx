@@ -38,6 +38,7 @@ import { useRealtimePageEvents } from "@/hooks/use-realtime-page-events";
 import type { TExtendedEditorExtensionsConfig } from "@/hooks/pages";
 import type { EPageStoreType } from "@/hooks/store";
 import { useEditorFlagging } from "@/hooks/use-editor-flagging";
+import { usePageTitleFocusRequest } from "@/hooks/pages/use-page-title-focus-request";
 // store
 import type { TPageInstance } from "@/store/pages/base-page";
 // local imports
@@ -174,8 +175,23 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
     handlers,
   });
 
+  // "Rename" in the sidebar: select the title once the document (which holds it) has synced
+  const isServerSyncedRef = useRef(false);
+  const tryFocusTitle = useCallback(() => {
+    // a page that cannot be edited drops the request instead of selecting its title later
+    if (!isContentEditable) return true;
+    if (!isServerSyncedRef.current || !titleEditorRef.current) return false;
+    titleEditorRef.current.focus("all");
+    return true;
+  }, [isContentEditable]);
+  const consumeTitleFocusRequest = usePageTitleFocusRequest(pageId, tryFocusTitle);
+  // read through a ref: the server handler must keep its identity or the editor would reconnect
+  const consumeTitleFocusRequestRef = useRef(consumeTitleFocusRequest);
+  consumeTitleFocusRequestRef.current = consumeTitleFocusRequest;
+
   // Set syncing status when page changes and reset collaboration state
   useEffect(() => {
+    isServerSyncedRef.current = false;
     setSyncingStatus("syncing");
     onCollaborationStateChange?.({
       stage: { kind: "connecting" },
@@ -209,6 +225,8 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
           setSyncingStatus("error");
         } else if (state.stage.kind === "synced") {
           setSyncingStatus("synced");
+          isServerSyncedRef.current = true;
+          consumeTitleFocusRequestRef.current();
         } else {
           // initial, connecting, awaiting-sync, reconnecting → show as syncing
           setSyncingStatus("syncing");

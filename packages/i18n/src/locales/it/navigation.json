@@ -37,7 +37,21 @@
       "project_pages": "Pagine di {project}",
       "subpages": "Sottopagine di {page}",
       "add_page": "Aggiungi pagina",
-      "add_subpage": "Aggiungi sottopagina a {page}"
+      "add_subpage": "Aggiungi sottopagina a {page}",
+      "actions": "Azioni per {page}",
+      "add_subpage_short": "Aggiungi sottopagina",
+      "rename": "Rinomina",
+      "move_up": "Sposta su",
+      "move_down": "Sposta giù",
+      "delete": {
+        "title": "Elimina pagina",
+        "body": "«{page}» verrà archiviata e poi eliminata definitivamente. L’operazione non può essere annullata.",
+        "body_archived": "«{page}» verrà eliminata definitivamente. L’operazione non può essere annullata.",
+        "subpages": "{count, plural, one {La sua sottopagina non viene eliminata. Resta nell’archivio, da cui può ripristinarla.} many {Le sue # sottopagine non vengono eliminate. Restano nell’archivio, da cui può ripristinarle.} other {Le sue # sottopagine non vengono eliminate. Restano nell’archivio, da cui può ripristinarle.}}",
+        "archive_failed": "Non è stato possibile archiviare la pagina, quindi non è stata eliminata. Riprovi.",
+        "delete_failed": "La pagina è stata archiviata ma non è stato possibile eliminarla. La trova nell’archivio.",
+        "done": "«{page}» è stata eliminata."
+      }
     }
   }
 }

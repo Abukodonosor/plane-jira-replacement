@@ -13,7 +13,7 @@ import { attachInstruction, extractInstruction } from "@atlaskit/pragmatic-drag-
 // plane imports
 import { setToast } from "@plane/blocks/toast";
 import type { TPageTree, TPageTreeDropInstruction } from "@plane/utils";
-import { getPageReorderPayload } from "@plane/utils";
+import { getPageReorderPayload, getPageSiblingMovePayload } from "@plane/utils";
 // hooks
 import { EPageStoreType, usePageStore } from "@/hooks/store";
 
@@ -25,6 +25,9 @@ export type TPageTreeDragAndDrop = {
   /** whether a drop of sourceId on targetId with this instruction is allowed */
   canDrop: (sourceId: string, targetId: string, instruction: TPageTreeDropInstruction) => boolean;
   onDrop: (sourceId: string, targetId: string, instruction: TPageTreeDropInstruction) => void;
+  /** whether the page can move one place up or down among its siblings (menu, not drag) */
+  canMove: (pageId: string, direction: "up" | "down") => boolean;
+  move: (pageId: string, direction: "up" | "down") => void;
 };
 
 /**
@@ -51,19 +54,23 @@ export const usePageTreeDragAndDrop = (args: {
     if (!enabled || !pageTree || !projectId) return undefined;
     const payloadFor = (sourceId: string, targetId: string, instruction: TPageTreeDropInstruction) =>
       getPageReorderPayload({ tree: pageTree, parentById, sourceId, targetId, instruction });
+    const movePayloadFor = (pageId: string, direction: "up" | "down") =>
+      getPageSiblingMovePayload({ tree: pageTree, parentById, pageId, direction });
+    const send = (pageId: string, payload: ReturnType<typeof payloadFor>) => {
+      if (!payload) return;
+      reorderPage(pageId, payload, projectId).catch((error: { error?: string } | undefined) =>
+        setToast({
+          type: "error",
+          title: "Error!",
+          message: error?.error || "Page could not be moved. Please try again.",
+        })
+      );
+    };
     return {
       canDrop: (sourceId, targetId, instruction) => payloadFor(sourceId, targetId, instruction) !== null,
-      onDrop: (sourceId, targetId, instruction) => {
-        const payload = payloadFor(sourceId, targetId, instruction);
-        if (!payload) return;
-        reorderPage(sourceId, payload, projectId).catch((error: { error?: string } | undefined) =>
-          setToast({
-            type: "error",
-            title: "Error!",
-            message: error?.error || "Page could not be moved. Please try again.",
-          })
-        );
-      },
+      onDrop: (sourceId, targetId, instruction) => send(sourceId, payloadFor(sourceId, targetId, instruction)),
+      canMove: (pageId, direction) => movePayloadFor(pageId, direction) !== null,
+      move: (pageId, direction) => send(pageId, movePayloadFor(pageId, direction)),
     };
   }, [enabled, pageTree, parentById, projectId, reorderPage]);
 };

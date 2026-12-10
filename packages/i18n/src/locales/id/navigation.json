@@ -37,7 +37,21 @@
       "project_pages": "Halaman di {project}",
       "subpages": "Subhalaman dari {page}",
       "add_page": "Tambah halaman",
-      "add_subpage": "Tambah subhalaman ke {page}"
+      "add_subpage": "Tambah subhalaman ke {page}",
+      "actions": "Tindakan untuk {page}",
+      "add_subpage_short": "Tambah subhalaman",
+      "rename": "Ganti nama",
+      "move_up": "Pindahkan ke atas",
+      "move_down": "Pindahkan ke bawah",
+      "delete": {
+        "title": "Hapus halaman",
+        "body": "\"{page}\" akan diarsipkan lalu dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.",
+        "body_archived": "\"{page}\" akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.",
+        "subpages": "{count, plural, one {Subhalamannya tidak dihapus. Subhalaman tetap ada di arsip, tempat Anda dapat memulihkannya.} other {# subhalamannya tidak dihapus. Semuanya tetap ada di arsip, tempat Anda dapat memulihkannya.}}",
+        "archive_failed": "Halaman tidak dapat diarsipkan, sehingga tidak dihapus. Silakan coba lagi.",
+        "delete_failed": "Halaman sudah diarsipkan tetapi tidak dapat dihapus. Anda dapat menemukannya di arsip.",
+        "done": "\"{page}\" telah dihapus."
+      }
     }
   }
 }

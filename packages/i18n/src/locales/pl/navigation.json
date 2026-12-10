@@ -37,7 +37,21 @@
       "project_pages": "Strony w projekcie {project}",
       "subpages": "Podstrony strony {page}",
       "add_page": "Dodaj stronę",
-      "add_subpage": "Dodaj podstronę do strony {page}"
+      "add_subpage": "Dodaj podstronę do strony {page}",
+      "actions": "Akcje dla strony {page}",
+      "add_subpage_short": "Dodaj podstronę",
+      "rename": "Zmień nazwę",
+      "move_up": "Przenieś w górę",
+      "move_down": "Przenieś w dół",
+      "delete": {
+        "title": "Usuń stronę",
+        "body": "Strona „{page}” zostanie zarchiwizowana, a następnie trwale usunięta. Tej operacji nie można cofnąć.",
+        "body_archived": "Strona „{page}” zostanie trwale usunięta. Tej operacji nie można cofnąć.",
+        "subpages": "{count, plural, one {Jej podstrona nie zostanie usunięta. Pozostanie w archiwum, skąd można ją przywrócić.} few {Jej # podstrony nie zostaną usunięte. Pozostaną w archiwum, skąd można je przywrócić.} many {Jej # podstron nie zostanie usuniętych. Pozostaną w archiwum, skąd można je przywrócić.} other {Jej # podstrony nie zostanie usunięte. Pozostaną w archiwum, skąd można je przywrócić.}}",
+        "archive_failed": "Nie udało się zarchiwizować strony, więc nie została usunięta. Prosimy spróbować ponownie.",
+        "delete_failed": "Strona została zarchiwizowana, ale nie udało się jej usunąć. Można ją znaleźć w archiwum.",
+        "done": "Strona „{page}” została usunięta."
+      }
     }
   }
 }

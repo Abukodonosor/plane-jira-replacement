@@ -77,7 +77,7 @@ export interface IProjectPageStore {
     options?: { trackVisit?: boolean }
   ) => Promise<TPage | undefined>;
   createPage: (pageData: Partial<TPage>, targetProjectId?: string) => Promise<TPage | undefined>;
-  removePage: (params: { pageId: string; shouldSync?: boolean }) => Promise<void>;
+  removePage: (params: { pageId: string; shouldSync?: boolean; projectId?: string }) => Promise<void>;
   setSubtreeArchivedAt: (pageId: string, archivedAt: string | null) => void;
   reorderPage: (pageId: string, payload: TPageReorderPayload, projectId?: string) => Promise<void>;
   movePage: (workspaceSlug: string, projectId: string, pageId: string, newProjectId: string) => Promise<void>;
@@ -471,10 +471,20 @@ export class ProjectPageStore implements IProjectPageStore {
   /**
    * @description delete a page
    * @param {string} pageId
+   * @param {string} projectId the page's project; defaults to the one open (the sidebar can delete elsewhere)
    */
-  removePage = async ({ pageId, shouldSync: _shouldSync = true }: { pageId: string; shouldSync?: boolean }) => {
+  removePage = async ({
+    pageId,
+    shouldSync: _shouldSync = true,
+    projectId: projectIdOverride,
+  }: {
+    pageId: string;
+    shouldSync?: boolean;
+    projectId?: string;
+  }) => {
     try {
-      const { workspaceSlug, projectId } = this.store.router;
+      const { workspaceSlug } = this.store.router;
+      const projectId = projectIdOverride ?? this.store.router.projectId;
       if (!workspaceSlug || !projectId || !pageId) return undefined;
 
       await this.service.remove(workspaceSlug, projectId, pageId);
