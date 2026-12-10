@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "Tablero",
+    "no_access": "Solo los administradores y miembros del proyecto pueden ver el tablero.",
+    "velocity": {
+      "title": "Velocidad",
+      "cycle": "Ciclo",
+      "committed": "Comprometidos",
+      "completed": "Completados",
+      "average_work_items": "{count, plural, one {Promedio: # elemento de trabajo completado por ciclo} other {Promedio: # elementos de trabajo completados por ciclo}}",
+      "average_points": "{count, plural, one {# punto de estimación por ciclo} other {# puntos de estimación por ciclo}}",
+      "empty": {
+        "title": "Aún no hay ciclos finalizados",
+        "description": "La velocidad aparece cuando finaliza un ciclo de este proyecto."
+      },
+      "cycles_disabled": {
+        "title": "Los ciclos están desactivados",
+        "description": "La velocidad se mide por ciclo. Active los ciclos en las características del proyecto para seguirla.",
+        "action": "Abrir características del proyecto"
+      }
+    },
+    "workload": {
+      "title": "Carga de trabajo",
+      "assignee": "Asignado",
+      "open": "Abiertos",
+      "estimate_points": "Puntos de estimación",
+      "overdue": "Vencidos",
+      "empty": "No hay elementos de trabajo abiertos en este proyecto."
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {# día} other {# días}}",
+      "showing": "Mostrando {shown} de {total}",
+      "states": {
+        "title": "Tiempo en estado",
+        "description": "Elementos de trabajo abiertos por estado y cuánto tiempo llevan en él desde su último cambio de estado.",
+        "open_work_items": "Elementos de trabajo abiertos",
+        "average_age": "Antigüedad media",
+        "oldest": "Más antiguo"
+      },
+      "stalled": {
+        "title": "Elementos de trabajo estancados",
+        "description": "{count, plural, one {Elementos de trabajo iniciados sin cambio de estado durante más de # día} other {Elementos de trabajo iniciados sin cambio de estado durante más de # días}}",
+        "empty": "Ningún elemento de trabajo iniciado está estancado."
+      },
+      "blocked": {
+        "title": "Elementos de trabajo bloqueados",
+        "description": "Elementos de trabajo abiertos que esperan un bloqueador que aún no está terminado.",
+        "empty": "Ningún elemento de trabajo abierto está bloqueado.",
+        "blocked_by": "Bloqueado por",
+        "hidden_blockers": "{count, plural, one {# bloqueador que no puede ver} other {# bloqueadores que no puede ver}}"
+      }
+    }
   }
 }

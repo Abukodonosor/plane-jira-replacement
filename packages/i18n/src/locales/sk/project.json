@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "Prehľad",
+    "no_access": "Prehľad môžu zobraziť iba správcovia a členovia projektu.",
+    "velocity": {
+      "title": "Rýchlosť",
+      "cycle": "Cyklus",
+      "committed": "Prisľúbené",
+      "completed": "Dokončené",
+      "average_work_items": "{count, plural, one {Priemerne: # pracovná položka dokončená za cyklus} few {Priemerne: # pracovné položky dokončené za cyklus} many {Priemerne: # pracovnej položky dokončenej za cyklus} other {Priemerne: # pracovných položiek dokončených za cyklus}}",
+      "average_points": "{count, plural, one {# bod odhadu za cyklus} few {# body odhadu za cyklus} many {# bodu odhadu za cyklus} other {# bodov odhadu za cyklus}}",
+      "empty": {
+        "title": "Zatiaľ žiadne ukončené cykly",
+        "description": "Rýchlosť sa zobrazí, keď sa skončí cyklus tohto projektu."
+      },
+      "cycles_disabled": {
+        "title": "Cykly sú vypnuté",
+        "description": "Rýchlosť sa meria po cykloch. Ak ju chcete sledovať, zapnite cykly vo funkciách projektu.",
+        "action": "Otvoriť funkcie projektu"
+      }
+    },
+    "workload": {
+      "title": "Vyťaženie",
+      "assignee": "Riešiteľ",
+      "open": "Otvorené",
+      "estimate_points": "Body odhadu",
+      "overdue": "Po termíne",
+      "empty": "V tomto projekte nie sú žiadne otvorené pracovné položky."
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}",
+      "showing": "Zobrazené {shown} z {total}",
+      "states": {
+        "title": "Čas v stave",
+        "description": "Otvorené pracovné položky podľa stavu a ako dlho v ňom sú od poslednej zmeny stavu.",
+        "open_work_items": "Otvorené pracovné položky",
+        "average_age": "Priemerný vek",
+        "oldest": "Najstaršia"
+      },
+      "stalled": {
+        "title": "Zaseknuté pracovné položky",
+        "description": "{count, plural, one {Začaté pracovné položky bez zmeny stavu dlhšie ako # deň} few {Začaté pracovné položky bez zmeny stavu dlhšie ako # dni} many {Začaté pracovné položky bez zmeny stavu dlhšie ako # dňa} other {Začaté pracovné položky bez zmeny stavu dlhšie ako # dní}}",
+        "empty": "Žiadna začatá pracovná položka sa nezasekla."
+      },
+      "blocked": {
+        "title": "Blokované pracovné položky",
+        "description": "Otvorené pracovné položky čakajúce na blokujúcu položku, ktorá ešte nie je hotová.",
+        "empty": "Žiadna otvorená pracovná položka nie je blokovaná.",
+        "blocked_by": "Blokované",
+        "hidden_blockers": "{count, plural, one {# blokujúca položka, ktorú nemôžete zobraziť} few {# blokujúce položky, ktoré nemôžete zobraziť} many {# blokujúcej položky, ktorú nemôžete zobraziť} other {# blokujúcich položiek, ktoré nemôžete zobraziť}}"
+      }
+    }
   }
 }

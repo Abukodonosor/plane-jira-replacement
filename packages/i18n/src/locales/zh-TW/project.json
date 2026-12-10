@@ -414,5 +414,57 @@
         }
       }
     }
+  },
+  "project_dashboard": {
+    "title": "儀表板",
+    "no_access": "只有專案管理員和成員可以檢視儀表板。",
+    "velocity": {
+      "title": "速率",
+      "cycle": "週期",
+      "committed": "已承諾",
+      "completed": "已完成",
+      "average_work_items": "{count, plural, one {平均：每個週期完成 # 個工作事項} other {平均：每個週期完成 # 個工作事項}}",
+      "average_points": "{count, plural, one {每個週期 # 個評估點數} other {每個週期 # 個評估點數}}",
+      "empty": {
+        "title": "尚無已結束的週期",
+        "description": "此專案有週期結束後，將顯示速率。"
+      },
+      "cycles_disabled": {
+        "title": "週期已關閉",
+        "description": "速率以週期衡量。請在專案功能中開啟週期以追蹤速率。",
+        "action": "開啟專案功能"
+      }
+    },
+    "workload": {
+      "title": "工作量",
+      "assignee": "指派對象",
+      "open": "未完成",
+      "estimate_points": "評估點數",
+      "overdue": "已逾期",
+      "empty": "此專案中沒有未完成的工作事項。"
+    },
+    "bottlenecks": {
+      "days": "{count, plural, one {# 天} other {# 天}}",
+      "showing": "顯示 {total} 個中的 {shown} 個",
+      "states": {
+        "title": "狀態停留時間",
+        "description": "各狀態中未完成的工作事項，以及自上次狀態變更以來在該狀態停留的時間。",
+        "open_work_items": "未完成的工作事項",
+        "average_age": "平均時長",
+        "oldest": "最長"
+      },
+      "stalled": {
+        "title": "停滯的工作事項",
+        "description": "{count, plural, one {已開始且超過 # 天未變更狀態的工作事項} other {已開始且超過 # 天未變更狀態的工作事項}}",
+        "empty": "沒有停滯的已開始工作事項。"
+      },
+      "blocked": {
+        "title": "被阻礙的工作事項",
+        "description": "正在等待未完成阻礙項目的未完成工作事項。",
+        "empty": "沒有被阻礙的未完成工作事項。",
+        "blocked_by": "被此阻礙",
+        "hidden_blockers": "{count, plural, one {# 個您無法檢視的阻礙項目} other {# 個您無法檢視的阻礙項目}}"
+      }
+    }
   }
 }
