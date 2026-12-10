@@ -34,7 +34,9 @@
     "business": "Doanh nghiệp",
     "page_tree": {
       "project_pages": "Trang trong {project}",
-      "subpages": "Trang con của {page}"
+      "subpages": "Trang con của {page}",
+      "add_page": "Thêm trang",
+      "add_subpage": "Thêm trang con vào {page}"
     }
   }
 }

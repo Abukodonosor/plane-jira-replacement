@@ -34,7 +34,9 @@
     "business": "비즈니스",
     "page_tree": {
       "project_pages": "{project}의 페이지",
-      "subpages": "{page}의 하위 페이지"
+      "subpages": "{page}의 하위 페이지",
+      "add_page": "페이지 추가",
+      "add_subpage": "{page}에 하위 페이지 추가"
     }
   }
 }

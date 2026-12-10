@@ -34,7 +34,9 @@
     "business": "商业版",
     "page_tree": {
       "project_pages": "{project} 中的页面",
-      "subpages": "{page} 的子页面"
+      "subpages": "{page} 的子页面",
+      "add_page": "添加页面",
+      "add_subpage": "向 {page} 添加子页面"
     }
   }
 }

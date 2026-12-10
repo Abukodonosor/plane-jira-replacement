@@ -7,7 +7,7 @@
 import { useCallback, useRef } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
-import { ChevronRightOutline, PagesOutline } from "@makeplane/propel/icons";
+import { AddOutline, ChevronRightOutline, LockedOutline, PagesOutline } from "@makeplane/propel/icons";
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -15,9 +15,11 @@ import { ListItem, ListItemLabel } from "@makeplane/propel/components/list";
 import { ListItemLink } from "@makeplane/propel/elements/list";
 import { DragHandle, DropIndicator } from "@plane/blocks/common";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
+import { EPageAccess } from "@plane/constants";
 import type { TPageTree } from "@plane/utils";
 import { cn, getPageName } from "@plane/utils";
 // hooks
+import { useCreateSidebarPage } from "@/hooks/pages/use-create-sidebar-page";
 import type { TPageTreeDragAndDrop } from "@/hooks/pages/use-page-tree-drag-and-drop";
 import { usePageTreeRowDragAndDrop } from "@/hooks/pages/use-page-tree-drag-and-drop";
 import type { TSidebarPageTreeExpansion } from "@/hooks/pages/use-sidebar-page-tree-expansion";
@@ -57,12 +59,15 @@ export const SidebarPageTreeNode = observer(function SidebarPageTreeNode(props: 
   const dragHandleRef = useRef<HTMLButtonElement | null>(null);
   // store
   const page = usePage({ pageId, storeType: EPageStoreType.PROJECT });
+  const createPage = useCreateSidebarPage(workspaceSlug, projectId);
   // derived values
   const childIds = childIdsByParentId[pageId] ?? [];
   const isExpanded = expansion.isExpanded(pageId);
   const isActive = activePageId === pageId;
   const canDrag = !!dragAndDrop && !!page?.canCurrentUserEditPage && !page.is_locked && !page.archived_at;
   const pageName = getPageName(page?.name);
+  // dragAndDrop is only given to people who may create and arrange pages
+  const canAddSubpage = !!dragAndDrop && !!page?.canCurrentUserEditPage && !page.archived_at;
 
   const handleNested = useCallback(() => expansion.setExpanded(pageId, true), [expansion, pageId]);
   const { isDragging, instruction } = usePageTreeRowDragAndDrop({
@@ -123,11 +128,27 @@ export const SidebarPageTreeNode = observer(function SidebarPageTreeNode(props: 
               <PagesOutline className="size-3.5 flex-shrink-0" />
             )}
             <ListItemLabel>{pageName}</ListItemLabel>
+            {page.access === EPageAccess.PRIVATE && <LockedOutline className="size-3 flex-shrink-0 text-tertiary" />}
           </ListItemLink>
           {dragAndDrop && canDrag && (
             // outside the link: a link would start its own native drag instead
-            <span className="absolute top-1/2 right-1 z-[3] -translate-y-1/2 opacity-0 group-hover/sidebar-page:opacity-100 focus-within:opacity-100">
+            <span className="absolute top-1/2 right-7 z-[3] -translate-y-1/2 opacity-0 group-hover/sidebar-page:opacity-100 focus-within:opacity-100">
               <DragHandle ref={dragHandleRef} />
+            </span>
+          )}
+          {canAddSubpage && (
+            <span className="opacity-0 group-hover/sidebar-page:opacity-100 focus-within:opacity-100">
+              <IconButton
+                variant="ghost"
+                size="xs"
+                icon={<AddOutline className="size-3.5" />}
+                // a subpage starts with its parent's access, so a private branch stays private
+                onClick={() => {
+                  expansion.setExpanded(pageId, true);
+                  createPage({ parent: pageId, access: page.access });
+                }}
+                aria-label={t("sidebar.page_tree.add_subpage", { page: pageName })}
+              />
             </span>
           )}
         </ListItem>

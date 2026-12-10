@@ -34,7 +34,9 @@
     "business": "Biznis",
     "page_tree": {
       "project_pages": "{project} sayfaları",
-      "subpages": "{page} alt sayfaları"
+      "subpages": "{page} alt sayfaları",
+      "add_page": "Sayfa ekle",
+      "add_subpage": "{page} sayfasına alt sayfa ekle"
     }
   }
 }

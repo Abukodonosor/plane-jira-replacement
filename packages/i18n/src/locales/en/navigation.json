@@ -34,7 +34,9 @@
     "business": "Business",
     "page_tree": {
       "project_pages": "Pages in {project}",
-      "subpages": "Subpages of {page}"
+      "subpages": "Subpages of {page}",
+      "add_page": "Add page",
+      "add_subpage": "Add subpage to {page}"
     }
   }
 }
