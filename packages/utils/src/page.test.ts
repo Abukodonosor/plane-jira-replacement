@@ -10,6 +10,7 @@ import {
   getPageDescendantIds,
   sortPagesManually,
   getPageReorderPayload,
+  getPageSiblingMovePayload,
   buildProjectPageTree,
 } from "./page";
 import type { TPageTreeDropInstruction } from "./page";
@@ -150,5 +151,45 @@ describe("buildProjectPageTree", () => {
     );
 
     expect(tree.rootIds).toEqual(["child"]);
+  });
+});
+
+describe("getPageSiblingMovePayload", () => {
+  // a, b (with child b1, b2, b3), orphan (real parent hidden), c at the top level
+  const tree = { rootIds: ["a", "b", "orphan", "c"], childIdsByParentId: { b: ["b1", "b2", "b3"] } };
+  const parentById = { a: null, b: null, b1: "b", b2: "b", b3: "b", c: null, orphan: "hidden" };
+  const move = (pageId: string, direction: "up" | "down") =>
+    getPageSiblingMovePayload({ tree, parentById, pageId, direction });
+
+  it("moves a top level page one place up or down", () => {
+    expect(move("c", "up")).toEqual({ parent: null, after: "a" });
+    expect(move("a", "down")).toEqual({ parent: null, after: "b" });
+  });
+
+  it("moves a subpage within its parent", () => {
+    expect(move("b2", "up")).toEqual({ parent: "b", after: null });
+    expect(move("b2", "down")).toEqual({ parent: "b", after: "b3" });
+    expect(move("b3", "up")).toEqual({ parent: "b", after: "b1" });
+  });
+
+  it("skips pages shown at the level only because their parent is hidden", () => {
+    // the orphan between b and c is not c's real sibling
+    expect(move("b", "down")).toEqual({ parent: null, after: "c" });
+  });
+
+  it("returns null at the edges", () => {
+    expect(move("a", "up")).toBeNull();
+    expect(move("c", "down")).toBeNull();
+    expect(move("b1", "up")).toBeNull();
+    expect(move("b3", "down")).toBeNull();
+  });
+
+  it("does not move a page shown at the top level only because its parent is hidden", () => {
+    expect(move("orphan", "up")).toBeNull();
+    expect(move("orphan", "down")).toBeNull();
+  });
+
+  it("returns null for a page that is not shown", () => {
+    expect(move("missing", "up")).toBeNull();
   });
 });

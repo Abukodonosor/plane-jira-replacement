@@ -235,6 +235,40 @@ export const getPageReorderPayload = (args: {
 };
 
 /**
+ * @description the reorder request that moves a page one place up or down among its siblings
+ * as shown, or null when it is already first or last. Pages that only show at this level because
+ * their real parent is hidden are not real siblings: they are skipped, and such a page cannot be
+ * moved this way at all, the same as with drag and drop.
+ * @param tree the tree as shown
+ * @param parentById every shown page's real parent
+ */
+export const getPageSiblingMovePayload = (args: {
+  tree: TPageTree;
+  parentById: Record<string, string | null | undefined>;
+  pageId: string;
+  direction: "up" | "down";
+}): TPageReorderPayload | null => {
+  const { tree, parentById, pageId, direction } = args;
+  const shownParent =
+    Object.keys(tree.childIdsByParentId).find((id) => tree.childIdsByParentId[id].includes(pageId)) ?? null;
+  const parent = parentById[pageId] ?? null;
+  if (parent !== shownParent) return null;
+
+  const shownSiblings = shownParent ? tree.childIdsByParentId[shownParent] : tree.rootIds;
+  const realSiblings = shownSiblings.filter((id) => (parentById[id] ?? null) === parent);
+  const index = realSiblings.indexOf(pageId);
+  const neighbourId = realSiblings[direction === "up" ? index - 1 : index + 1];
+  if (index === -1 || !neighbourId) return null;
+  return getPageReorderPayload({
+    tree,
+    parentById,
+    sourceId: pageId,
+    targetId: neighbourId,
+    instruction: direction === "up" ? "reorder-above" : "reorder-below",
+  });
+};
+
+/**
  * @description one project's active page tree in the shared manual order: every page of the
  * project the user can see (the server only returns public pages and the user's own private
  * ones), all levels, archived pages left out as they live in the archive
