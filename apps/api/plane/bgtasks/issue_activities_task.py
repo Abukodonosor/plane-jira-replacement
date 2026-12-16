@@ -17,6 +17,7 @@ from django.utils import timezone
 # Module imports
 from plane.app.serializers import IssueActivitySerializer
 from plane.bgtasks.notification_task import notifications
+from plane.bgtasks.discord_task import dispatch_issue_activity
 from plane.bgtasks.webhook_task import webhook_activity
 from plane.db.models import (
     CommentReaction,
@@ -1660,6 +1661,18 @@ def issue_activity(
 
         if type == "attachment.activity.created":
             send_attachment_webhook(current_instance, actor_id, project, origin)
+
+        # Discord: one message per save, from the rows just recorded (never raises).
+        dispatch_issue_activity(
+            type,
+            issue_activities_created,
+            requested_data,
+            current_instance,
+            issue_id,
+            actor_id,
+            project.workspace.slug,
+            origin,
+        )
 
         if notification:
             notifications.delay(

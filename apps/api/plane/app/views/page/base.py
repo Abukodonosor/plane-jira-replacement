@@ -53,8 +53,8 @@ from plane.utils.order_queryset import PAGE_ORDER_BY_ALLOWLIST, sanitize_order_b
 # Local imports
 from ..base import BaseAPIView, BaseViewSet
 from plane.bgtasks.page_transaction_task import page_transaction
-from plane.bgtasks.discord_task import queue_page_event
-from plane.bgtasks.discord.message import PAGE_CREATED
+from plane.bgtasks.discord_task import queue_page_event, queue_page_saved
+from plane.bgtasks.discord.kinds import PAGE_DELETED
 from plane.utils.host import base_host
 from plane.bgtasks.page_version_task import track_page_version
 from plane.bgtasks.recent_visited_task import recent_visited_task
@@ -223,11 +223,10 @@ class PageViewSet(BaseViewSet):
                 old_description_html=None,
                 page_id=serializer.data["id"],
             )
-            # Discord notifications (public pages only; checked again when sending).
-            if created.access == Page.PUBLIC_ACCESS:
-                queue_page_event(
-                    PAGE_CREATED, created.pk, request.user.id, slug, base_host(request=request, is_app=True)
-                )
+            # Discord: announced once it is public and has a title (checked again when sending).
+            queue_page_saved(
+                created.pk, request.user.id, slug, base_host(request=request, is_app=True), was_visible=False
+            )
             page = self.get_queryset().get(pk=serializer.data["id"])
             serializer = PageDetailSerializer(page)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -266,8 +265,20 @@ class PageViewSet(BaseViewSet):
 
             serializer = PageDetailSerializer(page, data=request.data, partial=True)
             page_description = page.description_html
+            was_visible = page.access == Page.PUBLIC_ACCESS and bool((page.name or "").strip())
+            old_name = page.name
             if serializer.is_valid():
                 serializer.save()
+                page.refresh_from_db(fields=["name", "description_html"])
+                queue_page_saved(
+                    page.pk,
+                    request.user.id,
+                    slug,
+                    base_host(request=request, is_app=True),
+                    was_visible=was_visible,
+                    changed=page.name != old_name or page.description_html != page_description,
+                    old_name=old_name if page.name != old_name else None,
+                )
                 # capture the page transaction
                 if request.data.get("description_html"):
                     page_transaction.delay(
@@ -418,8 +429,18 @@ class PageViewSet(BaseViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        was_visible = page.access == Page.PUBLIC_ACCESS and bool((page.name or "").strip())
         page.access = access
         page.save()
+        # Made public: announced as new if it never was (a page made private says nothing).
+        queue_page_saved(
+            page.pk,
+            request.user.id,
+            slug,
+            base_host(request=request, is_app=True),
+            was_visible=was_visible,
+            changed=False,
+        )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def list(self, request, slug, project_id):
@@ -467,6 +488,9 @@ class PageViewSet(BaseViewSet):
         ).delete()
 
         unarchive_archive_page_and_descendants(page_id, datetime.now())
+        queue_page_event(
+            PAGE_DELETED, page_id, request.user.id, slug, base_host(request=request, is_app=True), verb="archived"
+        )
 
         return Response({"archived_at": str(datetime.now())}, status=status.HTTP_200_OK)
 
@@ -496,6 +520,9 @@ class PageViewSet(BaseViewSet):
             page.save(update_fields=["parent"])
 
         unarchive_archive_page_and_descendants(page_id, None)
+        queue_page_event(
+            PAGE_DELETED, page_id, request.user.id, slug, base_host(request=request, is_app=True), verb="restored"
+        )
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -536,6 +563,9 @@ class PageViewSet(BaseViewSet):
         ).update(parent=None)
 
         page.delete()
+        queue_page_event(
+            PAGE_DELETED, page_id, request.user.id, slug, base_host(request=request, is_app=True), verb="deleted"
+        )
         # Delete the user favorite page
         UserFavorite.objects.filter(
             project=project_id,
@@ -682,6 +712,9 @@ class PagesDescriptionViewSet(BaseViewSet):
 
         # Store the old description_html before saving (needed for both tasks)
         old_description_html = page.description_html
+        # The live server also stores on first load (HTML converted to its binary format) and
+        # when nothing changed; only a real edit of a page that already had content counts.
+        had_binary = bool(page.description_binary)
 
         # Serialize the existing instance
         existing_instance = json.dumps({"description_html": old_description_html}, cls=DjangoJSONEncoder)
@@ -698,6 +731,10 @@ class PagesDescriptionViewSet(BaseViewSet):
                     old_description_html=old_description_html,
                     page_id=page_id,
                 )
+
+            # Discord: one "updated" message once the editing stops (debounced per page and author).
+            if had_binary and page.description_html != old_description_html:
+                queue_page_saved(page.pk, request.user.id, slug, base_host(request=request, is_app=True))
 
             # Run background tasks
             track_page_version.delay(
@@ -750,6 +787,8 @@ class PageDuplicateEndpoint(BaseAPIView):
             old_description_html=None,
             page_id=page.id,
         )
+        # Discord: a public copy is a new page to the channel (same rules as creating one).
+        queue_page_saved(page.pk, request.user.id, slug, base_host(request=request, is_app=True), was_visible=False)
 
         # Copy the s3 objects uploaded in the page
         copy_s3_objects_of_description_and_assets.delay(

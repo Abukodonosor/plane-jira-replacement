@@ -92,27 +92,6 @@ def fake_loader(asset, max_bytes):
     return b"\x89PNG" + b"0" * 10
 
 
-class TestClassify:
-    @pytest.mark.parametrize(
-        "event,verb,field,kind",
-        [
-            ("issue", "created", None, m.WORK_ITEM_CREATED),
-            ("issue", "updated", "state_id", m.STATUS_CHANGED),
-            ("issue", "updated", "assignee_ids", m.ASSIGNEE_CHANGED),
-            ("issue_comment", "created", None, m.COMMENT_CREATED),
-            ("issue_attachment", "created", None, m.ATTACHMENT_CREATED),
-            ("issue", "updated", "description_html", None),
-            ("issue", "updated", "sort_order", None),
-            ("issue", "updated", "priority", None),
-            ("issue", "deleted", None, None),
-            ("issue_comment", "updated", None, None),
-            ("cycle", "created", None, None),
-        ],
-    )
-    def test_only_announced_events_have_a_kind(self, event, verb, field, kind):
-        assert m.classify_event(event, verb, field) == kind
-
-
 class TestCards:
     def test_new_work_item_card_has_rows_one_under_another(self, world):
         msg = m.build_message(m.WORK_ITEM_CREATED, world["issue"].id, {"actor_id": str(world["marko"].id)}, SITE)
@@ -123,6 +102,7 @@ class TestCards:
         assert _rows(embed) == [
             "**Space:** SUPA-low",
             "**Project:** SUPA low",
+            "**Type:** Work item",
             "**Status:** 🟡 In Progress",
             "**Priority:** 🟠 High",
             "**Assignee:** ana",
@@ -277,3 +257,244 @@ class TestImages:
         assert "📎 **report.pdf** · 2.0 MB" in embed["description"]
         assert f"[Open in Plane]({embed['url']})" in embed["description"]
         assert "/api/assets/" not in json.dumps(msg.payload)
+
+
+def _change(world, field, old="", new="", kind=None, verb="updated", issue=None, old_id=None, new_id=None):
+    from plane.bgtasks.discord.changes import kind_of
+
+    return {
+        "kind": kind or kind_of(field),
+        "issue_id": str((issue or world["issue"]).id),
+        "field": field,
+        "verb": verb,
+        "old": old,
+        "new": new,
+        "old_id": old_id,
+        "new_id": new_id,
+    }
+
+
+def _activity(world, *changes, actor="ana"):
+    return {"actor_id": str(world[actor].id), "changes": list(changes)}
+
+
+class TestNewWorkItemCard:
+    def test_has_everything_a_new_item_is_announced_with(self, world):
+        from plane.db.models import Cycle, CycleIssue, IssueLabel, IssueType, Label, Module, ModuleIssue
+
+        issue, project, ws = world["issue"], world["project"], world["workspace"]
+        parent = Issue.objects.create(name="Epic-ish", project=project, workspace=ws)
+        epic = IssueType.objects.create(workspace=ws, name="Epic", is_epic=True)
+        label = Label.objects.create(name="backend", project=project, workspace=ws)
+        IssueLabel.objects.create(issue=issue, label=label, project=project, workspace=ws)
+        cycle = Cycle.objects.create(name="Sprint 4", project=project, workspace=ws, owned_by=world["marko"])
+        CycleIssue.objects.create(issue=issue, cycle=cycle, project=project, workspace=ws)
+        module = Module.objects.create(name="Auth", project=project, workspace=ws)
+        ModuleIssue.objects.create(issue=issue, module=module, project=project, workspace=ws)
+        Issue.objects.filter(pk=issue.pk).update(
+            parent=parent,
+            type=epic,
+            start_date="2026-12-01",
+            target_date="2026-12-24",
+            description_stripped="Steps: open /login &amp; submit @everyone",
+        )
+
+        msg = m.build_message(m.WORK_ITEM_CREATED, issue.id, {"actor_id": str(world["marko"].id)}, SITE)
+        embed = _embed(msg)
+        assert embed["author"]["name"] == "🆕 marko created an epic"
+        lines = embed["description"].split("\n")
+        assert lines[0].startswith("> Steps: open /login & submit") and "@everyone" not in lines[0]
+        assert _rows(embed) == [
+            "**Space:** SUPA-low",
+            "**Project:** SUPA low",
+            "**Type:** Epic",
+            "**Status:** 🟡 In Progress",
+            "**Priority:** 🟠 High",
+            "**Assignee:** ana",
+            "**Labels:** backend",
+            "**Start date:** 2026-12-01",
+            "**Due date:** 2026-12-24",
+            f"**Parent:** [SUPA-{parent.sequence_id}]({SITE}/{ws.slug}/browse/SUPA-{parent.sequence_id}/)",
+            "**Cycle:** Sprint 4",
+            "**Modules:** Auth",
+            "**Reporter:** marko",
+        ]
+
+    def test_type_is_shown_on_every_work_item_card(self, world):
+        msg = m.build_message(
+            m.WORK_ITEM_ACTIVITY, world["issue"].id, _activity(world, _change(world, "priority", "low", "high")), SITE
+        )
+        assert "**Type:** Work item" in _rows(_embed(msg))
+
+
+class TestChangeCards:
+    def test_several_fields_one_card_with_old_and_new(self, world):
+        changes = [
+            _change(world, "state", "Todo", "In Progress", old_id=str(world["todo"].id), new_id=str(world["doing"].id)),
+            _change(world, "name", "Login 500", "Login page returns 500"),
+            _change(world, "priority", "medium", "urgent"),
+            _change(world, "assignees", "", "ana"),
+            _change(world, "assignees", "ivan", ""),
+            _change(world, "labels", "", "bug"),
+            _change(world, "target_date", "", "2026-12-24"),
+        ]
+        msg = m.build_message(m.WORK_ITEM_ACTIVITY, world["issue"].id, _activity(world, *changes), SITE)
+        embed = _embed(msg)
+        assert embed["author"]["name"] == "✏️ ana updated the work item"
+        assert embed["url"].endswith(f"/browse/SUPA-{world['issue'].sequence_id}/")
+        top = embed["description"].split("\n\n")[0].split("\n")
+        assert top == [
+            "**Status:** 🔵 Todo → 🟡 In Progress",
+            "**Assignees:** ➕ ana · ➖ ivan",
+            "**Title:** Login 500 → Login page returns 500",
+            "**Priority:** 🟡 Medium → 🔴 Urgent",
+            "**Labels:** ➕ bug",
+            "**Due date:** — → 2026-12-24",
+        ]
+        assert msg.payload["allowed_mentions"] == {"parse": []}
+
+    @pytest.mark.parametrize(
+        "change,headline",
+        [
+            (("state", "Todo", "Done"), "🔄 ana changed the status"),
+            (("name", "a", "b"), "✏️ ana renamed the work item"),
+            (("priority", "low", "high"), "🚩 ana changed the priority"),
+            (("start_date", "", "2026-12-01"), "📅 ana changed the start date"),
+            (("archived_at", "", "manual_archive"), "📦 ana archived the work item"),
+            (("archived_at", "archive", "restore"), "♻️ ana restored the work item"),
+            (("archived_at", "", "archive"), "📦 Plane archived the work item"),
+            (("parent", "", "SUPA-1"), "🧩 ana made this a sub-item"),
+            (("cycles", "", "Sprint 4"), "🔁 ana changed the cycle"),
+        ],
+    )
+    def test_one_field_has_a_specific_headline(self, world, change, headline):
+        msg = m.build_message(m.WORK_ITEM_ACTIVITY, world["issue"].id, _activity(world, _change(world, *change)), SITE)
+        assert _embed(msg)["author"]["name"] == headline
+
+    def test_relations_and_links_link_somewhere_safe(self, world):
+        slug = world["workspace"].slug
+        changes = [
+            _change(world, "blocked_by", "", "SUPA-7", verb="updated"),
+            _change(world, "relates_to", "SUPA-9", "", verb="deleted"),
+            _change(world, "link", "", "https://example.com/spec_v2", verb="created"),
+            _change(world, "link", "", "javascript:alert(1)", verb="created"),
+        ]
+        description = _embed(
+            m.build_message(m.WORK_ITEM_ACTIVITY, world["issue"].id, _activity(world, *changes), SITE)
+        )["description"]
+        assert f"**Blocked by:** ➕ [SUPA-7]({SITE}/{slug}/browse/SUPA-7/)" in description
+        assert f"**Relates to:** ➖ [SUPA-9]({SITE}/{slug}/browse/SUPA-9/)" in description
+        assert "[example.com/spec\\_v2](https://example.com/spec_v2)" in description
+        assert "](javascript:" not in description
+
+    def test_text_in_changes_cannot_ping_or_format(self, world):
+        change = _change(world, "name", "old", "@everyone <@123456789012345678> **x**")
+        description = _embed(m.build_message(m.WORK_ITEM_ACTIVITY, world["issue"].id, _activity(world, change), SITE))[
+            "description"
+        ]
+        assert "@everyone" not in description and "<@1" not in description and "\\*\\*x\\*\\*" in description
+
+    def test_many_work_items_in_one_action_are_one_card(self, world):
+        project, ws = world["project"], world["workspace"]
+        issues = [Issue.objects.create(name=f"Item {i}", project=project, workspace=ws) for i in range(20)]
+        changes = [_change(world, "cycles", "", "Sprint 4", verb="created", issue=i) for i in issues]
+        embed = _embed(m.build_message(m.WORK_ITEM_ACTIVITY, issues[0].id, _activity(world, *changes), SITE))
+        assert embed["author"]["name"] == "✏️ ana updated 20 work items"
+        assert (
+            f"[SUPA-{issues[0].sequence_id}]({SITE}/{ws.slug}/browse/SUPA-{issues[0].sequence_id}/)"
+            in embed["description"]
+        )
+        assert f"…and {20 - m.MAX_LISTED} more" in embed["description"]
+        assert len(embed["description"]) <= 4096
+
+    def test_deleted_work_items_are_left_out(self, world):
+        world["issue"].delete()
+        activity = _activity(world, _change(world, "priority", "low", "high"))
+        assert m.build_message(m.WORK_ITEM_ACTIVITY, world["issue"].id, activity, SITE) is None
+        assert m.build_message(m.WORK_ITEM_ACTIVITY, world["issue"].id, {"changes": []}, SITE) is None
+
+    def test_embed_stays_within_discord_limits(self, world):
+        long = "x" * 5000
+        changes = [_change(world, f, long, long) for f in ("name", "estimate")] + [
+            _change(world, "labels", "", f"label {i} {long}") for i in range(40)
+        ]
+        embed = _embed(m.build_message(m.WORK_ITEM_ACTIVITY, world["issue"].id, _activity(world, *changes), SITE))
+        assert len(embed["description"]) <= 4096 and len(embed["title"]) <= 256
+        assert sum(len(embed[k]) for k in ("description", "title")) + len(embed["author"]["name"]) <= 6000
+
+
+class TestOtherWorkItemCards:
+    def test_description_update_shows_an_excerpt(self, world):
+        Issue.objects.filter(pk=world["issue"].pk).update(description_stripped="Repro: " + "step " * 400)
+        embed = _embed(
+            m.build_message(m.DESCRIPTION_UPDATED, world["issue"].id, {"actor_id": str(world["ana"].id)}, SITE)
+        )
+        assert embed["author"]["name"] == "📝 ana updated the description"
+        first = embed["description"].split("\n")[0]
+        assert first.startswith("> Repro: step") and first.endswith("…") and len(first) < 520
+
+    def test_deleted_work_item(self, world):
+        world["issue"].delete()
+        embed = _embed(
+            m.build_message(m.WORK_ITEM_DELETED, world["issue"].id, {"actor_id": str(world["ana"].id)}, SITE)
+        )
+        assert embed["author"]["name"] == "🗑️ ana deleted a work item"
+        assert embed["title"].endswith("Login page returns 500")
+
+    def _comment(self, world):
+        return IssueComment.objects.create(
+            issue=world["issue"],
+            project=world["project"],
+            workspace=world["workspace"],
+            actor=world["ana"],
+            comment_html="<p>secret plan</p>",
+        )
+
+    def test_edited_comment_is_quoted(self, world):
+        comment = self._comment(world)
+        embed = _embed(m.build_message(m.COMMENT_UPDATED, comment.id, {"verb": "updated"}, SITE))
+        assert embed["author"]["name"] == "✏️ ana edited a comment"
+        assert embed["description"].startswith("> secret plan")
+
+    def test_deleted_comment_is_announced_without_its_text(self, world):
+        comment = self._comment(world)
+        comment.delete()
+        msg = m.build_message(
+            m.COMMENT_UPDATED, comment.id, {"verb": "deleted", "actor_id": str(world["marko"].id)}, SITE
+        )
+        embed = _embed(msg)
+        assert embed["author"]["name"] == "🗑️ marko deleted a comment"
+        assert "secret plan" not in json.dumps(msg.payload)
+        # And an edit that arrives after the deletion says nothing.
+        assert m.build_message(m.COMMENT_UPDATED, comment.id, {"verb": "updated"}, SITE) is None
+
+    def test_removed_attachment_is_named(self, world):
+        a = _image(
+            world["workspace"],
+            world["project"],
+            issue=world["issue"],
+            entity=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
+        )
+        a.delete()
+        embed = _embed(m.build_message(m.ATTACHMENT_DELETED, a.id, {"actor_id": str(world["ana"].id)}, SITE))
+        assert embed["author"]["name"] == "🗑️ ana removed an attachment"
+        assert embed["description"].startswith("📎 ~~shot.png~~")
+        # Without the attachment's id, the work item is still announced.
+        fallback = _embed(m.build_message(m.ATTACHMENT_DELETED, world["issue"].id, {}, SITE))
+        assert fallback["author"]["name"] == "🗑️ Someone removed an attachment"
+
+
+class TestExcerpts:
+    def test_paragraphs_and_list_items_stay_apart(self):
+        html_in = "<p>How we work.</p><p>Onboarding &amp; <b>security</b></p><ul><li>one</li><li>two</li></ul><p></p>"
+        assert m.html_text(html_in) == "How we work.\nOnboarding & security\none\ntwo"
+        assert m.html_text("", "fallback &amp; co") == "fallback & co"
+
+    def test_excerpt_is_still_inert(self, world):
+        Issue.objects.filter(pk=world["issue"].pk).update(
+            description_html="<p>@everyone see</p><p>&lt;@123456789012345678&gt; **x**</p>"
+        )
+        embed = _embed(m.build_message(m.DESCRIPTION_UPDATED, world["issue"].id, {}, SITE))
+        lines = embed["description"].split("\n")
+        assert lines[0] == "> @​everyone see"
+        assert lines[1].startswith("> <​@123456789012345678") and "\\*\\*x\\*\\*" in lines[1]

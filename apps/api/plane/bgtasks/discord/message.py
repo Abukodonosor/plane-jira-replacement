@@ -6,25 +6,26 @@
 
 Card layout, one row per line so it reads well on phones:
 
-    🔄 ana changed the status                      (author: event icon + who + what)
+    ✏️ ana updated the work item                   (author: event icon + who + what)
     SUPA-42 · Login page returns 500                (title, links to the work item)
-    🔵 Todo → 🟡 In Progress                        (what changed, when there is something)
+    **Status:** 🔵 Todo → 🟡 In Progress            (what changed: one line per field)
+    **Priority:** 🟡 Medium → 🟠 High
 
     **Space:** SUPA-low
     **Project:** SUPA low
+    **Type:** Work item
     **Status:** 🟡 In Progress
     **Priority:** 🟠 High
     **Assignee:** ana
     **Reporter:** marko
 
-Only work item creation, status and assignee changes, comments and attachments are announced;
-Plane sends one event per changed field and the rest (description autosaves, dates, sort order)
-would flood the channel. Text from Plane is escaped so it cannot format the card or ping anyone.
+Every field a save changes is in one message (see `changes`). Descriptions and page edits are
+debounced by the caller, since the editors autosave. Text from Plane is escaped so it cannot
+format the card or ping anyone, and messages are built when sent, from the current data, so a
+page made private or a work item deleted in the meantime is not posted with stale content.
 Images are uploaded to Discord as files: no Plane asset URL, presigned or not, is ever sent.
 """
 
-import html
-import json
 import re
 from dataclasses import dataclass, field
 from typing import Callable, Optional
@@ -33,28 +34,59 @@ from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
 
-from plane.db.models import FileAsset, Issue, IssueAssignee, IssueComment, Page, PageComment, ProjectPage, State, User
+from plane.db.models import (
+    CycleIssue,
+    FileAsset,
+    Issue,
+    IssueAssignee,
+    IssueComment,
+    IssueLabel,
+    ModuleIssue,
+    Page,
+    PageComment,
+    ProjectPage,
+    State,
+    User,
+)
 from plane.utils.uuid import is_valid_uuid
 
-WORK_ITEM_CREATED = "work_item_created"
-STATUS_CHANGED = "status_changed"
-ASSIGNEE_CHANGED = "assignee_changed"
-COMMENT_CREATED = "comment_created"
-ATTACHMENT_CREATED = "attachment_created"
-PAGE_CREATED = "page_created"
-PAGE_COMMENT_CREATED = "page_comment_created"
-PAGE_COMMENT_RESOLVED = "page_comment_resolved"
-EVENT_KINDS = (
-    WORK_ITEM_CREATED,
-    STATUS_CHANGED,
+from .changes import change_lines, headline as change_headline, work_item_key_link
+from .kinds import (  # noqa: F401  (re-exported: callers import kinds from here)
     ASSIGNEE_CHANGED,
-    COMMENT_CREATED,
     ATTACHMENT_CREATED,
-    PAGE_CREATED,
+    ATTACHMENT_DELETED,
+    COMMENT_CREATED,
+    COMMENT_KINDS,
+    COMMENT_UPDATED,
+    DESCRIPTION_UPDATED,
+    EVENT_KINDS,
     PAGE_COMMENT_CREATED,
     PAGE_COMMENT_RESOLVED,
+    PAGE_CREATED,
+    PAGE_DELETED,
+    PAGE_KINDS,
+    PAGE_UPDATED,
+    RELATION_CHANGED,
+    STATUS_CHANGED,
+    WORK_ITEM_ACTIVITY,
+    WORK_ITEM_CREATED,
+    WORK_ITEM_DELETED,
+    WORK_ITEM_UPDATED,
 )
-PAGE_KINDS = (PAGE_CREATED, PAGE_COMMENT_CREATED, PAGE_COMMENT_RESOLVED)
+from .text import (  # noqa: F401  (re-exported)
+    MAX_COMMENT,
+    MAX_NAME,
+    escape,
+    format_size,
+    html_text,
+    inline,
+    plain,
+    priority_badge,
+    quoted,
+    status_badge,
+    truncate,
+    user_name,
+)
 
 # Images per message, bytes per image and per message. Discord refuses uploads above 10 MiB per
 # message on servers without boosts; staying under that keeps every message deliverable.
@@ -63,24 +95,34 @@ MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_TOTAL_IMAGE_BYTES = 9 * 1024 * 1024
 IMAGE_TYPES = {"image/png": "png", "image/jpeg": "jpg", "image/jpg": "jpg", "image/gif": "gif", "image/webp": "webp"}
 
-# Discord limits are 256 (title, author) and 4096 (description); these caps stay well inside.
+# Discord limits are 256 (title, author), 4096 (description) and 6000 for a whole embed; these
+# caps keep every card inside them together.
 MAX_TITLE = 200
-MAX_NAME = 80
-MAX_COMMENT = 1500
+MAX_AUTHOR = 250
 MAX_DESCRIPTION = 3800
+MAX_EXCERPT = 500
+MAX_PAGE_EXCERPT = 300
+# Work items listed in one message for an action on many (adding twenty to a cycle).
+MAX_LISTED = 15
 
 COLORS = {
     WORK_ITEM_CREATED: 0x2ECC71,
+    WORK_ITEM_UPDATED: 0x95A5A6,
     STATUS_CHANGED: 0x3498DB,
     ASSIGNEE_CHANGED: 0x9B59B6,
+    DESCRIPTION_UPDATED: 0x7F8C8D,
+    RELATION_CHANGED: 0x16A085,
+    WORK_ITEM_DELETED: 0xE74C3C,
     COMMENT_CREATED: 0xF1C40F,
+    COMMENT_UPDATED: 0xF39C12,
     ATTACHMENT_CREATED: 0xE67E22,
+    ATTACHMENT_DELETED: 0xE74C3C,
     PAGE_CREATED: 0x1ABC9C,
+    PAGE_UPDATED: 0x48C9B0,
+    PAGE_DELETED: 0xE74C3C,
     PAGE_COMMENT_CREATED: 0xF1C40F,
     PAGE_COMMENT_RESOLVED: 0x2ECC71,
 }
-PRIORITY_DOT = {"urgent": "🔴", "high": "🟠", "medium": "🟡", "low": "🔵"}
-STATE_GROUP_DOT = {"backlog": "⚪", "unstarted": "🔵", "started": "🟡", "completed": "🟢", "cancelled": "⚫"}
 
 
 @dataclass
@@ -96,29 +138,17 @@ class DiscordMessage:
     files: list = field(default_factory=list)
 
 
-def classify_event(event, verb, field_name):
-    """Which announced kind a Plane webhook event is, or None for events we stay quiet about."""
-    if event == "issue" and verb == "created":
-        return WORK_ITEM_CREATED
-    if event == "issue" and verb == "updated" and field_name in ("state_id", "state"):
-        return STATUS_CHANGED
-    if event == "issue" and verb == "updated" and field_name in ("assignee_ids", "assignees"):
-        return ASSIGNEE_CHANGED
-    if event == "issue_comment" and verb == "created":
-        return COMMENT_CREATED
-    if event == "issue_attachment" and verb == "created":
-        return ATTACHMENT_CREATED
-    return None
-
-
 def event_project_ids(kind, event_id):
-    """Projects an event belongs to, for per-project subscriptions (a page can be in several)."""
+    """Projects an event belongs to, for per-project subscriptions (a page can be in several).
+    Deleted objects count too: their deletion is the event."""
     if not is_valid_uuid(str(event_id)):
         return []
-    if kind == PAGE_CREATED:
+    if kind in (PAGE_CREATED, PAGE_UPDATED):
         return list(
             ProjectPage.objects.filter(page_id=event_id, deleted_at__isnull=True).values_list("project_id", flat=True)
         )
+    if kind == PAGE_DELETED:
+        return list(ProjectPage.all_objects.filter(page_id=event_id).values_list("project_id", flat=True).distinct())
     if kind in (PAGE_COMMENT_CREATED, PAGE_COMMENT_RESOLVED):
         return list(PageComment.objects.filter(pk=event_id).values_list("project_id", flat=True))
     project_id = event_project_id(kind, event_id)
@@ -129,82 +159,13 @@ def event_project_id(kind, event_id):
     """Project a work item event belongs to."""
     if not is_valid_uuid(str(event_id)):
         return None
-    if kind == COMMENT_CREATED:
-        return IssueComment.objects.filter(pk=event_id).values_list("project_id", flat=True).first()
-    if kind == ATTACHMENT_CREATED:
-        return FileAsset.objects.filter(pk=event_id).values_list("project_id", flat=True).first()
+    if kind in COMMENT_KINDS:
+        return IssueComment.all_objects.filter(pk=event_id).values_list("project_id", flat=True).first()
+    if kind in (ATTACHMENT_CREATED, ATTACHMENT_DELETED):
+        project_id = FileAsset.all_objects.filter(pk=event_id).values_list("project_id", flat=True).first()
+        if project_id:
+            return project_id
     return Issue.all_objects.filter(pk=event_id).values_list("project_id", flat=True).first()
-
-
-# ------------------------------------------------------------------------------- text safety
-
-_MARKDOWN_RE = re.compile(r"([\\*_~`|>#\[\]()])")
-_MENTION_RE = re.compile(r"<(@[!&]?|#)(\d+)>")
-_EVERYONE_RE = re.compile(r"@(everyone|here)", re.IGNORECASE)
-ZWSP = "​"
-
-
-def truncate(text, limit):
-    text = text or ""
-    return text if len(text) <= limit else text[: max(0, limit - 1)].rstrip() + "…"
-
-
-def escape(text):
-    """Make Plane text inert in Discord: no markdown, no mentions (they would not ping, since
-    allowed_mentions is empty, but would still render as one).
-
-    Mentions first: escaping markdown turns the closing `>` into `\\>`, after which the mention
-    pattern no longer matches and `<@id` would be left intact."""
-    text = _EVERYONE_RE.sub(lambda m: "@" + ZWSP + m.group(1), text or "")
-    text = _MENTION_RE.sub(lambda m: "<" + ZWSP + m.group(1) + m.group(2) + ">", text)
-    return _MARKDOWN_RE.sub(r"\\\1", text)
-
-
-def inline(text, limit=MAX_NAME):
-    return escape(truncate(re.sub(r"\s+", " ", str(text or "")).strip(), limit))
-
-
-def quoted(text, limit=MAX_COMMENT):
-    text = re.sub(r"\n{3,}", "\n\n", str(text or "").strip())
-    return "\n".join("> " + escape(line) for line in truncate(text, limit).split("\n"))
-
-
-def user_name(user):
-    if not user:
-        return None
-    full = f"{user.first_name or ''} {user.last_name or ''}".strip()
-    return user.display_name or full or None
-
-
-def priority_badge(priority):
-    if not priority or priority == "none":
-        return "⚪ None"
-    return f"{PRIORITY_DOT.get(priority, '⚪')} {priority.capitalize()}"
-
-
-def status_badge(state):
-    if not state:
-        return "—"
-    name = state.name or ""
-    lowered = name.lower()
-    if "block" in lowered:
-        dot = "🔴"
-    elif "review" in lowered or "test" in lowered:
-        dot = "🟣"
-    else:
-        dot = STATE_GROUP_DOT.get(state.group, "⚪")
-    return f"{dot} {inline(name)}"
-
-
-def format_size(size):
-    if not size:
-        return ""
-    size = float(size)
-    for unit in ("B", "KB", "MB", "GB"):
-        if size < 1024 or unit == "GB":
-            return f"{size:.0f} {unit}" if unit == "B" else f"{size:.1f} {unit}"
-        size /= 1024
-    return ""
 
 
 # ------------------------------------------------------------------------------------ images
@@ -279,6 +240,15 @@ def work_item_url(issue, base_url):
     return f"{base_url}/{issue.workspace.slug}/browse/{identifier}-{issue.sequence_id}/"
 
 
+def _key(issue):
+    return f"{issue.project.identifier}-{issue.sequence_id}"
+
+
+def _issue_link(issue, base_url):
+    url = work_item_url(issue, base_url)
+    return f"[{_key(issue)}]({url})" if url else _key(issue)
+
+
 def _base_url(current_site):
     for candidate in (current_site, getattr(settings, "WEB_URL", None)):
         if isinstance(candidate, str) and re.match(r"^https?://", candidate):
@@ -286,33 +256,76 @@ def _base_url(current_site):
     return None
 
 
-def _rows(issue):
+def _is_epic(issue):
+    return bool(issue.type_id and issue.type and issue.type.is_epic)
+
+
+def _type_name(issue):
+    if issue.type_id and issue.type:
+        return inline(issue.type.name, 40)
+    return "Work item"
+
+
+def _rows(issue, base_url=None, full=False):
+    """The work item's current state. `full` adds what a new item is announced with."""
     assignees = [
         user_name(a.assignee)
         for a in IssueAssignee.objects.filter(issue_id=issue.id).select_related("assignee").order_by("created_at")
     ]
     assignees = [inline(n) for n in assignees if n]
     reporter = user_name(issue.created_by) if issue.created_by_id else None
-    return [
+    rows = [
         ("Space", inline(issue.workspace.name or issue.workspace.slug)),
         ("Project", inline(issue.project.name)),
+        ("Type", _type_name(issue)),
         ("Status", status_badge(issue.state)),
         ("Priority", priority_badge(issue.priority)),
         ("Assignees" if len(assignees) > 1 else "Assignee", ", ".join(assignees) or "Unassigned"),
-        ("Reporter", inline(reporter) if reporter else "—"),
     ]
+    if full:
+        labels = sorted(
+            {
+                inline(name, 40)
+                for name in IssueLabel.objects.filter(issue_id=issue.id).values_list("label__name", flat=True)
+            }
+        )
+        if labels:
+            rows.append(("Labels", ", ".join(labels)))
+        if issue.start_date:
+            rows.append(("Start date", str(issue.start_date)))
+        if issue.target_date:
+            rows.append(("Due date", str(issue.target_date)))
+        if issue.estimate_point_id and issue.estimate_point:
+            rows.append(("Estimate", inline(issue.estimate_point.value, 20)))
+        if issue.parent_id and issue.parent:
+            rows.append(("Parent", work_item_key_link(_key(issue.parent), base_url, issue.workspace.slug)))
+        cycle = (
+            CycleIssue.objects.filter(issue_id=issue.id, cycle__deleted_at__isnull=True)
+            .values_list("cycle__name", flat=True)
+            .first()
+        )
+        if cycle:
+            rows.append(("Cycle", inline(cycle, 60)))
+        modules = list(
+            ModuleIssue.objects.filter(issue_id=issue.id, module__deleted_at__isnull=True).values_list(
+                "module__name", flat=True
+            )
+        )
+        if modules:
+            rows.append(("Modules", ", ".join(inline(m, 40) for m in modules)))
+    rows.append(("Reporter", inline(reporter) if reporter else "—"))
+    return rows
 
 
-def _embed(kind, headline, issue, base_url, top_lines, image_filename=None):
-    key = f"{issue.project.identifier}-{issue.sequence_id}"
+def _embed(kind, headline, issue, base_url, top_lines, image_filename=None, full=False, color=None):
     name = re.sub(r"\s+", " ", issue.name or "").strip()
-    rows = "\n".join(f"**{label}:** {value}" for label, value in _rows(issue))
+    rows = "\n".join(f"**{label}:** {value}" for label, value in _rows(issue, base_url, full))
     description = "\n".join(top_lines + ([""] if top_lines else []) + [rows])
     embed = {
-        "author": {"name": truncate(headline, 250)},
-        "title": truncate(f"{key} · {name}", MAX_TITLE),
+        "author": {"name": truncate(headline, MAX_AUTHOR)},
+        "title": truncate(f"{_key(issue)} · {name}", MAX_TITLE),
         "description": truncate(description, MAX_DESCRIPTION),
-        "color": COLORS[kind],
+        "color": color if color is not None else COLORS[kind],
         "footer": {"text": "Plane"},
         "timestamp": timezone.now().isoformat(),
     }
@@ -331,12 +344,16 @@ def _payload(embed, files):
     return payload
 
 
-def _issue(issue_id):
-    return (
-        Issue.all_objects.select_related("project", "workspace", "state", "created_by")
-        .filter(pk=issue_id, deleted_at__isnull=True)
-        .first()
-    )
+_ISSUE_RELATED = ("project", "workspace", "state", "created_by", "type", "parent__project", "estimate_point")
+
+
+def _issue(issue_id, include_deleted=False):
+    if not is_valid_uuid(str(issue_id)):
+        return None
+    issues = Issue.all_objects.select_related(*_ISSUE_RELATED).filter(pk=issue_id)
+    if not include_deleted:
+        issues = issues.filter(deleted_at__isnull=True)
+    return issues.first()
 
 
 def _names(user_ids):
@@ -346,12 +363,19 @@ def _names(user_ids):
 
 
 def _ids(value):
+    import json
+
     if isinstance(value, str):
         try:
             value = json.loads(value)
         except ValueError:
             return []
     return [str(v) for v in value] if isinstance(value, list) else []
+
+
+def _actor(activity):
+    actor_id = activity.get("actor_id")
+    return User.objects.filter(pk=actor_id).first() if is_valid_uuid(str(actor_id)) else None
 
 
 def build_message(kind, event_id, activity, current_site=None, image_loader: Optional[Callable] = None):
@@ -361,24 +385,33 @@ def build_message(kind, event_id, activity, current_site=None, image_loader: Opt
     image_loader = image_loader or load_image_bytes
     activity = activity or {}
     base_url = _base_url(current_site)
-    actor = (
-        User.objects.filter(pk=activity.get("actor_id")).first()
-        if is_valid_uuid(str(activity.get("actor_id")))
-        else None
-    )
+    actor = _actor(activity)
     who = inline(user_name(actor) or "Someone")
 
     if not is_valid_uuid(str(event_id)):
         return None
 
-    if kind in (WORK_ITEM_CREATED, STATUS_CHANGED, ASSIGNEE_CHANGED):
+    if kind == WORK_ITEM_ACTIVITY:
+        return _activity_message(event_id, activity, who, base_url)
+
+    if kind == WORK_ITEM_CREATED:
+        issue = _issue(event_id)
+        if not issue:
+            return None
+        text = html_text(issue.description_html, issue.description_stripped)
+        top = [quoted(text, MAX_EXCERPT)] if text else []
+        what = "an epic" if _is_epic(issue) else "a work item"
+        embed = _embed(kind, f"🆕 {who} created {what}", issue, base_url, top, full=True)
+        return DiscordMessage(_payload(embed, []))
+
+    if kind in (STATUS_CHANGED, ASSIGNEE_CHANGED):
+        # Single-field events queued before multi-field messages existed; kept so messages in
+        # the queue during an upgrade are still delivered.
         issue = _issue(event_id)
         if not issue:
             return None
         top = []
-        if kind == WORK_ITEM_CREATED:
-            headline = f"🆕 {who} created a work item"
-        elif kind == STATUS_CHANGED:
+        if kind == STATUS_CHANGED:
             headline = f"🔄 {who} changed the status"
             old_id = activity.get("old_value")
             old = (
@@ -400,40 +433,155 @@ def build_message(kind, event_id, activity, current_site=None, image_loader: Opt
                 top.append("➖ " + ", ".join(_names(removed)))
         return DiscordMessage(_payload(_embed(kind, headline, issue, base_url, top), []))
 
-    if kind == COMMENT_CREATED:
-        comment = IssueComment.objects.select_related("actor").filter(pk=event_id).first()
-        issue = _issue(comment.issue_id) if comment else None
+    if kind == DESCRIPTION_UPDATED:
+        issue = _issue(event_id)
         if not issue:
             return None
-        who = inline(user_name(comment.actor) or user_name(actor) or "Someone")
-        # comment_stripped is strip_tags(comment_html): tags gone, but entities (&lt; &amp;) kept.
-        text = html.unescape(comment.comment_stripped or "").strip()
-        top = [quoted(text) if text else "> _(image only)_"]
-        files, skipped = pick_images(comment_image_assets(comment), image_loader)
-        if skipped:
-            top.append(f"🖼️ {skipped} more image{'s' if skipped > 1 else ''} in Plane")
-        embed = _embed(kind, f"💬 {who} commented", issue, base_url, top, files[0].filename if files else None)
-        return DiscordMessage(_payload(embed, files), files)
+        text = html_text(issue.description_html, issue.description_stripped)
+        top = [quoted(text, MAX_EXCERPT) if text else "> _(description cleared)_"]
+        embed = _embed(kind, f"📝 {who} updated the description", issue, base_url, top)
+        return DiscordMessage(_payload(embed, []))
 
-    if kind == ATTACHMENT_CREATED:
-        asset = FileAsset.objects.filter(pk=event_id, entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT).first()
-        issue = _issue(asset.issue_id) if asset and asset.issue_id else None
+    if kind == WORK_ITEM_DELETED:
+        issue = _issue(event_id, include_deleted=True)
         if not issue:
             return None
-        attributes = asset.attributes or {}
-        size = format_size(attributes.get("size") or asset.size)
-        top = [f"📎 **{inline(attributes.get('name') or 'file', 120)}**" + (f" · {size}" if size else "")]
-        files, skipped = pick_images([asset], image_loader)
-        if not files:
-            url = work_item_url(issue, base_url)
-            top.append(f"[Open in Plane]({url})" if url else "Open the work item in Plane to view it.")
-        embed = _embed(kind, f"📎 {who} attached a file", issue, base_url, top, files[0].filename if files else None)
-        return DiscordMessage(_payload(embed, files), files)
+        what = "an epic" if _is_epic(issue) else "a work item"
+        embed = _embed(kind, f"🗑️ {who} deleted {what}", issue, base_url, [])
+        return DiscordMessage(_payload(embed, []))
+
+    if kind in COMMENT_KINDS:
+        return _comment_message(kind, event_id, activity, actor, base_url, image_loader)
+
+    if kind in (ATTACHMENT_CREATED, ATTACHMENT_DELETED):
+        return _attachment_message(kind, event_id, activity, who, base_url, image_loader)
 
     return None
 
 
+def _activity_message(event_id, activity, who, base_url):
+    """Several field changes of one save: one card. Changes to several work items in one action
+    (adding many to a cycle) become one card listing them, rather than a burst of messages."""
+    changes = [c for c in activity.get("changes") or [] if isinstance(c, dict) and c.get("field") and c.get("kind")]
+    for change in changes:
+        change["issue_id"] = change.get("issue_id") or str(event_id)
+    if not changes:
+        return None
+    ordered = [i for i in dict.fromkeys(c["issue_id"] for c in changes) if is_valid_uuid(i)]
+    issues = {
+        str(i.id): i
+        for i in Issue.all_objects.select_related(*_ISSUE_RELATED).filter(pk__in=ordered, deleted_at__isnull=True)
+    }
+    ordered = [i for i in ordered if i in issues]
+    if not ordered:
+        return None
+    state_ids = {c.get(k) for c in changes if c["field"] == "state" for k in ("old_id", "new_id") if c.get(k)}
+    states = {str(s.id): s for s in State.all_objects.filter(pk__in=state_ids)} if state_ids else {}
+    kinds = {c["kind"] for c in changes}
+    color = COLORS.get(next(iter(kinds))) if len(kinds) == 1 else COLORS[WORK_ITEM_UPDATED]
+
+    def of(issue_id):
+        return [c for c in changes if c["issue_id"] == issue_id]
+
+    if len(ordered) == 1:
+        issue = issues[ordered[0]]
+        mine = of(ordered[0])
+        lines = change_lines(mine, states, base_url, issue.workspace.slug)
+        embed = _embed(WORK_ITEM_UPDATED, change_headline(mine, who), issue, base_url, lines, color=color)
+        return DiscordMessage(_payload(embed, []))
+
+    first = issues[ordered[0]]
+    rows = "\n".join(
+        [
+            f"**Space:** {inline(first.workspace.name or first.workspace.slug)}",
+            f"**Project:** {inline(first.project.name)}",
+        ]
+    )
+    budget = MAX_DESCRIPTION - len(rows) - 40
+    blocks, used = [], 0
+    for issue_id in ordered[:MAX_LISTED]:
+        issue = issues[issue_id]
+        lines = change_lines(of(issue_id), states, base_url, issue.workspace.slug)
+        block = "\n".join(
+            [f"{_issue_link(issue, base_url)} · {inline(issue.name, 60)}"] + [f"  {line}" for line in lines]
+        )
+        if used + len(block) + 1 > budget:
+            break
+        blocks.append(block)
+        used += len(block) + 1
+    if len(blocks) < len(ordered):
+        blocks.append(f"…and {len(ordered) - len(blocks)} more")
+    embed = {
+        "author": {"name": truncate(f"✏️ {who} updated {len(ordered)} work items", MAX_AUTHOR)},
+        "title": f"{len(ordered)} work items",
+        "description": truncate("\n".join(blocks) + "\n\n" + rows, MAX_DESCRIPTION),
+        "color": color,
+        "footer": {"text": "Plane"},
+        "timestamp": timezone.now().isoformat(),
+    }
+    return DiscordMessage(_payload(embed, []))
+
+
+def _comment_message(kind, event_id, activity, actor, base_url, image_loader):
+    deleted = kind == COMMENT_UPDATED and activity.get("verb") == "deleted"
+    comments = IssueComment.all_objects.select_related("actor").filter(pk=event_id)
+    if not deleted:
+        comments = comments.filter(deleted_at__isnull=True)
+    comment = comments.first()
+    issue = _issue(comment.issue_id) if comment else None
+    if not issue:
+        return None
+    if deleted:
+        # The text is not repeated: whoever deleted it did not want it read any more.
+        who = inline(user_name(actor) or "Someone")
+        embed = _embed(kind, f"🗑️ {who} deleted a comment", issue, base_url, ["> _(comment deleted)_"])
+        return DiscordMessage(_payload(embed, []))
+    who = inline(user_name(comment.actor) or user_name(actor) or "Someone")
+    text = plain(comment.comment_stripped)
+    top = [quoted(text) if text else "> _(image only)_"]
+    files, skipped = pick_images(comment_image_assets(comment), image_loader)
+    if skipped:
+        top.append(f"🖼️ {skipped} more image{'s' if skipped > 1 else ''} in Plane")
+    headline = f"💬 {who} commented" if kind == COMMENT_CREATED else f"✏️ {who} edited a comment"
+    embed = _embed(kind, headline, issue, base_url, top, files[0].filename if files else None)
+    return DiscordMessage(_payload(embed, files), files)
+
+
+def _attachment_message(kind, event_id, activity, who, base_url, image_loader):
+    assets = FileAsset.all_objects.filter(pk=event_id, entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT)
+    if kind == ATTACHMENT_CREATED:
+        assets = assets.filter(deleted_at__isnull=True)
+    asset = assets.first()
+    if asset:
+        issue = _issue(asset.issue_id) if asset.issue_id else None
+    else:
+        # A removal Plane recorded without the attachment's id: the event id is the work item.
+        issue = _issue(event_id) if kind == ATTACHMENT_DELETED else None
+    if not issue:
+        return None
+    attributes = (asset.attributes or {}) if asset else {}
+    name = inline(attributes.get("name") or "file", 120)
+    size = format_size(attributes.get("size") or (asset.size if asset else None))
+
+    if kind == ATTACHMENT_DELETED:
+        top = [f"📎 ~~{name}~~"] if asset else []
+        embed = _embed(kind, f"🗑️ {who} removed an attachment", issue, base_url, top)
+        return DiscordMessage(_payload(embed, []))
+
+    top = [f"📎 **{name}**" + (f" · {size}" if size else "")]
+    files, _skipped = pick_images([asset], image_loader)
+    if not files:
+        url = work_item_url(issue, base_url)
+        top.append(f"[Open in Plane]({url})" if url else "Open the work item in Plane to view it.")
+    embed = _embed(kind, f"📎 {who} attached a file", issue, base_url, top, files[0].filename if files else None)
+    return DiscordMessage(_payload(embed, files), files)
+
+
 # -------------------------------------------------------------------------------------- pages
+
+
+def _page_name(page):
+    return re.sub(r"\s+", " ", page.name or "").strip()
 
 
 def _public_page(page_id):
@@ -446,8 +594,24 @@ def _public_page(page_id):
     )
 
 
-def _page_project(page, project_id=None):
-    links = ProjectPage.objects.select_related("project").filter(page_id=page.id, deleted_at__isnull=True)
+def _named_public_page(page_id, *, archived=False, include_deleted=False):
+    """A public page with a title (Untitled pages are drafts nobody named yet: never announced).
+    `archived` says which archive state is required; a deletion is announced from either."""
+    pages = (Page.all_objects if include_deleted else Page.objects).select_related("workspace", "owned_by")
+    pages = pages.filter(pk=page_id, access=Page.PUBLIC_ACCESS)
+    if not include_deleted:
+        pages = pages.filter(deleted_at__isnull=True)
+    if archived is not None:
+        pages = pages.filter(archived_at__isnull=not archived)
+    page = pages.first()
+    return page if page and _page_name(page) else None
+
+
+def _page_project(page, project_id=None, include_deleted=False):
+    links = (ProjectPage.all_objects if include_deleted else ProjectPage.objects).select_related("project")
+    links = links.filter(page_id=page.id)
+    if not include_deleted:
+        links = links.filter(deleted_at__isnull=True)
     if project_id:
         links = links.filter(project_id=project_id)
     link = links.order_by("created_at").first()
@@ -468,9 +632,9 @@ def _page_embed(kind, headline, page, project, base_url, top_lines):
     ]
     body = "\n".join(f"**{label}:** {value}" for label, value in rows)
     description = "\n".join(top_lines + ([""] if top_lines else []) + [body])
-    title = re.sub(r"\s+", " ", page.name or "").strip() or "Untitled"
+    title = _page_name(page) or "Untitled"
     embed = {
-        "author": {"name": truncate(headline, 250)},
+        "author": {"name": truncate(headline, MAX_AUTHOR)},
         "title": truncate(f"📄 {title}", MAX_TITLE),
         "description": truncate(description, MAX_DESCRIPTION),
         "color": COLORS[kind],
@@ -492,7 +656,14 @@ def _page_comment(comment_id):
 
 
 def _page_comment_text(comment):
-    return html.unescape(comment.comment_stripped or "").strip()
+    return plain(comment.comment_stripped)
+
+
+PAGE_LIFECYCLE = {
+    "archived": ("📦", "archived", True),
+    "restored": ("♻️", "restored", False),
+    "deleted": ("🗑️", "deleted", None),
+}
 
 
 def build_page_message(kind, event_id, activity, current_site=None):
@@ -501,17 +672,33 @@ def build_page_message(kind, event_id, activity, current_site=None):
     if not is_valid_uuid(str(event_id)):
         return None
 
-    if kind == PAGE_CREATED:
-        page = _public_page(event_id)
-        if not page:
-            return None
-        actor = (
-            User.objects.filter(pk=activity.get("actor_id")).first()
-            if is_valid_uuid(str(activity.get("actor_id")))
-            else None
-        )
-        who = inline(user_name(actor) or user_name(page.owned_by) or "Someone")
-        embed = _page_embed(kind, f"📄 {who} created a page", page, _page_project(page), base_url, [])
+    if kind in (PAGE_CREATED, PAGE_UPDATED, PAGE_DELETED):
+        verb = activity.get("verb")
+        if kind == PAGE_DELETED:
+            if verb not in PAGE_LIFECYCLE:
+                return None
+            icon, done, archived = PAGE_LIFECYCLE[verb]
+            deleted = verb == "deleted"
+            page = _named_public_page(event_id, archived=archived, include_deleted=deleted)
+            if not page:
+                return None
+            project = _page_project(page, include_deleted=deleted)
+        else:
+            page = _named_public_page(event_id)
+            if not page:
+                return None
+            project = _page_project(page)
+        who = inline(user_name(_actor(activity)) or user_name(page.owned_by) or "Someone")
+        if kind == PAGE_DELETED:
+            embed = _page_embed(kind, f"{icon} {who} {done} a page", page, project, base_url, [])
+            return DiscordMessage(_payload(embed, []))
+        text = html_text(page.description_html, page.description_stripped)
+        top = [quoted(text, MAX_PAGE_EXCERPT)] if text else []
+        headline = f"📄 {who} created a page" if kind == PAGE_CREATED else f"📝 {who} updated a page"
+        old_name = re.sub(r"\s+", " ", str(activity.get("old_name") or "")).strip()
+        if kind == PAGE_UPDATED and old_name and old_name != _page_name(page):
+            top.insert(0, f"**Title:** {inline(old_name, 120)} → {inline(_page_name(page), 120)}")
+        embed = _page_embed(kind, headline, page, project, base_url, top)
         return DiscordMessage(_payload(embed, []))
 
     comment = _page_comment(event_id)
@@ -536,7 +723,8 @@ def build_page_message(kind, event_id, activity, current_site=None):
         ]
         if mentioned:
             top.append("**Mentioned:** " + ", ".join(dict.fromkeys(mentioned)))
-        embed = _page_embed(kind, f"💬 {who} commented on a page", page, project, base_url, top)
+        headline = f"💬 {who} replied on a page" if comment.parent_id else f"💬 {who} commented on a page"
+        embed = _page_embed(kind, headline, page, project, base_url, top)
         return DiscordMessage(_payload(embed, []))
 
     if kind == PAGE_COMMENT_RESOLVED:
