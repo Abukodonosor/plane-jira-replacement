@@ -262,15 +262,6 @@ class TestPageMovePermissions:
         assert _client(stranger).post(_url(source, page), _body(target), format="json").status_code == 404
 
     @pytest.mark.django_db
-    def test_other_workspace_is_not_supported_yet(self, owner, source, tree):
-        other = Workspace.objects.create(name="Other", slug="other-ws", owner=owner)
-        WorkspaceMember.objects.create(workspace=other, member=owner, role=ADMIN)
-        elsewhere = _project(other, "ELS", (owner, ADMIN))
-        response = _client(owner).post(_url(source, tree[0]), _body(elsewhere), format="json")
-        assert response.status_code == 400
-        assert response.data["code"] == "page_other_workspace_unsupported"
-
-    @pytest.mark.django_db
     def test_archived_page_is_refused(self, owner, source, target, tree):
         root = tree[0]
         Page.objects.filter(pk=root.pk).update(archived_at="2026-01-01")

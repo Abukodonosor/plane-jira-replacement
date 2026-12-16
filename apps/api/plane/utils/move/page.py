@@ -2,11 +2,17 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Move a project page, with its child pages, to another project.
+"""Move a project page, with its child pages, to another project, in the same
+workspace or in another one.
 
 Like work items, pages move in place: the page keeps its id, and its project link,
-comments, labels and assets are rewritten to the target. The old URL (old project id +
-page id) resolves to the new place through ``MovedEntity``.
+comments, labels and assets are rewritten to the target. The old URL (old workspace,
+old project id + page id) resolves to the new place through ``MovedEntity``.
+
+Unlike work items, pages may leave their workspace: a page carries no workspace-wide
+links of its own (types, initiatives, relations), so every row of the tree can be
+re-pointed. Mentions inside the page of work items, cycles, modules or pages of the old
+workspace stay as they are; the preview warns about them.
 """
 
 # Django imports
@@ -24,6 +30,8 @@ from plane.db.models import (
     PageCommentMention,
     PageCommentThreadEvent,
     PageLabel,
+    PageLog,
+    PageVersion,
     Project,
     ProjectMember,
     ProjectPage,
@@ -36,7 +44,6 @@ from .common import (
     LabelMapper,
     MoveError,
     Plan,
-    check_same_workspace,
     display_name,
     source_role,
     resolve_target,
@@ -58,9 +65,30 @@ PAGE_REFERENCES = {
     "db.FileAsset.page": "follows",
     "db.PageLabel.page": "labels mapped by name, unmatched dropped",
     "db.Page.parent": "tree: child pages move along, a parent outside the tree is dropped",
-    "db.PageLog.page": "workspace-scoped; unchanged within the workspace",
-    "db.PageVersion.page": "workspace-scoped; unchanged within the workspace",
+    "db.PageLog.page": "workspace re-pointed when the page leaves its workspace",
+    "db.PageVersion.page": "workspace re-pointed when the page leaves its workspace",
 }
+
+# Every relation that points at PageComment (see the completeness test).
+PAGE_COMMENT_REFERENCES = {
+    "db.PageComment.parent": "replies are comments of the same page",
+    "db.PageCommentEdit.comment": "follows",
+    "db.PageCommentMention.comment": "follows",
+    "db.PageCommentThreadEvent.thread": "follows",
+}
+
+# Rows that hang off a page with a workspace but no project: re-pointed only when the
+# page leaves its workspace.
+WORKSPACE_ROWS = [
+    (Page, "pk"),
+    (PageLabel, "page_id"),
+    (PageLog, "page_id"),
+    (PageVersion, "page_id"),
+]
+
+# PageLog entries that point at something else in the workspace (as opposed to the
+# page's own content such as images and to-dos).
+CROSS_REFERENCE_LOGS = ["issue", "cycle", "module", "back_link", "forward_link", "page_mention"]
 
 
 def _page_in_project(page_id, project_id, slug=None):
@@ -135,10 +163,7 @@ def plan_page_move(user, slug, project_id, page_id, target_workspace_slug, targe
     root = _load_source(user, slug, project_id, page_id, lock=lock)
     source = Project.objects.select_related("workspace").get(pk=project_id)
     target = resolve_target(user, source, target_workspace_slug, target_project_id).project
-    # Pages to another workspace come in the next step.
-    check_same_workspace(
-        source, target, "page_other_workspace_unsupported", "Moving pages to another workspace is not supported yet."
-    )
+    other_workspace = source.workspace_id != target.workspace_id
 
     pages, left_behind = _collect_tree(user, root, project_id)
     ids = [page.id for page in pages]
@@ -149,6 +174,13 @@ def plan_page_move(user, slug, project_id, page_id, target_workspace_slug, targe
 
     if ProjectPage.objects.filter(page_id__in=ids, project_id=target.id).exists():
         raise MoveError("already_in_target", "A page in this tree is already in the target project.")
+    # A page shared with other projects belongs to all of them; it can change project
+    # within the workspace, but taking it to another workspace would take it from them.
+    if other_workspace and ProjectPage.objects.filter(page_id__in=ids).exclude(project_id=source.id).exists():
+        raise MoveError(
+            "linked_to_other_projects",
+            "A page in this tree is also part of other projects, so it stays in this workspace.",
+        )
 
     labels = LabelMapper(target)
     dropped, label_changes, warnings = [], [], []
@@ -179,9 +211,16 @@ def plan_page_move(user, slug, project_id, page_id, target_workspace_slug, targe
         # No names and no count: these are other people's private pages.
         warnings.append({"item": root.name, "type": "hidden_children_stay", "name": ""})
 
+    if other_workspace and PageLog.objects.filter(page_id__in=ids, entity_name__in=CROSS_REFERENCE_LOGS).exists():
+        warnings.append({"item": root.name, "type": "references_stay", "name": source.workspace.name})
+
     summary = {
         "kind": "page",
-        "source": {"workspace_slug": source.workspace.slug, "project_id": str(source.id)},
+        "source": {
+            "workspace_slug": source.workspace.slug,
+            "workspace_name": source.workspace.name,
+            "project_id": str(source.id),
+        },
         "target": {
             "workspace_slug": target.workspace.slug,
             "workspace_name": target.workspace.name,
@@ -237,6 +276,11 @@ def _apply(plan):
 
     for model, lookup in FOLLOWING_ROWS:
         model.all_objects.filter(**{f"{lookup}__in": ids}).update(**where)
+    if source.workspace_id != target.workspace_id:
+        for model, lookup in WORKSPACE_ROWS:
+            model.all_objects.filter(**{f"{lookup}__in": ids}).update(workspace_id=target.workspace_id)
+    # Removed links to the source project would point across workspaces if ever restored.
+    ProjectPage.all_objects.filter(page_id__in=ids, deleted_at__isnull=False).delete()
 
     MovedEntity.objects.bulk_create(
         [

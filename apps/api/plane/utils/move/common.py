@@ -97,9 +97,7 @@ def source_role(user, slug, project_id):
     if not WorkspaceMember.objects.filter(member=user, workspace__slug=slug, is_active=True).exists():
         return None
     return (
-        ProjectMember.objects.filter(
-            member=user, project_id=project_id, workspace__slug=slug, is_active=True
-        )
+        ProjectMember.objects.filter(member=user, project_id=project_id, workspace__slug=slug, is_active=True)
         .values_list("role", flat=True)
         .first()
     )
