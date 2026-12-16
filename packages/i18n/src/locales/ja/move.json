@@ -6,6 +6,7 @@
       "page": "ページを移動"
     },
     "choose_project": "移動先のプロジェクトを選択",
+    "choose_workspace": "ワークスペース",
     "search_projects": "プロジェクトを検索",
     "no_projects": "項目を追加できる他のプロジェクトがありません。",
     "change_project": "プロジェクトを変更",
@@ -14,6 +15,7 @@
     "preview": {
       "loading": "変更内容を確認しています…",
       "heading": "{project}へ移動",
+      "heading_other_workspace": "{workspace}ワークスペースの{project}へ移動",
       "items": {
         "issue": "{count, plural, one {#件の作業項目} other {サブ作業項目を含む#件の作業項目}}",
         "page": "{count, plural, one {#件のページ} other {子ページを含む#件のページ}}"
@@ -45,7 +47,8 @@
       },
       "warnings": {
         "owner_without_access": "{name}は「{item}」の所有者ですが、移動先のプロジェクトを開くことができません。",
-        "hidden_children_stay": "一部の子ページは他のユーザーのプライベートページです。これらは現在のプロジェクトにトップレベルのページとして残ります。"
+        "hidden_children_stay": "一部の子ページは他のユーザーのプライベートページです。これらは現在のプロジェクトにトップレベルのページとして残ります。",
+        "references_stay": "ページ内の{name}ワークスペースの作業項目、サイクル、モジュール、ページへのメンションはそのまま残ります。これらを開けるのは、{name}ワークスペースにアクセスできるユーザーのみです。"
       }
     },
     "toasts": {
@@ -62,7 +65,7 @@
       "source_forbidden": "この項目を移動する権限がありません。",
       "same_project": "この項目はすでにそのプロジェクトにあります。",
       "work_item_other_workspace": "作業項目は所属するワークスペース内でのみ移動できます。",
-      "page_other_workspace_unsupported": "ページを別のワークスペースに移動することはまだできません。",
+      "linked_to_other_projects": "このツリー内のページが他のプロジェクトにも含まれているため、このワークスペースから移動できません。",
       "draft": "下書きは移動できません。",
       "archived": "移動する前に項目を復元してください。",
       "in_intake": "移動する前に、Intake で作業項目を承認または却下してください。",

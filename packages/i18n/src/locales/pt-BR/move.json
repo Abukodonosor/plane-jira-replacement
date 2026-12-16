@@ -6,6 +6,7 @@
       "page": "Mover página"
     },
     "choose_project": "Escolha o projeto de destino",
+    "choose_workspace": "Espaço de trabalho",
     "search_projects": "Pesquisar projetos",
     "no_projects": "Não há outros projetos aos quais você possa adicionar itens.",
     "change_project": "Alterar projeto",
@@ -14,6 +15,7 @@
     "preview": {
       "loading": "Verificando o que vai mudar…",
       "heading": "Movendo para {project}",
+      "heading_other_workspace": "Movendo para {project} no espaço de trabalho {workspace}",
       "items": {
         "issue": "{count, plural, one {# item de trabalho} many {# itens de trabalho, incluindo sub-itens} other {# itens de trabalho, incluindo sub-itens}}",
         "page": "{count, plural, one {# página} many {# páginas, incluindo subpáginas} other {# páginas, incluindo subpáginas}}"
@@ -45,7 +47,8 @@
       },
       "warnings": {
         "owner_without_access": "\"{item}\" pertence a {name}, mas essa pessoa não pode abrir o projeto de destino.",
-        "hidden_children_stay": "Algumas subpáginas são privadas de outras pessoas. Elas permanecem no projeto atual como páginas de nível superior."
+        "hidden_children_stay": "Algumas subpáginas são privadas de outras pessoas. Elas permanecem no projeto atual como páginas de nível superior.",
+        "references_stay": "As menções na página a itens de trabalho, ciclos, módulos e páginas do espaço de trabalho {name} permanecem como estão. Somente pessoas com acesso ao espaço de trabalho {name} podem abri-las."
       }
     },
     "toasts": {
@@ -62,7 +65,7 @@
       "source_forbidden": "Você não tem permissão para mover este item.",
       "same_project": "O item já está nesse projeto.",
       "work_item_other_workspace": "Itens de trabalho só podem ser movidos dentro do próprio espaço de trabalho.",
-      "page_other_workspace_unsupported": "Ainda não é possível mover páginas para outro espaço de trabalho.",
+      "linked_to_other_projects": "Uma página desta árvore também faz parte de outros projetos, por isso não pode sair deste espaço de trabalho.",
       "draft": "Rascunhos não podem ser movidos.",
       "archived": "Restaure o item antes de movê-lo.",
       "in_intake": "Aceite ou recuse o item de trabalho no Intake antes de movê-lo.",

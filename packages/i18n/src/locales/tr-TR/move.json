@@ -6,6 +6,7 @@
       "page": "Sayfayı taşı"
     },
     "choose_project": "Taşınacak projeyi seçin",
+    "choose_workspace": "Çalışma alanı",
     "search_projects": "Projelerde ara",
     "no_projects": "Öğe ekleyebileceğiniz başka proje yok.",
     "change_project": "Projeyi değiştir",
@@ -14,6 +15,7 @@
     "preview": {
       "loading": "Nelerin değişeceği kontrol ediliyor…",
       "heading": "{project} projesine taşınıyor",
+      "heading_other_workspace": "{workspace} çalışma alanındaki {project} projesine taşınıyor",
       "items": {
         "issue": "{count, plural, one {# iş öğesi} other {# iş öğesi, alt iş öğeleri dahil}}",
         "page": "{count, plural, one {# sayfa} other {# sayfa, alt sayfalar dahil}}"
@@ -45,7 +47,8 @@
       },
       "warnings": {
         "owner_without_access": "{name}, \"{item}\" öğesinin sahibi ancak hedef projeyi açamıyor.",
-        "hidden_children_stay": "Bazı alt sayfalar başka kişilere özel. Bu sayfalar mevcut projede üst düzey sayfa olarak kalır."
+        "hidden_children_stay": "Bazı alt sayfalar başka kişilere özel. Bu sayfalar mevcut projede üst düzey sayfa olarak kalır.",
+        "references_stay": "Sayfadaki {name} çalışma alanına ait iş öğesi, döngü, modül ve sayfa bahsetmeleri olduğu gibi kalır. Bunları yalnızca {name} çalışma alanına erişimi olan kişiler açabilir."
       }
     },
     "toasts": {
@@ -62,7 +65,7 @@
       "source_forbidden": "Bu öğeyi taşıma izniniz yok.",
       "same_project": "Öğe zaten bu projede.",
       "work_item_other_workspace": "İş öğeleri yalnızca kendi çalışma alanı içinde taşınabilir.",
-      "page_other_workspace_unsupported": "Sayfalar henüz başka bir çalışma alanına taşınamaz.",
+      "linked_to_other_projects": "Bu ağaçtaki bir sayfa başka projelerin de parçası olduğundan bu çalışma alanından çıkarılamaz.",
       "draft": "Taslaklar taşınamaz.",
       "archived": "Taşımadan önce öğeyi geri yükleyin.",
       "in_intake": "Taşımadan önce iş öğesini Intake'te kabul edin veya reddedin.",

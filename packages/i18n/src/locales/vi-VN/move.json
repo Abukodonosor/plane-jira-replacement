@@ -6,6 +6,7 @@
       "page": "Di chuyển trang"
     },
     "choose_project": "Chọn dự án đích",
+    "choose_workspace": "Không gian làm việc",
     "search_projects": "Tìm kiếm dự án",
     "no_projects": "Không có dự án nào khác mà bạn có thể thêm mục vào.",
     "change_project": "Đổi dự án",
@@ -14,6 +15,7 @@
     "preview": {
       "loading": "Đang kiểm tra những gì sẽ thay đổi…",
       "heading": "Đang di chuyển đến {project}",
+      "heading_other_workspace": "Đang di chuyển đến {project} trong không gian làm việc {workspace}",
       "items": {
         "issue": "{count, plural, one {# mục công việc} other {# mục công việc, bao gồm cả mục con}}",
         "page": "{count, plural, one {# trang} other {# trang, bao gồm cả trang con}}"
@@ -45,7 +47,8 @@
       },
       "warnings": {
         "owner_without_access": "{name} sở hữu \"{item}\" nhưng không thể mở dự án đích.",
-        "hidden_children_stay": "Một số trang con ở chế độ riêng tư của người khác. Các trang này sẽ ở lại dự án hiện tại dưới dạng trang cấp cao nhất."
+        "hidden_children_stay": "Một số trang con ở chế độ riêng tư của người khác. Các trang này sẽ ở lại dự án hiện tại dưới dạng trang cấp cao nhất.",
+        "references_stay": "Các lượt nhắc đến mục công việc, chu kỳ, mô-đun và trang từ không gian làm việc {name} trong trang vẫn được giữ nguyên. Chỉ những người có quyền truy cập vào không gian làm việc {name} mới có thể mở chúng."
       }
     },
     "toasts": {
@@ -62,7 +65,7 @@
       "source_forbidden": "Bạn không có quyền di chuyển mục này.",
       "same_project": "Mục này đã ở trong dự án đó.",
       "work_item_other_workspace": "Mục công việc chỉ có thể được di chuyển trong không gian làm việc của nó.",
-      "page_other_workspace_unsupported": "Hiện chưa thể di chuyển trang sang không gian làm việc khác.",
+      "linked_to_other_projects": "Một trang trong cây này cũng thuộc các dự án khác, vì vậy không thể rời khỏi không gian làm việc này.",
       "draft": "Không thể di chuyển bản nháp.",
       "archived": "Hãy khôi phục mục trước khi di chuyển.",
       "in_intake": "Hãy chấp nhận hoặc từ chối mục công việc trong Intake trước khi di chuyển.",

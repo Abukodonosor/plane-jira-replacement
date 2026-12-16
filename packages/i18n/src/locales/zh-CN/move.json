@@ -6,6 +6,7 @@
       "page": "移动页面"
     },
     "choose_project": "选择要移动到的项目",
+    "choose_workspace": "工作区",
     "search_projects": "搜索项目",
     "no_projects": "没有其他可供您添加内容的项目。",
     "change_project": "更改项目",
@@ -14,6 +15,7 @@
     "preview": {
       "loading": "正在检查将发生的变更…",
       "heading": "移动到 {project}",
+      "heading_other_workspace": "移动到工作区 {workspace} 中的 {project}",
       "items": {
         "issue": "{count, plural, one {# 个工作项} other {# 个工作项（含子工作项）}}",
         "page": "{count, plural, one {# 个页面} other {# 个页面（含子页面）}}"
@@ -45,7 +47,8 @@
       },
       "warnings": {
         "owner_without_access": "{name} 是“{item}”的所有者，但无法打开目标项目。",
-        "hidden_children_stay": "部分子页面是其他人的私有页面。它们将作为顶级页面保留在当前项目中。"
+        "hidden_children_stay": "部分子页面是其他人的私有页面。它们将作为顶级页面保留在当前项目中。",
+        "references_stay": "页面中对工作区 {name} 的工作项、周期、模块和页面的提及将保持不变。只有有权访问工作区 {name} 的人员才能打开它们。"
       }
     },
     "toasts": {
@@ -62,7 +65,7 @@
       "source_forbidden": "您没有移动此项的权限。",
       "same_project": "此项已在该项目中。",
       "work_item_other_workspace": "工作项只能在其所属工作区内移动。",
-      "page_other_workspace_unsupported": "暂不支持将页面移动到其他工作区。",
+      "linked_to_other_projects": "此页面树中的某个页面同时属于其他项目，因此无法移出此工作区。",
       "draft": "草稿无法移动。",
       "archived": "请先恢复此项，然后再移动。",
       "in_intake": "请先在 Intake 中接受或拒绝该工作项，然后再移动。",

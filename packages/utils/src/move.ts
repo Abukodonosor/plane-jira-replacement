@@ -65,7 +65,7 @@ const MOVE_ERROR_CODES = new Set([
   "source_forbidden",
   "same_project",
   "work_item_other_workspace",
-  "page_other_workspace_unsupported",
+  "linked_to_other_projects",
   "draft",
   "archived",
   "in_intake",

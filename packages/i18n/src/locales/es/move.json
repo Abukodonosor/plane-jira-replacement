@@ -6,6 +6,7 @@
       "page": "Mover página"
     },
     "choose_project": "Elija el proyecto de destino",
+    "choose_workspace": "Espacio de trabajo",
     "search_projects": "Buscar proyectos",
     "no_projects": "No hay otros proyectos a los que pueda agregar elementos.",
     "change_project": "Cambiar proyecto",
@@ -14,6 +15,7 @@
     "preview": {
       "loading": "Comprobando qué cambiará…",
       "heading": "Moviendo a {project}",
+      "heading_other_workspace": "Moviendo a {project} en el espacio de trabajo {workspace}",
       "items": {
         "issue": "{count, plural, one {# elemento de trabajo} other {# elementos de trabajo, incluidos los subelementos}}",
         "page": "{count, plural, one {# página} other {# páginas, incluidas las subpáginas}}"
@@ -45,7 +47,8 @@
       },
       "warnings": {
         "owner_without_access": "{name} es propietario de «{item}», pero no puede abrir el proyecto de destino.",
-        "hidden_children_stay": "Algunas subpáginas son privadas de otras personas. Permanecen en el proyecto actual como páginas de nivel superior."
+        "hidden_children_stay": "Algunas subpáginas son privadas de otras personas. Permanecen en el proyecto actual como páginas de nivel superior.",
+        "references_stay": "Las menciones en la página a elementos de trabajo, ciclos, módulos y páginas del espacio de trabajo {name} se mantienen tal cual. Solo las personas con acceso al espacio de trabajo {name} pueden abrirlas."
       }
     },
     "toasts": {
@@ -62,7 +65,7 @@
       "source_forbidden": "No tiene permiso para mover este elemento.",
       "same_project": "El elemento ya está en ese proyecto.",
       "work_item_other_workspace": "Los elementos de trabajo solo se pueden mover dentro de su espacio de trabajo.",
-      "page_other_workspace_unsupported": "Las páginas aún no se pueden mover a otro espacio de trabajo.",
+      "linked_to_other_projects": "Una página de este árbol también forma parte de otros proyectos, por lo que no puede salir de este espacio de trabajo.",
       "draft": "Los borradores no se pueden mover.",
       "archived": "Restaure el elemento antes de moverlo.",
       "in_intake": "Acepte o rechace el elemento de trabajo en Intake antes de moverlo.",

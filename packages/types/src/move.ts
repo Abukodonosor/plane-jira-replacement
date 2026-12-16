@@ -16,7 +16,8 @@ export type TMoveDroppedType =
   | "github_sync"
   | "published";
 
-export type TMoveWarningType = "owner_without_access" | "hidden_children_stay";
+/** references_stay: a page leaving its workspace mentions things that stay there. */
+export type TMoveWarningType = "owner_without_access" | "hidden_children_stay" | "references_stay";
 
 export type TMoveEntry<T extends string = string> = {
   /** The work item key or page name the entry is about. */
@@ -38,7 +39,7 @@ export type TMovePreviewItem = {
 
 export type TMovePreview = {
   kind: TMoveKind;
-  source: { workspace_slug: string; project_id: string; project_identifier?: string };
+  source: { workspace_slug: string; workspace_name?: string; project_id: string; project_identifier?: string };
   target: {
     workspace_slug: string;
     workspace_name: string;

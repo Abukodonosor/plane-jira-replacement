@@ -6,6 +6,7 @@
       "page": "移動頁面"
     },
     "choose_project": "選擇要移至的專案",
+    "choose_workspace": "工作區",
     "search_projects": "搜尋專案",
     "no_projects": "沒有其他可供您新增內容的專案。",
     "change_project": "變更專案",
@@ -14,6 +15,7 @@
     "preview": {
       "loading": "正在檢查將變更的內容…",
       "heading": "移至 {project}",
+      "heading_other_workspace": "移至工作區 {workspace} 中的 {project}",
       "items": {
         "issue": "{count, plural, one {# 個工作事項} other {# 個工作事項（含子工作事項）}}",
         "page": "{count, plural, one {# 個頁面} other {# 個頁面（含子頁面）}}"
@@ -45,7 +47,8 @@
       },
       "warnings": {
         "owner_without_access": "{name} 是「{item}」的擁有者，但無法開啟目標專案。",
-        "hidden_children_stay": "部分子頁面為其他人的私人頁面。這些頁面將以最上層頁面的形式保留在目前的專案中。"
+        "hidden_children_stay": "部分子頁面為其他人的私人頁面。這些頁面將以最上層頁面的形式保留在目前的專案中。",
+        "references_stay": "頁面中對工作區 {name} 的工作事項、週期、模組和頁面的提及將維持不變。只有有權存取工作區 {name} 的人員才能開啟它們。"
       }
     },
     "toasts": {
@@ -62,7 +65,7 @@
       "source_forbidden": "您沒有移動此項目的權限。",
       "same_project": "此項目已在該專案中。",
       "work_item_other_workspace": "工作事項只能在所屬工作區內移動。",
-      "page_other_workspace_unsupported": "目前尚不支援將頁面移至其他工作區。",
+      "linked_to_other_projects": "此頁面樹中有頁面同時屬於其他專案，因此無法移出此工作區。",
       "draft": "草稿無法移動。",
       "archived": "請先還原此項目再移動。",
       "in_intake": "請先在 Intake 中接受或拒絕此工作事項，再進行移動。",

@@ -6,6 +6,7 @@
       "page": "Pagina verplaatsen"
     },
     "choose_project": "Kies het project waarnaar u wilt verplaatsen",
+    "choose_workspace": "Werkruimte",
     "search_projects": "Projecten zoeken",
     "no_projects": "Er zijn geen andere projecten waaraan u items kunt toevoegen.",
     "change_project": "Project wijzigen",
@@ -14,6 +15,7 @@
     "preview": {
       "loading": "Controleren wat er verandert…",
       "heading": "Verplaatsen naar {project}",
+      "heading_other_workspace": "Verplaatsen naar {project} in werkruimte {workspace}",
       "items": {
         "issue": "{count, plural, one {# werkitem} other {# werkitems, inclusief subwerkitems}}",
         "page": "{count, plural, one {# pagina} other {# pagina's, inclusief subpagina's}}"
@@ -45,7 +47,8 @@
       },
       "warnings": {
         "owner_without_access": "{name} is eigenaar van “{item}” maar kan het doelproject niet openen.",
-        "hidden_children_stay": "Sommige subpagina's zijn privé voor andere personen. Ze blijven als pagina's op het hoogste niveau in het huidige project."
+        "hidden_children_stay": "Sommige subpagina's zijn privé voor andere personen. Ze blijven als pagina's op het hoogste niveau in het huidige project.",
+        "references_stay": "Vermeldingen in de pagina van werkitems, cycli, modules en pagina's uit werkruimte {name} blijven zoals ze zijn. Alleen personen met toegang tot werkruimte {name} kunnen ze openen."
       }
     },
     "toasts": {
@@ -62,7 +65,7 @@
       "source_forbidden": "U hebt geen toestemming om dit item te verplaatsen.",
       "same_project": "Het item staat al in dat project.",
       "work_item_other_workspace": "Werkitems kunnen alleen binnen hun werkruimte worden verplaatst.",
-      "page_other_workspace_unsupported": "Pagina's kunnen nog niet naar een andere werkruimte worden verplaatst.",
+      "linked_to_other_projects": "Een pagina in deze structuur maakt ook deel uit van andere projecten en kan deze werkruimte daarom niet verlaten.",
       "draft": "Concepten kunnen niet worden verplaatst.",
       "archived": "Herstel het item voordat u het verplaatst.",
       "in_intake": "Accepteer of weiger het werkitem in Intake voordat u het verplaatst.",

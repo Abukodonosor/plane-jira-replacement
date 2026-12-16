@@ -6,6 +6,7 @@
       "page": "Move page"
     },
     "choose_project": "Choose the project to move to",
+    "choose_workspace": "Workspace",
     "search_projects": "Search projects",
     "no_projects": "There are no other projects you can add items to.",
     "change_project": "Change project",
@@ -14,6 +15,7 @@
     "preview": {
       "loading": "Checking what will change…",
       "heading": "Moving to {project}",
+      "heading_other_workspace": "Moving to {project} in {workspace}",
       "items": {
         "issue": "{count, plural, one {# work item} other {# work items, including sub-items}}",
         "page": "{count, plural, one {# page} other {# pages, including child pages}}"
@@ -45,7 +47,8 @@
       },
       "warnings": {
         "owner_without_access": "{name} owns \"{item}\" but can't open the target project.",
-        "hidden_children_stay": "Some child pages are private to other people. They stay in the current project as top-level pages."
+        "hidden_children_stay": "Some child pages are private to other people. They stay in the current project as top-level pages.",
+        "references_stay": "Mentions in the page of work items, cycles, modules and pages from {name} stay as they are. Only people with access to {name} can open them."
       }
     },
     "toasts": {
@@ -62,7 +65,7 @@
       "source_forbidden": "You don't have permission to move this item.",
       "same_project": "The item is already in that project.",
       "work_item_other_workspace": "Work items can only be moved within their workspace.",
-      "page_other_workspace_unsupported": "Pages can't be moved to another workspace yet.",
+      "linked_to_other_projects": "A page in this tree is also part of other projects, so it can't leave this workspace.",
       "draft": "Drafts can't be moved.",
       "archived": "Restore the item before moving it.",
       "in_intake": "Accept or decline the work item in intake before moving it.",

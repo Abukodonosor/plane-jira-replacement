@@ -6,6 +6,7 @@
       "page": "Presunúť stránku"
     },
     "choose_project": "Vyberte projekt, do ktorého chcete presúvať",
+    "choose_workspace": "Pracovný priestor",
     "search_projects": "Hľadať projekty",
     "no_projects": "Neexistujú žiadne ďalšie projekty, do ktorých môžete pridávať položky.",
     "change_project": "Zmeniť projekt",
@@ -14,6 +15,7 @@
     "preview": {
       "loading": "Kontroluje sa, čo sa zmení…",
       "heading": "Presun do projektu {project}",
+      "heading_other_workspace": "Presun do projektu {project} v pracovnom priestore {workspace}",
       "items": {
         "issue": "{count, plural, one {# pracovná položka} few {# pracovné položky vrátane podriadených} many {# pracovnej položky vrátane podriadených} other {# pracovných položiek vrátane podriadených}}",
         "page": "{count, plural, one {# stránka} few {# stránky vrátane podstránok} many {# stránky vrátane podstránok} other {# stránok vrátane podstránok}}"
@@ -45,7 +47,8 @@
       },
       "warnings": {
         "owner_without_access": "{name} vlastní „{item}“, ale nemôže otvoriť cieľový projekt.",
-        "hidden_children_stay": "Niektoré podstránky sú súkromné pre iných používateľov. Zostanú v aktuálnom projekte ako stránky najvyššej úrovne."
+        "hidden_children_stay": "Niektoré podstránky sú súkromné pre iných používateľov. Zostanú v aktuálnom projekte ako stránky najvyššej úrovne.",
+        "references_stay": "Zmienky o pracovných položkách, cykloch, moduloch a stránkach z pracovného priestoru {name} zostanú na stránke bez zmeny. Otvoriť ich môžu iba používatelia s prístupom do pracovného priestoru {name}."
       }
     },
     "toasts": {
@@ -62,7 +65,7 @@
       "source_forbidden": "Nemáte oprávnenie presunúť túto položku.",
       "same_project": "Položka už je v tomto projekte.",
       "work_item_other_workspace": "Pracovné položky možno presúvať iba v rámci ich pracovného priestoru.",
-      "page_other_workspace_unsupported": "Stránky zatiaľ nemožno presúvať do iného pracovného priestoru.",
+      "linked_to_other_projects": "Stránka z tohto stromu je súčasťou aj iných projektov, a preto nemôže opustiť tento pracovný priestor.",
       "draft": "Koncepty nemožno presúvať.",
       "archived": "Pred presunom položku obnovte.",
       "in_intake": "Pred presunom pracovnú položku v Intake prijmite alebo odmietnite.",

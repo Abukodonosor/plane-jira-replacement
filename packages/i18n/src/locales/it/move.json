@@ -6,6 +6,7 @@
       "page": "Sposta pagina"
     },
     "choose_project": "Scelga il progetto di destinazione",
+    "choose_workspace": "Spazio di lavoro",
     "search_projects": "Cerca progetti",
     "no_projects": "Non ci sono altri progetti a cui può aggiungere elementi.",
     "change_project": "Cambia progetto",
@@ -14,6 +15,7 @@
     "preview": {
       "loading": "Verifica delle modifiche in corso…",
       "heading": "Spostamento in {project}",
+      "heading_other_workspace": "Spostamento in {project} nello spazio di lavoro {workspace}",
       "items": {
         "issue": "{count, plural, one {# elemento di lavoro} many {# di elementi di lavoro, inclusi i sotto-elementi} other {# elementi di lavoro, inclusi i sotto-elementi}}",
         "page": "{count, plural, one {# pagina} many {# di pagine, incluse le sottopagine} other {# pagine, incluse le sottopagine}}"
@@ -45,7 +47,8 @@
       },
       "warnings": {
         "owner_without_access": "{name} è proprietario di «{item}» ma non può aprire il progetto di destinazione.",
-        "hidden_children_stay": "Alcune sottopagine sono private di altre persone. Rimangono nel progetto attuale come pagine di primo livello."
+        "hidden_children_stay": "Alcune sottopagine sono private di altre persone. Rimangono nel progetto attuale come pagine di primo livello.",
+        "references_stay": "Le menzioni nella pagina di elementi di lavoro, cicli, moduli e pagine dello spazio di lavoro {name} restano invariate. Solo le persone con accesso allo spazio di lavoro {name} possono aprirle."
       }
     },
     "toasts": {
@@ -62,7 +65,7 @@
       "source_forbidden": "Non ha l’autorizzazione per spostare questo elemento.",
       "same_project": "L’elemento si trova già in quel progetto.",
       "work_item_other_workspace": "Gli elementi di lavoro possono essere spostati solo all’interno del loro spazio di lavoro.",
-      "page_other_workspace_unsupported": "Le pagine non possono ancora essere spostate in un altro spazio di lavoro.",
+      "linked_to_other_projects": "Una pagina di questa struttura fa parte anche di altri progetti, quindi non può lasciare questo spazio di lavoro.",
       "draft": "Le bozze non possono essere spostate.",
       "archived": "Ripristini l’elemento prima di spostarlo.",
       "in_intake": "Accetti o rifiuti l’elemento di lavoro in Intake prima di spostarlo.",
