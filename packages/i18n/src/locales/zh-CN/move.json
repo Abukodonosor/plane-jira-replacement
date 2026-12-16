@@ -1,0 +1,80 @@
+{
+  "move": {
+    "action": "移动到…",
+    "title": {
+      "issue": "移动工作项",
+      "page": "移动页面"
+    },
+    "choose_project": "选择要移动到的项目",
+    "choose_workspace": "工作区",
+    "search_projects": "搜索项目",
+    "no_projects": "没有其他可供您添加内容的项目。",
+    "change_project": "更改项目",
+    "submit": "移动",
+    "submitting": "正在移动…",
+    "preview": {
+      "loading": "正在检查将发生的变更…",
+      "heading": "移动到 {project}",
+      "heading_other_workspace": "移动到工作区 {workspace} 中的 {project}",
+      "items": {
+        "issue": "{count, plural, one {# 个工作项} other {# 个工作项（含子工作项）}}",
+        "page": "{count, plural, one {# 个页面} other {# 个页面（含子页面）}}"
+      },
+      "new_key": "{old} 将变为 {new}",
+      "kept_issue": "评论、附件、图片、链接和历史记录将一并移动。",
+      "kept_page": "评论、图片、附件和版本将一并移动。",
+      "no_changes": "其他内容均不变。",
+      "state_changes": "没有同名匹配的状态",
+      "labels_renamed": "按名称匹配的标签",
+      "labels_dropped": "目标项目中没有的标签（将移除）",
+      "dropped": "无法移动的关联（将移除）",
+      "removed_people": "无权访问目标项目的人员（将移除）",
+      "change": "{item}：{from} → {to}",
+      "entry": "{item}：{name}",
+      "dropped_types": {
+        "parent": "父项",
+        "cycle": "周期",
+        "module": "模块",
+        "estimate": "估算",
+        "work_item_type": "工作项类型",
+        "intake": "Intake 记录",
+        "github_sync": "GitHub 同步",
+        "published": "已发布的链接"
+      },
+      "people_types": {
+        "assignee": "负责人",
+        "subscriber": "订阅者"
+      },
+      "warnings": {
+        "owner_without_access": "{name} 是“{item}”的所有者，但无法打开目标项目。",
+        "hidden_children_stay": "部分子页面是其他人的私有页面。它们将作为顶级页面保留在当前项目中。",
+        "references_stay": "页面中对工作区 {name} 的工作项、周期、模块和页面的提及将保持不变。只有有权访问工作区 {name} 的人员才能打开它们。"
+      }
+    },
+    "toasts": {
+      "success_title": "已移动",
+      "success_issue": "该工作项现在为 {key}。",
+      "success_page": "该页面现已位于 {project} 中。",
+      "error_title": "无法移动"
+    },
+    "errors": {
+      "generic": "出现错误。请重试。",
+      "not_found": "此项已不存在，或您无权查看。",
+      "target_not_found": "您无法将内容移动到该项目。",
+      "target_forbidden": "您需要是目标项目的管理员或成员。",
+      "source_forbidden": "您没有移动此项的权限。",
+      "same_project": "此项已在该项目中。",
+      "work_item_other_workspace": "工作项只能在其所属工作区内移动。",
+      "linked_to_other_projects": "此页面树中的某个页面同时属于其他项目，因此无法移出此工作区。",
+      "draft": "草稿无法移动。",
+      "archived": "请先恢复此项，然后再移动。",
+      "in_intake": "请先在 Intake 中接受或拒绝该工作项，然后再移动。",
+      "too_many": "子工作项过多，无法一次移动。",
+      "plan_changed": "自您打开此窗口以来，内容已发生变化。请重新查看变更。",
+      "already_in_target": "此页面树中的某个页面已在该项目中。",
+      "target_has_no_states": "目标项目没有状态。"
+    },
+    "activity": "将工作项从 {from} 移动到 {to}",
+    "redirecting": "此项已被移动。正在跳转到新位置…"
+  }
+}

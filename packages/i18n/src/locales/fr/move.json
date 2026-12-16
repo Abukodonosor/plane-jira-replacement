@@ -1,0 +1,80 @@
+{
+  "move": {
+    "action": "Déplacer vers…",
+    "title": {
+      "issue": "Déplacer l’élément de travail",
+      "page": "Déplacer la page"
+    },
+    "choose_project": "Choisissez le projet de destination",
+    "choose_workspace": "Espace de travail",
+    "search_projects": "Rechercher des projets",
+    "no_projects": "Aucun autre projet ne vous permet d’ajouter des éléments.",
+    "change_project": "Changer de projet",
+    "submit": "Déplacer",
+    "submitting": "Déplacement…",
+    "preview": {
+      "loading": "Vérification des modifications…",
+      "heading": "Déplacement vers {project}",
+      "heading_other_workspace": "Déplacement vers {project} dans l’espace de travail {workspace}",
+      "items": {
+        "issue": "{count, plural, one {# élément de travail} many {# d’éléments de travail, sous-éléments compris} other {# éléments de travail, sous-éléments compris}}",
+        "page": "{count, plural, one {# page} many {# de pages, sous-pages comprises} other {# pages, sous-pages comprises}}"
+      },
+      "new_key": "{old} devient {new}",
+      "kept_issue": "Les commentaires, pièces jointes, images, liens et l’historique sont déplacés avec lui.",
+      "kept_page": "Les commentaires, images, pièces jointes et versions sont déplacés avec elle.",
+      "no_changes": "Rien d’autre ne change.",
+      "state_changes": "États sans correspondance de nom",
+      "labels_renamed": "Étiquettes associées par nom",
+      "labels_dropped": "Étiquettes absentes du projet cible (supprimées)",
+      "dropped": "Liens impossibles à déplacer (supprimés)",
+      "removed_people": "Personnes sans accès au projet cible (retirées)",
+      "change": "{item} : {from} → {to}",
+      "entry": "{item} : {name}",
+      "dropped_types": {
+        "parent": "Parent",
+        "cycle": "Cycle",
+        "module": "Module",
+        "estimate": "Estimation",
+        "work_item_type": "Type d’élément de travail",
+        "intake": "Entrée Intake",
+        "github_sync": "Synchronisation GitHub",
+        "published": "Lien publié"
+      },
+      "people_types": {
+        "assignee": "Responsable",
+        "subscriber": "Abonné"
+      },
+      "warnings": {
+        "owner_without_access": "{name} est propriétaire de « {item} » mais ne peut pas ouvrir le projet cible.",
+        "hidden_children_stay": "Certaines sous-pages sont privées et appartiennent à d’autres personnes. Elles restent dans le projet actuel en tant que pages de premier niveau.",
+        "references_stay": "Les mentions d’éléments de travail, de cycles, de modules et de pages de l’espace de travail {name} restent telles quelles dans la page. Seules les personnes ayant accès à l’espace de travail {name} peuvent les ouvrir."
+      }
+    },
+    "toasts": {
+      "success_title": "Déplacé",
+      "success_issue": "L’élément de travail est désormais {key}.",
+      "success_page": "La page se trouve désormais dans {project}.",
+      "error_title": "Échec du déplacement"
+    },
+    "errors": {
+      "generic": "Une erreur s’est produite. Veuillez réessayer.",
+      "not_found": "Cet élément n’existe plus ou vous n’y avez pas accès.",
+      "target_not_found": "Vous ne pouvez pas déplacer d’éléments vers ce projet.",
+      "target_forbidden": "Vous devez être administrateur ou membre du projet cible.",
+      "source_forbidden": "Vous n’avez pas l’autorisation de déplacer cet élément.",
+      "same_project": "L’élément se trouve déjà dans ce projet.",
+      "work_item_other_workspace": "Les éléments de travail ne peuvent être déplacés qu’au sein de leur espace de travail.",
+      "linked_to_other_projects": "Une page de cette arborescence appartient aussi à d’autres projets et ne peut donc pas quitter cet espace de travail.",
+      "draft": "Les brouillons ne peuvent pas être déplacés.",
+      "archived": "Restaurez l’élément avant de le déplacer.",
+      "in_intake": "Acceptez ou refusez l’élément de travail dans Intake avant de le déplacer.",
+      "too_many": "Trop de sous-éléments à déplacer en une seule fois.",
+      "plan_changed": "Des modifications ont eu lieu depuis l’ouverture. Vérifiez à nouveau les changements.",
+      "already_in_target": "Une page de cette arborescence se trouve déjà dans ce projet.",
+      "target_has_no_states": "Le projet cible n’a aucun état."
+    },
+    "activity": "a déplacé l’élément de travail de {from} vers {to}",
+    "redirecting": "Cet élément a été déplacé. Redirection vers son nouvel emplacement…"
+  }
+}

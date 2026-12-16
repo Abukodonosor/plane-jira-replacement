@@ -1,0 +1,80 @@
+{
+  "move": {
+    "action": "Mută în…",
+    "title": {
+      "issue": "Mută activitatea",
+      "page": "Mută pagina"
+    },
+    "choose_project": "Alegeți proiectul de destinație",
+    "choose_workspace": "Spațiu de lucru",
+    "search_projects": "Căutați proiecte",
+    "no_projects": "Nu există alte proiecte în care să puteți adăuga elemente.",
+    "change_project": "Schimbați proiectul",
+    "submit": "Mută",
+    "submitting": "Se mută…",
+    "preview": {
+      "loading": "Se verifică ce se va schimba…",
+      "heading": "Mutare în {project}",
+      "heading_other_workspace": "Mutare în {project} din spațiul de lucru {workspace}",
+      "items": {
+        "issue": "{count, plural, one {# activitate} few {# activități, inclusiv sub-activitățile} other {# de activități, inclusiv sub-activitățile}}",
+        "page": "{count, plural, one {# pagină} few {# pagini, inclusiv subpaginile} other {# de pagini, inclusiv subpaginile}}"
+      },
+      "new_key": "{old} devine {new}",
+      "kept_issue": "Comentariile, atașamentele, imaginile, linkurile și istoricul sunt mutate odată cu ea.",
+      "kept_page": "Comentariile, imaginile, atașamentele și versiunile sunt mutate odată cu ea.",
+      "no_changes": "Nimic altceva nu se schimbă.",
+      "state_changes": "Stări fără corespondent după nume",
+      "labels_renamed": "Etichete potrivite după nume",
+      "labels_dropped": "Etichete pe care proiectul de destinație nu le are (eliminate)",
+      "dropped": "Legături care nu pot fi mutate (eliminate)",
+      "removed_people": "Persoane fără acces la proiectul de destinație (eliminate)",
+      "change": "{item}: {from} → {to}",
+      "entry": "{item}: {name}",
+      "dropped_types": {
+        "parent": "Părinte",
+        "cycle": "Ciclu",
+        "module": "Modul",
+        "estimate": "Estimare",
+        "work_item_type": "Tipul activității",
+        "intake": "Înregistrare Intake",
+        "github_sync": "Sincronizare GitHub",
+        "published": "Link publicat"
+      },
+      "people_types": {
+        "assignee": "Responsabil",
+        "subscriber": "Abonat"
+      },
+      "warnings": {
+        "owner_without_access": "{name} deține „{item}”, dar nu poate deschide proiectul de destinație.",
+        "hidden_children_stay": "Unele subpagini sunt private pentru alte persoane. Acestea rămân în proiectul curent ca pagini de nivel superior.",
+        "references_stay": "Mențiunile din pagină către activități, cicluri, module și pagini din spațiul de lucru {name} rămân neschimbate. Doar persoanele cu acces la spațiul de lucru {name} le pot deschide."
+      }
+    },
+    "toasts": {
+      "success_title": "Mutat",
+      "success_issue": "Activitatea este acum {key}.",
+      "success_page": "Pagina se află acum în {project}.",
+      "error_title": "Mutarea nu a reușit"
+    },
+    "errors": {
+      "generic": "Ceva nu a funcționat. Încercați din nou.",
+      "not_found": "Acest element nu mai există sau nu îl puteți vedea.",
+      "target_not_found": "Nu puteți muta elemente în acel proiect.",
+      "target_forbidden": "Trebuie să fiți administrator sau membru al proiectului de destinație.",
+      "source_forbidden": "Nu aveți permisiunea de a muta acest element.",
+      "same_project": "Elementul se află deja în acel proiect.",
+      "work_item_other_workspace": "Activitățile pot fi mutate doar în cadrul spațiului lor de lucru.",
+      "linked_to_other_projects": "O pagină din această ierarhie face parte și din alte proiecte, așa că nu poate părăsi acest spațiu de lucru.",
+      "draft": "Schițele nu pot fi mutate.",
+      "archived": "Restaurați elementul înainte de a-l muta.",
+      "in_intake": "Acceptați sau refuzați activitatea în Intake înainte de a o muta.",
+      "too_many": "Prea multe sub-activități pentru a fi mutate deodată.",
+      "plan_changed": "Ceva s-a schimbat de când ați deschis această fereastră. Verificați din nou modificările.",
+      "already_in_target": "O pagină din această ierarhie se află deja în acel proiect.",
+      "target_has_no_states": "Proiectul de destinație nu are stări."
+    },
+    "activity": "a mutat activitatea din {from} în {to}",
+    "redirecting": "Acest element a fost mutat. Sunteți redirecționat către noua locație…"
+  }
+}

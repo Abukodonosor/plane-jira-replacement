@@ -80,7 +80,7 @@ export interface IProjectPageStore {
   removePage: (params: { pageId: string; shouldSync?: boolean }) => Promise<void>;
   setSubtreeArchivedAt: (pageId: string, archivedAt: string | null) => void;
   reorderPage: (pageId: string, payload: TPageReorderPayload, projectId?: string) => Promise<void>;
-  movePage: (workspaceSlug: string, projectId: string, pageId: string, newProjectId: string) => Promise<void>;
+  forgetMovedPages: (pageIds: string[]) => void;
 }
 
 export class ProjectPageStore implements IProjectPageStore {
@@ -121,7 +121,7 @@ export class ProjectPageStore implements IProjectPageStore {
       setSubtreeArchivedAt: action,
       reorderPage: action,
       fetchProjectPagesForSidebar: action,
-      movePage: action,
+      forgetMovedPages: action,
     });
     this.rootStore = store;
     // service
@@ -499,21 +499,10 @@ export class ProjectPageStore implements IProjectPageStore {
   };
 
   /**
-   * @description move a page to a new project
-   * @param {string} workspaceSlug
-   * @param {string} projectId
-   * @param {string} pageId
-   * @param {string} newProjectId
+   * @description drop pages that moved to another project (the move itself goes through MoveService)
+   * @param {string[]} pageIds the moved page and its child pages
    */
-  movePage = async (workspaceSlug: string, projectId: string, pageId: string, newProjectId: string) => {
-    try {
-      await this.service.move(workspaceSlug, projectId, pageId, newProjectId);
-      runInAction(() => {
-        unset(this.data, [pageId]);
-      });
-    } catch (error) {
-      console.error("Unable to move page", error);
-      throw error;
-    }
+  forgetMovedPages = (pageIds: string[]) => {
+    pageIds.forEach((pageId) => unset(this.data, [pageId]));
   };
 }

@@ -1,0 +1,80 @@
+{
+  "move": {
+    "action": "Przenieś do…",
+    "title": {
+      "issue": "Przenieś element pracy",
+      "page": "Przenieś stronę"
+    },
+    "choose_project": "Wybierz projekt docelowy",
+    "choose_workspace": "Przestrzeń robocza",
+    "search_projects": "Szukaj projektów",
+    "no_projects": "Brak innych projektów, do których można dodawać elementy.",
+    "change_project": "Zmień projekt",
+    "submit": "Przenieś",
+    "submitting": "Przenoszenie…",
+    "preview": {
+      "loading": "Sprawdzanie, co się zmieni…",
+      "heading": "Przenoszenie do projektu {project}",
+      "heading_other_workspace": "Przenoszenie do projektu {project} w przestrzeni roboczej {workspace}",
+      "items": {
+        "issue": "{count, plural, one {# element pracy} few {# elementy pracy, w tym elementy podrzędne} many {# elementów pracy, w tym elementy podrzędne} other {# elementu pracy, w tym elementy podrzędne}}",
+        "page": "{count, plural, one {# strona} few {# strony, w tym podstrony} many {# stron, w tym podstrony} other {# strony, w tym podstrony}}"
+      },
+      "new_key": "{old} zmieni się na {new}",
+      "kept_issue": "Komentarze, załączniki, obrazy, linki i historia zostaną przeniesione razem z nim.",
+      "kept_page": "Komentarze, obrazy, załączniki i wersje zostaną przeniesione razem z nią.",
+      "no_changes": "Nic więcej się nie zmieni.",
+      "state_changes": "Stany bez dopasowania po nazwie",
+      "labels_renamed": "Etykiety dopasowane po nazwie",
+      "labels_dropped": "Etykiety, których nie ma w projekcie docelowym (zostaną usunięte)",
+      "dropped": "Powiązania, których nie można przenieść (zostaną usunięte)",
+      "removed_people": "Osoby bez dostępu do projektu docelowego (zostaną usunięte)",
+      "change": "{item}: {from} → {to}",
+      "entry": "{item}: {name}",
+      "dropped_types": {
+        "parent": "Element nadrzędny",
+        "cycle": "Cykl",
+        "module": "Moduł",
+        "estimate": "Szacowanie",
+        "work_item_type": "Typ elementu pracy",
+        "intake": "Wpis w Intake",
+        "github_sync": "Synchronizacja z GitHub",
+        "published": "Opublikowany link"
+      },
+      "people_types": {
+        "assignee": "Przypisano",
+        "subscriber": "Subskrybent"
+      },
+      "warnings": {
+        "owner_without_access": "{name} jest właścicielem „{item}“, ale nie może otworzyć projektu docelowego.",
+        "hidden_children_stay": "Niektóre podstrony są prywatne dla innych osób. Pozostaną w bieżącym projekcie jako strony najwyższego poziomu.",
+        "references_stay": "Wzmianki na stronie o elementach pracy, cyklach, modułach i stronach z przestrzeni roboczej {name} pozostają bez zmian. Otworzyć je mogą tylko osoby z dostępem do przestrzeni roboczej {name}."
+      }
+    },
+    "toasts": {
+      "success_title": "Przeniesiono",
+      "success_issue": "Element pracy to teraz {key}.",
+      "success_page": "Strona jest teraz w projekcie {project}.",
+      "error_title": "Nie udało się przenieść"
+    },
+    "errors": {
+      "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+      "not_found": "Ten element już nie istnieje lub jest niedostępny.",
+      "target_not_found": "Nie można przenosić elementów do tego projektu.",
+      "target_forbidden": "Wymagana jest rola administratora lub członka projektu docelowego.",
+      "source_forbidden": "Brak uprawnień do przeniesienia tego elementu.",
+      "same_project": "Element jest już w tym projekcie.",
+      "work_item_other_workspace": "Elementy pracy można przenosić tylko w obrębie ich przestrzeni roboczej.",
+      "linked_to_other_projects": "Jedna ze stron w tym drzewie należy także do innych projektów, więc nie może opuścić tej przestrzeni roboczej.",
+      "draft": "Nie można przenosić szkiców.",
+      "archived": "Przed przeniesieniem należy przywrócić element.",
+      "in_intake": "Przed przeniesieniem należy zaakceptować lub odrzucić element pracy w Intake.",
+      "too_many": "Zbyt wiele elementów podrzędnych do przeniesienia naraz.",
+      "plan_changed": "Od otwarcia tego okna coś się zmieniło. Należy ponownie przejrzeć zmiany.",
+      "already_in_target": "Jedna ze stron w tym drzewie jest już w tym projekcie.",
+      "target_has_no_states": "Projekt docelowy nie ma stanów."
+    },
+    "activity": "przeniósł/przeniosła element pracy z {from} do {to}",
+    "redirecting": "Ten element został przeniesiony. Trwa przekierowanie do jego nowej lokalizacji…"
+  }
+}

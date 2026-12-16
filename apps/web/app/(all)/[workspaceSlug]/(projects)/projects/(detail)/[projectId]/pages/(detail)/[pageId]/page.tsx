@@ -25,6 +25,7 @@ import { useEditorConfig } from "@/hooks/editor";
 import { useEditorAsset } from "@/hooks/store/use-editor-asset";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { useMovedItemRedirect } from "@/hooks/use-moved-item-redirect";
 // plane web hooks
 import { EPageStoreType, usePage, usePageStore } from "@/hooks/store";
 // plane web services
@@ -74,24 +75,30 @@ function PageDetailsPage({ params }: Route.ComponentProps) {
       revalidateOnReconnect: true,
     }
   );
+  // A page that moved to another project keeps its id: follow it if the user can see it there.
+  const { isChecking: isCheckingMovedPage } = useMovedItemRedirect(
+    workspaceSlug,
+    pageDetailsError ? { kind: "page", project_id: projectId, id: pageId } : null,
+    (location) => `/${location.workspace_slug}/projects/${location.project_id}/pages/${location.id}/`
+  );
   // page root handlers
   const pageRootHandlers: TPageRootHandlers = useMemo(
     () => ({
       create: createPage,
-      fetchAllVersions: async (pageId) =>
-        await projectPageVersionService.fetchAllVersions(workspaceSlug, projectId, pageId),
+      fetchAllVersions: async (versionPageId) =>
+        await projectPageVersionService.fetchAllVersions(workspaceSlug, projectId, versionPageId),
       fetchDescriptionBinary: async () => {
         if (!id) return;
         return await projectPageService.fetchDescriptionBinary(workspaceSlug, projectId, id);
       },
       fetchEntity: fetchEntityCallback,
-      fetchVersionDetails: async (pageId, versionId) =>
-        await projectPageVersionService.fetchVersionById(workspaceSlug, projectId, pageId, versionId),
-      restoreVersion: async (pageId, versionId) =>
-        await projectPageVersionService.restoreVersion(workspaceSlug, projectId, pageId, versionId),
-      getRedirectionLink: (pageId) => {
-        if (pageId) {
-          return `/${workspaceSlug}/projects/${projectId}/pages/${pageId}`;
+      fetchVersionDetails: async (versionPageId, versionId) =>
+        await projectPageVersionService.fetchVersionById(workspaceSlug, projectId, versionPageId, versionId),
+      restoreVersion: async (versionPageId, versionId) =>
+        await projectPageVersionService.restoreVersion(workspaceSlug, projectId, versionPageId, versionId),
+      getRedirectionLink: (targetPageId) => {
+        if (targetPageId) {
+          return `/${workspaceSlug}/projects/${projectId}/pages/${targetPageId}`;
         } else {
           return `/${workspaceSlug}/projects/${projectId}/pages`;
         }
@@ -150,7 +157,7 @@ function PageDetailsPage({ params }: Route.ComponentProps) {
     }
   }, [page?.deleted_at, page?.id, router, pageRootHandlers]);
 
-  if ((!page || !id) && !pageDetailsError)
+  if (((!page || !id) && !pageDetailsError) || isCheckingMovedPage)
     return (
       <div className="grid size-full place-items-center">
         <LogoSpinner />

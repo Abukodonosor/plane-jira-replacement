@@ -1,0 +1,80 @@
+{
+  "move": {
+    "action": "Verplaatsen naar…",
+    "title": {
+      "issue": "Werkitem verplaatsen",
+      "page": "Pagina verplaatsen"
+    },
+    "choose_project": "Kies het project waarnaar u wilt verplaatsen",
+    "choose_workspace": "Werkruimte",
+    "search_projects": "Projecten zoeken",
+    "no_projects": "Er zijn geen andere projecten waaraan u items kunt toevoegen.",
+    "change_project": "Project wijzigen",
+    "submit": "Verplaatsen",
+    "submitting": "Bezig met verplaatsen…",
+    "preview": {
+      "loading": "Controleren wat er verandert…",
+      "heading": "Verplaatsen naar {project}",
+      "heading_other_workspace": "Verplaatsen naar {project} in werkruimte {workspace}",
+      "items": {
+        "issue": "{count, plural, one {# werkitem} other {# werkitems, inclusief subwerkitems}}",
+        "page": "{count, plural, one {# pagina} other {# pagina's, inclusief subpagina's}}"
+      },
+      "new_key": "{old} wordt {new}",
+      "kept_issue": "Reacties, bijlagen, afbeeldingen, koppelingen en geschiedenis worden meeverplaatst.",
+      "kept_page": "Reacties, afbeeldingen, bijlagen en versies worden meeverplaatst.",
+      "no_changes": "Verder verandert er niets.",
+      "state_changes": "Statussen zonder overeenkomst op naam",
+      "labels_renamed": "Labels gekoppeld op naam",
+      "labels_dropped": "Labels die het doelproject niet heeft (verwijderd)",
+      "dropped": "Koppelingen die niet kunnen worden verplaatst (verwijderd)",
+      "removed_people": "Personen zonder toegang tot het doelproject (verwijderd)",
+      "change": "{item}: {from} → {to}",
+      "entry": "{item}: {name}",
+      "dropped_types": {
+        "parent": "Bovenliggend",
+        "cycle": "Cyclus",
+        "module": "Module",
+        "estimate": "Inschatting",
+        "work_item_type": "Werkitemtype",
+        "intake": "Intake-record",
+        "github_sync": "GitHub-synchronisatie",
+        "published": "Gepubliceerde koppeling"
+      },
+      "people_types": {
+        "assignee": "Toegewezene",
+        "subscriber": "Abonnee"
+      },
+      "warnings": {
+        "owner_without_access": "{name} is eigenaar van “{item}” maar kan het doelproject niet openen.",
+        "hidden_children_stay": "Sommige subpagina's zijn privé voor andere personen. Ze blijven als pagina's op het hoogste niveau in het huidige project.",
+        "references_stay": "Vermeldingen in de pagina van werkitems, cycli, modules en pagina's uit werkruimte {name} blijven zoals ze zijn. Alleen personen met toegang tot werkruimte {name} kunnen ze openen."
+      }
+    },
+    "toasts": {
+      "success_title": "Verplaatst",
+      "success_issue": "Het werkitem is nu {key}.",
+      "success_page": "De pagina staat nu in {project}.",
+      "error_title": "Verplaatsen mislukt"
+    },
+    "errors": {
+      "generic": "Er is iets misgegaan. Probeer het opnieuw.",
+      "not_found": "Dit item bestaat niet meer of u hebt er geen toegang toe.",
+      "target_not_found": "U kunt geen items naar dat project verplaatsen.",
+      "target_forbidden": "U moet beheerder of lid van het doelproject zijn.",
+      "source_forbidden": "U hebt geen toestemming om dit item te verplaatsen.",
+      "same_project": "Het item staat al in dat project.",
+      "work_item_other_workspace": "Werkitems kunnen alleen binnen hun werkruimte worden verplaatst.",
+      "linked_to_other_projects": "Een pagina in deze structuur maakt ook deel uit van andere projecten en kan deze werkruimte daarom niet verlaten.",
+      "draft": "Concepten kunnen niet worden verplaatst.",
+      "archived": "Herstel het item voordat u het verplaatst.",
+      "in_intake": "Accepteer of weiger het werkitem in Intake voordat u het verplaatst.",
+      "too_many": "Te veel subitems om in één keer te verplaatsen.",
+      "plan_changed": "Er is iets veranderd sinds u dit opende. Bekijk de wijzigingen opnieuw.",
+      "already_in_target": "Een pagina in deze structuur staat al in dat project.",
+      "target_has_no_states": "Het doelproject heeft geen statussen."
+    },
+    "activity": "heeft het werkitem verplaatst van {from} naar {to}",
+    "redirecting": "Dit item is verplaatst. U wordt doorgestuurd naar de nieuwe locatie…"
+  }
+}

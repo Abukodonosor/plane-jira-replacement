@@ -1,0 +1,80 @@
+{
+  "move": {
+    "action": "Taşı…",
+    "title": {
+      "issue": "İş öğesini taşı",
+      "page": "Sayfayı taşı"
+    },
+    "choose_project": "Taşınacak projeyi seçin",
+    "choose_workspace": "Çalışma alanı",
+    "search_projects": "Projelerde ara",
+    "no_projects": "Öğe ekleyebileceğiniz başka proje yok.",
+    "change_project": "Projeyi değiştir",
+    "submit": "Taşı",
+    "submitting": "Taşınıyor…",
+    "preview": {
+      "loading": "Nelerin değişeceği kontrol ediliyor…",
+      "heading": "{project} projesine taşınıyor",
+      "heading_other_workspace": "{workspace} çalışma alanındaki {project} projesine taşınıyor",
+      "items": {
+        "issue": "{count, plural, one {# iş öğesi} other {# iş öğesi, alt iş öğeleri dahil}}",
+        "page": "{count, plural, one {# sayfa} other {# sayfa, alt sayfalar dahil}}"
+      },
+      "new_key": "{old}, {new} olarak değişir",
+      "kept_issue": "Yorumlar, ekler, görseller, bağlantılar ve geçmiş de birlikte taşınır.",
+      "kept_page": "Yorumlar, görseller, ekler ve sürümler de birlikte taşınır.",
+      "no_changes": "Başka hiçbir şey değişmez.",
+      "state_changes": "Adıyla eşleşmeyen durumlar",
+      "labels_renamed": "Adıyla eşleşen etiketler",
+      "labels_dropped": "Hedef projede olmayan etiketler (kaldırılır)",
+      "dropped": "Taşınamayan bağlantılar (kaldırılır)",
+      "removed_people": "Hedef projeye erişimi olmayan kişiler (kaldırılır)",
+      "change": "{item}: {from} → {to}",
+      "entry": "{item}: {name}",
+      "dropped_types": {
+        "parent": "Üst",
+        "cycle": "Döngü",
+        "module": "Modül",
+        "estimate": "Tahmin",
+        "work_item_type": "İş öğesi türü",
+        "intake": "Intake kaydı",
+        "github_sync": "GitHub senkronizasyonu",
+        "published": "Yayınlanmış bağlantı"
+      },
+      "people_types": {
+        "assignee": "Atanan",
+        "subscriber": "Abone"
+      },
+      "warnings": {
+        "owner_without_access": "{name}, \"{item}\" öğesinin sahibi ancak hedef projeyi açamıyor.",
+        "hidden_children_stay": "Bazı alt sayfalar başka kişilere özel. Bu sayfalar mevcut projede üst düzey sayfa olarak kalır.",
+        "references_stay": "Sayfadaki {name} çalışma alanına ait iş öğesi, döngü, modül ve sayfa bahsetmeleri olduğu gibi kalır. Bunları yalnızca {name} çalışma alanına erişimi olan kişiler açabilir."
+      }
+    },
+    "toasts": {
+      "success_title": "Taşındı",
+      "success_issue": "İş öğesi artık {key}.",
+      "success_page": "Sayfa artık {project} projesinde.",
+      "error_title": "Taşınamadı"
+    },
+    "errors": {
+      "generic": "Bir şeyler ters gitti. Tekrar deneyin.",
+      "not_found": "Bu öğe artık mevcut değil veya görüntüleme izniniz yok.",
+      "target_not_found": "Bu projeye öğe taşıyamazsınız.",
+      "target_forbidden": "Hedef projede yönetici veya üye olmanız gerekir.",
+      "source_forbidden": "Bu öğeyi taşıma izniniz yok.",
+      "same_project": "Öğe zaten bu projede.",
+      "work_item_other_workspace": "İş öğeleri yalnızca kendi çalışma alanı içinde taşınabilir.",
+      "linked_to_other_projects": "Bu ağaçtaki bir sayfa başka projelerin de parçası olduğundan bu çalışma alanından çıkarılamaz.",
+      "draft": "Taslaklar taşınamaz.",
+      "archived": "Taşımadan önce öğeyi geri yükleyin.",
+      "in_intake": "Taşımadan önce iş öğesini Intake'te kabul edin veya reddedin.",
+      "too_many": "Aynı anda taşınacak çok fazla alt öğe var.",
+      "plan_changed": "Bu pencereyi açtığınızdan beri bir şeyler değişti. Değişiklikleri tekrar gözden geçirin.",
+      "already_in_target": "Bu ağaçtaki bir sayfa zaten o projede.",
+      "target_has_no_states": "Hedef projede hiç durum yok."
+    },
+    "activity": "iş öğesini {from} projesinden {to} projesine taşıdı",
+    "redirecting": "Bu öğe taşındı. Yeni konumuna yönlendiriliyorsunuz…"
+  }
+}

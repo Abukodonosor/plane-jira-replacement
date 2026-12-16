@@ -1,0 +1,80 @@
+{
+  "move": {
+    "action": "Sposta in…",
+    "title": {
+      "issue": "Sposta elemento di lavoro",
+      "page": "Sposta pagina"
+    },
+    "choose_project": "Scelga il progetto di destinazione",
+    "choose_workspace": "Spazio di lavoro",
+    "search_projects": "Cerca progetti",
+    "no_projects": "Non ci sono altri progetti a cui può aggiungere elementi.",
+    "change_project": "Cambia progetto",
+    "submit": "Sposta",
+    "submitting": "Spostamento…",
+    "preview": {
+      "loading": "Verifica delle modifiche in corso…",
+      "heading": "Spostamento in {project}",
+      "heading_other_workspace": "Spostamento in {project} nello spazio di lavoro {workspace}",
+      "items": {
+        "issue": "{count, plural, one {# elemento di lavoro} many {# di elementi di lavoro, inclusi i sotto-elementi} other {# elementi di lavoro, inclusi i sotto-elementi}}",
+        "page": "{count, plural, one {# pagina} many {# di pagine, incluse le sottopagine} other {# pagine, incluse le sottopagine}}"
+      },
+      "new_key": "{old} diventa {new}",
+      "kept_issue": "Commenti, allegati, immagini, link e cronologia vengono spostati insieme all’elemento.",
+      "kept_page": "Commenti, immagini, allegati e versioni vengono spostati insieme alla pagina.",
+      "no_changes": "Nient’altro cambia.",
+      "state_changes": "Stati senza corrispondenza per nome",
+      "labels_renamed": "Etichette abbinate per nome",
+      "labels_dropped": "Etichette non presenti nel progetto di destinazione (rimosse)",
+      "dropped": "Collegamenti che non possono essere spostati (rimossi)",
+      "removed_people": "Persone senza accesso al progetto di destinazione (rimosse)",
+      "change": "{item}: {from} → {to}",
+      "entry": "{item}: {name}",
+      "dropped_types": {
+        "parent": "Principale",
+        "cycle": "Ciclo",
+        "module": "Modulo",
+        "estimate": "Stima",
+        "work_item_type": "Tipo di elemento di lavoro",
+        "intake": "Voce di Intake",
+        "github_sync": "Sincronizzazione GitHub",
+        "published": "Link pubblicato"
+      },
+      "people_types": {
+        "assignee": "Assegnatario",
+        "subscriber": "Iscritto"
+      },
+      "warnings": {
+        "owner_without_access": "{name} è proprietario di «{item}» ma non può aprire il progetto di destinazione.",
+        "hidden_children_stay": "Alcune sottopagine sono private di altre persone. Rimangono nel progetto attuale come pagine di primo livello.",
+        "references_stay": "Le menzioni nella pagina di elementi di lavoro, cicli, moduli e pagine dello spazio di lavoro {name} restano invariate. Solo le persone con accesso allo spazio di lavoro {name} possono aprirle."
+      }
+    },
+    "toasts": {
+      "success_title": "Spostato",
+      "success_issue": "L’elemento di lavoro ora è {key}.",
+      "success_page": "La pagina ora si trova in {project}.",
+      "error_title": "Impossibile spostare"
+    },
+    "errors": {
+      "generic": "Si è verificato un errore. Riprovi.",
+      "not_found": "Questo elemento non esiste più o non ha i permessi per vederlo.",
+      "target_not_found": "Non può spostare elementi in quel progetto.",
+      "target_forbidden": "Deve essere amministratore o membro del progetto di destinazione.",
+      "source_forbidden": "Non ha l’autorizzazione per spostare questo elemento.",
+      "same_project": "L’elemento si trova già in quel progetto.",
+      "work_item_other_workspace": "Gli elementi di lavoro possono essere spostati solo all’interno del loro spazio di lavoro.",
+      "linked_to_other_projects": "Una pagina di questa struttura fa parte anche di altri progetti, quindi non può lasciare questo spazio di lavoro.",
+      "draft": "Le bozze non possono essere spostate.",
+      "archived": "Ripristini l’elemento prima di spostarlo.",
+      "in_intake": "Accetti o rifiuti l’elemento di lavoro in Intake prima di spostarlo.",
+      "too_many": "Troppi sotto-elementi da spostare in una sola volta.",
+      "plan_changed": "Qualcosa è cambiato da quando ha aperto questa finestra. Riveda le modifiche.",
+      "already_in_target": "Una pagina di questa struttura si trova già in quel progetto.",
+      "target_has_no_states": "Il progetto di destinazione non ha stati."
+    },
+    "activity": "ha spostato l’elemento di lavoro da {from} a {to}",
+    "redirecting": "Questo elemento è stato spostato. Reindirizzamento alla nuova posizione…"
+  }
+}

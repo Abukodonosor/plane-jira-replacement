@@ -1,0 +1,80 @@
+{
+  "move": {
+    "action": "Mover para…",
+    "title": {
+      "issue": "Mover item de trabalho",
+      "page": "Mover página"
+    },
+    "choose_project": "Escolha o projeto de destino",
+    "choose_workspace": "Espaço de trabalho",
+    "search_projects": "Pesquisar projetos",
+    "no_projects": "Não há outros projetos aos quais você possa adicionar itens.",
+    "change_project": "Alterar projeto",
+    "submit": "Mover",
+    "submitting": "Movendo…",
+    "preview": {
+      "loading": "Verificando o que vai mudar…",
+      "heading": "Movendo para {project}",
+      "heading_other_workspace": "Movendo para {project} no espaço de trabalho {workspace}",
+      "items": {
+        "issue": "{count, plural, one {# item de trabalho} many {# itens de trabalho, incluindo sub-itens} other {# itens de trabalho, incluindo sub-itens}}",
+        "page": "{count, plural, one {# página} many {# páginas, incluindo subpáginas} other {# páginas, incluindo subpáginas}}"
+      },
+      "new_key": "{old} passa a ser {new}",
+      "kept_issue": "Comentários, anexos, imagens, links e histórico são movidos junto.",
+      "kept_page": "Comentários, imagens, anexos e versões são movidos junto.",
+      "no_changes": "Nada mais muda.",
+      "state_changes": "Estados sem correspondência pelo nome",
+      "labels_renamed": "Etiquetas correspondidas pelo nome",
+      "labels_dropped": "Etiquetas que o projeto de destino não tem (removidas)",
+      "dropped": "Vínculos que não podem ser movidos (removidos)",
+      "removed_people": "Pessoas sem acesso ao projeto de destino (removidas)",
+      "change": "{item}: {from} → {to}",
+      "entry": "{item}: {name}",
+      "dropped_types": {
+        "parent": "Pai",
+        "cycle": "Ciclo",
+        "module": "Módulo",
+        "estimate": "Estimativa",
+        "work_item_type": "Tipo de item de trabalho",
+        "intake": "Registro do Intake",
+        "github_sync": "Sincronização com o GitHub",
+        "published": "Link publicado"
+      },
+      "people_types": {
+        "assignee": "Responsável",
+        "subscriber": "Inscrito"
+      },
+      "warnings": {
+        "owner_without_access": "\"{item}\" pertence a {name}, mas essa pessoa não pode abrir o projeto de destino.",
+        "hidden_children_stay": "Algumas subpáginas são privadas de outras pessoas. Elas permanecem no projeto atual como páginas de nível superior.",
+        "references_stay": "As menções na página a itens de trabalho, ciclos, módulos e páginas do espaço de trabalho {name} permanecem como estão. Somente pessoas com acesso ao espaço de trabalho {name} podem abri-las."
+      }
+    },
+    "toasts": {
+      "success_title": "Movido",
+      "success_issue": "O item de trabalho agora é {key}.",
+      "success_page": "A página agora está em {project}.",
+      "error_title": "Não foi possível mover"
+    },
+    "errors": {
+      "generic": "Algo deu errado. Tente novamente.",
+      "not_found": "Este item não existe mais ou você não tem acesso a ele.",
+      "target_not_found": "Você não pode mover itens para esse projeto.",
+      "target_forbidden": "Você precisa ser administrador ou membro do projeto de destino.",
+      "source_forbidden": "Você não tem permissão para mover este item.",
+      "same_project": "O item já está nesse projeto.",
+      "work_item_other_workspace": "Itens de trabalho só podem ser movidos dentro do próprio espaço de trabalho.",
+      "linked_to_other_projects": "Uma página desta árvore também faz parte de outros projetos, por isso não pode sair deste espaço de trabalho.",
+      "draft": "Rascunhos não podem ser movidos.",
+      "archived": "Restaure o item antes de movê-lo.",
+      "in_intake": "Aceite ou recuse o item de trabalho no Intake antes de movê-lo.",
+      "too_many": "Há sub-itens demais para mover de uma só vez.",
+      "plan_changed": "Algo mudou desde que você abriu esta janela. Revise as alterações novamente.",
+      "already_in_target": "Uma página desta árvore já está nesse projeto.",
+      "target_has_no_states": "O projeto de destino não tem estados."
+    },
+    "activity": "moveu o item de trabalho de {from} para {to}",
+    "redirecting": "Este item foi movido. Levando você ao novo local…"
+  }
+}
