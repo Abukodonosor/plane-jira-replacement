@@ -4,13 +4,22 @@
  * See the LICENSE file for details.
  */
 
+/** One flag per announced event kind (apps/api plane/bgtasks/discord/kinds.py). */
 export type TDiscordWebhookEvent =
   | "on_work_item_created"
+  | "on_work_item_updated"
   | "on_status_changed"
   | "on_assignee_changed"
+  | "on_description_updated"
+  | "on_relation_changed"
+  | "on_work_item_deleted"
   | "on_comment_created"
+  | "on_comment_updated"
   | "on_attachment_created"
+  | "on_attachment_deleted"
   | "on_page_created"
+  | "on_page_updated"
+  | "on_page_deleted"
   | "on_page_comment_created"
   | "on_page_comment_resolved";
 
