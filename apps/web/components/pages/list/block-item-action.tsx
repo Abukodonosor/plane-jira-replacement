@@ -84,6 +84,7 @@ export const BlockItemAction = observer(function BlockItemAction(props: Props) {
           "add-subpage",
           "move-under",
           "move-to-top-level",
+          "move",
           "open-in-new-tab",
           "copy-link",
           "make-a-copy",

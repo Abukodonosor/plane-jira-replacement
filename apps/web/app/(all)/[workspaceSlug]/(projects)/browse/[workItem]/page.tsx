@@ -20,6 +20,7 @@ import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { useMovedItemRedirect } from "@/hooks/use-moved-item-redirect";
 // layouts
 import { ProjectAuthWrapper } from "@/layouts/auth-layout/project-wrapper";
 // plane web imports
@@ -47,6 +48,13 @@ export const IssueDetailsPage = observer(function IssueDetailsPage({ params }: R
   const { data, isLoading, error } = useSWR<TIssue, Error & { status?: number }>(
     `ISSUE_DETAIL_${workspaceSlug}_${projectIdentifier}_${sequence_id}`,
     () => fetchIssueWithIdentifier(workspaceSlug.toString(), projectIdentifier, sequence_id)
+  );
+
+  // An old key of a moved work item: follow it if the user can see the item now.
+  const { isChecking: isCheckingMovedItem } = useMovedItemRedirect(
+    workspaceSlug.toString(),
+    error && !isLoading ? { kind: "issue", identifier: workItem } : null,
+    (location) => `/${location.workspace_slug}/browse/${location.key}/`
   );
 
   // derived values
@@ -84,6 +92,14 @@ export const IssueDetailsPage = observer(function IssueDetailsPage({ params }: R
       router.push(`/${workspaceSlug}/projects/${data.project_id}/intake/?currentTab=open&inboxIssueId=${data?.id}`);
     }
   }, [workspaceSlug, data, router]);
+
+  if (error && !isLoading && isCheckingMovedItem) {
+    return (
+      <div className="flex size-full items-center justify-center text-body-xs-regular text-tertiary" aria-live="polite">
+        {t("move.redirecting")}
+      </div>
+    );
+  }
 
   if (error && !isLoading && error.status === 403) {
     return (
