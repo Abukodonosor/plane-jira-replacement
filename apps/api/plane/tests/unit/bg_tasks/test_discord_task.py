@@ -11,10 +11,11 @@ import pytest
 from celery.exceptions import Retry
 
 from plane.bgtasks import discord_task as dt
+from plane.bgtasks.discord import message as m
 from plane.bgtasks.discord.message import DiscordMessage
 from plane.bgtasks.discord.sender import DeliveryResult
 from plane.bgtasks.webhook_task import webhook_activity
-from plane.db.models import DiscordWebhook, Issue, Project, Webhook, WebhookLog, Workspace
+from plane.db.models import DiscordWebhook, Issue, IssueComment, Project, Webhook, WebhookLog, Workspace
 from plane.license.utils.encryption import encrypt_data
 from plane.utils.discord_webhook import discord_webhook_fingerprint, mask_discord_webhook_url
 
@@ -43,17 +44,26 @@ def setup(db, workspace, create_user):
     return {"workspace": workspace, "project": project, "other": other, "issue": issue, "user": create_user}
 
 
-def _dispatch(setup, field="state_id", verb="updated"):
-    dt.dispatch_discord_notifications(
-        event="issue",
-        verb=verb,
-        field=field,
-        old_value=None,
-        new_value=None,
-        actor_id=setup["user"].id,
-        slug=setup["workspace"].slug,
-        current_site="https://plane.example.com",
-        event_id=setup["issue"].id,
+def _change(setup, kind=None, field="state", old="Todo", new="Doing"):
+    return {
+        "kind": kind or m.STATUS_CHANGED,
+        "issue_id": str(setup["issue"].id),
+        "field": field,
+        "verb": "updated",
+        "old": old,
+        "new": new,
+        "old_id": None,
+        "new_id": None,
+    }
+
+
+def _dispatch(setup, changes=None):
+    dt.dispatch_event(
+        m.WORK_ITEM_ACTIVITY,
+        setup["issue"].id,
+        {"actor_id": str(setup["user"].id), "changes": changes or [_change(setup)]},
+        setup["workspace"].slug,
+        "https://plane.example.com",
     )
 
 
@@ -78,18 +88,28 @@ class TestDispatch:
         assert all(URL not in repr(call) and TOKEN not in repr(call) for call in delay.call_args_list)
 
     @mock.patch("plane.bgtasks.discord_task.discord_notify_task.delay")
-    def test_noisy_field_edits_send_nothing(self, delay, setup):
-        _hook(setup["workspace"])
-        _dispatch(setup, field="description_html")
-        _dispatch(setup, field="sort_order")
-        delay.assert_not_called()
+    def test_each_target_gets_only_the_changes_it_follows(self, delay, setup):
+        ws = setup["workspace"]
+        everything = _hook(ws, name="all", salt="1")
+        status_only = _hook(ws, name="status only", salt="2", on_work_item_updated=False)
+        _hook(ws, name="nothing of this", salt="3", on_status_changed=False, on_work_item_updated=False)
+        status = _change(setup)
+        priority = _change(setup, m.WORK_ITEM_UPDATED, "priority", "low", "high")
+
+        _dispatch(setup, [status, priority])
+
+        by_target = {c.args[1]: c.args[4]["changes"] for c in delay.call_args_list}
+        assert by_target == {str(everything.id): [status, priority], str(status_only.id): [status]}
+        assert {c.args[2] for c in delay.call_args_list} == {m.WORK_ITEM_ACTIVITY}
 
 
 class TestWorkspaceWebhookWithDiscordUrl:
     @mock.patch("plane.bgtasks.discord_task.discord_notify_task.delay")
     @mock.patch("plane.bgtasks.webhook_task.webhook_send_task.delay")
-    def test_gets_a_formatted_message_not_json(self, send_json, send_discord, setup):
-        hook = Webhook.objects.create(workspace=setup["workspace"], url=URL, issue=True)
+    def test_webhook_events_never_go_to_discord(self, send_json, send_discord, setup):
+        """Field events of the webhook pipeline are JSON for ordinary webhooks; Discord URLs get
+        their messages from the activity feed instead, so nothing arrives twice."""
+        Webhook.objects.create(workspace=setup["workspace"], url=URL, issue=True)
         plain = Webhook.objects.create(workspace=setup["workspace"], url="https://hooks.example.com/x", issue=True)
         for field in ("state_id", "description_html"):
             webhook_activity(
@@ -105,10 +125,26 @@ class TestWorkspaceWebhookWithDiscordUrl:
                 old_identifier=None,
                 new_identifier=None,
             )
-        # Plain webhook: both events as JSON. Discord webhook: only the status change, formatted.
         assert [c.kwargs["webhook_id"] for c in send_json.call_args_list] == [plain.id, plain.id]
+        send_discord.assert_not_called()
+
+    @mock.patch("plane.bgtasks.discord_task.discord_notify_task.delay")
+    def test_gets_formatted_messages_following_its_switches(self, send_discord, setup):
+        hook = Webhook.objects.create(workspace=setup["workspace"], url=URL, issue=True, issue_comment=False)
+        Webhook.objects.create(workspace=setup["workspace"], url="https://hooks.example.com/x", issue=True)
+        _dispatch(setup)
+        assert [c.args[:3] for c in send_discord.call_args_list] == [
+            (dt.TARGET_WEBHOOK, str(hook.id), m.WORK_ITEM_ACTIVITY)
+        ]
+        comment = IssueComment.objects.create(
+            issue=setup["issue"], project=setup["project"], workspace=setup["workspace"], comment_html="<p>hi</p>"
+        )
+        send_discord.reset_mock()
+        dt.dispatch_event(m.COMMENT_CREATED, comment.id, {}, setup["workspace"].slug, None)
+        send_discord.assert_not_called()  # comments are switched off on that webhook
+        Webhook.objects.filter(pk=hook.pk).update(issue_comment=True)
+        dt.dispatch_event(m.COMMENT_CREATED, comment.id, {}, setup["workspace"].slug, None)
         assert send_discord.call_count == 1
-        assert send_discord.call_args.args[:2] == (dt.TARGET_WEBHOOK, str(hook.id))
 
 
 class TestDelivery:
@@ -144,6 +180,20 @@ class TestDelivery:
             self._run(setup, dt.TARGET_DISCORD_WEBHOOK, hook.id)
         no_redis.set.assert_called_once()
         assert no_redis.set.call_args.kwargs["px"] == 3000
+
+    @mock.patch("plane.bgtasks.discord_task.build_message", return_value=DiscordMessage({"embeds": []}))
+    @mock.patch(
+        "plane.bgtasks.discord_task.post_message",
+        return_value=DeliveryResult(ok=False, status_code=429, retry_after=3.0, error="429"),
+    )
+    def test_rate_limit_waits_have_a_larger_budget_than_failures(self, _post, _build, setup):
+        """A burst (bulk edit) waits for Discord's bucket instead of being dropped after 5 tries."""
+        hook = _hook(setup["workspace"])
+        with pytest.raises(Retry):
+            self._run(setup, dt.TARGET_DISCORD_WEBHOOK, hook.id, retries=dt.MAX_RETRIES + 3)
+        self._run(setup, dt.TARGET_DISCORD_WEBHOOK, hook.id, retries=dt.MAX_RATE_LIMIT_WAITS)
+        hook.refresh_from_db()
+        assert hook.last_delivery_status == "failed"
 
     @mock.patch("plane.bgtasks.discord_task.post_message")
     def test_waits_for_an_empty_bucket_before_sending(self, post, setup, no_redis):
@@ -201,3 +251,95 @@ class TestDelivery:
         log = WebhookLog.objects.get(webhook=hook.id)
         assert log.response_status == "200"
         assert TOKEN not in log.request_headers + log.request_body + log.response_body
+
+
+class FakeRedis:
+    def __init__(self):
+        self.data = {}
+
+    def set(self, key, value, ex=None, px=None, nx=False):
+        if nx and key in self.data:
+            return None
+        self.data[key] = value.encode() if isinstance(value, str) else value
+        return True
+
+    def get(self, key):
+        return self.data.get(key)
+
+    def delete(self, key):
+        self.data.pop(key, None)
+
+    def exists(self, key):
+        return int(key in self.data)
+
+
+class TestDebounce:
+    """Autosaves re-arm one pending message; only the last one, once quiet, is sent."""
+
+    @pytest.fixture
+    def redis(self):
+        fake = FakeRedis()
+        with mock.patch("plane.bgtasks.discord_task.redis_instance", return_value=fake):
+            yield fake
+
+    @mock.patch("plane.bgtasks.discord_task.dispatch_event")
+    @mock.patch("plane.bgtasks.discord_task.discord_debounced_event_task.apply_async")
+    def test_only_the_last_of_a_burst_is_sent(self, apply_async, dispatch, redis, setup):
+        for _ in range(3):
+            dt.debounce_event("description:x:y", 120, m.DESCRIPTION_UPDATED, setup["issue"].id, {}, "ws", None)
+        assert [c.kwargs["countdown"] for c in apply_async.call_args_list] == [120, 120, 120]
+        for call in apply_async.call_args_list:
+            dt.discord_debounced_event_task(*call.kwargs["args"])
+        assert dispatch.call_count == 1
+        assert dispatch.call_args.args[:2] == (m.DESCRIPTION_UPDATED, str(setup["issue"].id))
+
+    @mock.patch("plane.bgtasks.discord_task.dispatch_event")
+    @mock.patch("plane.bgtasks.discord_task.discord_debounced_event_task.apply_async")
+    def test_a_page_is_announced_as_new_only_once(self, apply_async, dispatch, redis, setup):
+        for _ in range(2):  # named, then made private and public again, say
+            dt.debounce_event("page-created:p", 60, m.PAGE_CREATED, setup["issue"].id, {}, "ws", None)
+            dt.discord_debounced_event_task(*apply_async.call_args.kwargs["args"])
+        assert dispatch.call_count == 1
+
+    @mock.patch("plane.bgtasks.discord_task.dispatch_event")
+    @mock.patch("plane.bgtasks.discord_task.debounce_event")
+    def test_description_edits_are_debounced_per_work_item_and_author(self, debounce, dispatch, setup):
+        issue, user = setup["issue"], setup["user"]
+        dt.dispatch_issue_activity(
+            "issue.activity.updated",
+            [],
+            '{"description_html": "<p>new</p>"}',
+            '{"description_html": "<p>old</p>"}',
+            issue.id,
+            user.id,
+            setup["workspace"].slug,
+            None,
+        )
+        dispatch.assert_not_called()
+        key, delay, kind, event_id = debounce.call_args.args[:4]
+        assert (key, delay, kind, event_id) == (
+            f"description:{issue.id}:{user.id}",
+            dt.DESCRIPTION_DEBOUNCE,
+            m.DESCRIPTION_UPDATED,
+            str(issue.id),
+        )
+
+    @mock.patch("plane.bgtasks.discord_task.debounce_event")
+    def test_an_unchanged_description_is_not_an_edit(self, debounce, setup):
+        same = '{"description_html": "<p>same</p>"}'
+        dt.dispatch_issue_activity(
+            "issue.activity.updated", [], same, same, setup["issue"].id, setup["user"].id, "ws", None
+        )
+        debounce.assert_not_called()
+
+    @mock.patch("plane.bgtasks.discord_task.dispatch_event")
+    @mock.patch("plane.bgtasks.discord_task.discord_debounced_event_task.apply_async")
+    def test_page_removed_before_its_announcement_stays_silent(self, apply_async, dispatch, redis, setup):
+        dt.debounce_event("page-created:p1", 60, m.PAGE_CREATED, "p1", {}, "ws", None)
+        dt.discord_page_event_task(m.PAGE_DELETED, "p1", None, "ws", verb="archived")
+        dispatch.assert_not_called()
+        dt.discord_debounced_event_task(*apply_async.call_args.kwargs["args"])  # the pending one fires
+        dispatch.assert_not_called()
+        # An announced page's archive is announced.
+        dt.discord_page_event_task(m.PAGE_DELETED, "p2", None, "ws", verb="archived")
+        assert dispatch.call_args.args[:2] == (m.PAGE_DELETED, "p2")

@@ -1,0 +1,80 @@
+{
+  "move": {
+    "action": "Verschieben nach…",
+    "title": {
+      "issue": "Arbeitselement verschieben",
+      "page": "Seite verschieben"
+    },
+    "choose_project": "Zielprojekt auswählen",
+    "choose_workspace": "Arbeitsbereich",
+    "search_projects": "Projekte suchen",
+    "no_projects": "Es gibt keine weiteren Projekte, zu denen Sie Elemente hinzufügen können.",
+    "change_project": "Projekt ändern",
+    "submit": "Verschieben",
+    "submitting": "Wird verschoben…",
+    "preview": {
+      "loading": "Änderungen werden geprüft…",
+      "heading": "Verschieben nach {project}",
+      "heading_other_workspace": "Verschieben nach {project} im Arbeitsbereich {workspace}",
+      "items": {
+        "issue": "{count, plural, one {# Arbeitselement} other {# Arbeitselemente, einschließlich untergeordneter Elemente}}",
+        "page": "{count, plural, one {# Seite} other {# Seiten, einschließlich Unterseiten}}"
+      },
+      "new_key": "{old} wird zu {new}",
+      "kept_issue": "Kommentare, Anhänge, Bilder, Links und Verlauf werden mitverschoben.",
+      "kept_page": "Kommentare, Bilder, Anhänge und Versionen werden mitverschoben.",
+      "no_changes": "Sonst ändert sich nichts.",
+      "state_changes": "Status ohne namensgleiche Entsprechung",
+      "labels_renamed": "Nach Namen zugeordnete Labels",
+      "labels_dropped": "Labels, die es im Zielprojekt nicht gibt (entfernt)",
+      "dropped": "Verknüpfungen, die nicht verschoben werden können (entfernt)",
+      "removed_people": "Personen ohne Zugriff auf das Zielprojekt (entfernt)",
+      "change": "{item}: {from} → {to}",
+      "entry": "{item}: {name}",
+      "dropped_types": {
+        "parent": "Übergeordnet",
+        "cycle": "Zyklus",
+        "module": "Modul",
+        "estimate": "Schätzung",
+        "work_item_type": "Arbeitselementtyp",
+        "intake": "Intake-Eintrag",
+        "github_sync": "GitHub-Synchronisierung",
+        "published": "Veröffentlichter Link"
+      },
+      "people_types": {
+        "assignee": "Zugewiesene Person",
+        "subscriber": "Abonnent"
+      },
+      "warnings": {
+        "owner_without_access": "{name} ist Besitzer von „{item}“, kann das Zielprojekt aber nicht öffnen.",
+        "hidden_children_stay": "Einige Unterseiten sind private Seiten anderer Personen. Sie bleiben als Seiten der obersten Ebene im aktuellen Projekt.",
+        "references_stay": "Erwähnungen von Arbeitselementen, Zyklen, Modulen und Seiten aus dem Arbeitsbereich {name} bleiben auf der Seite unverändert. Nur Personen mit Zugriff auf den Arbeitsbereich {name} können sie öffnen."
+      }
+    },
+    "toasts": {
+      "success_title": "Verschoben",
+      "success_issue": "Das Arbeitselement ist jetzt {key}.",
+      "success_page": "Die Seite befindet sich jetzt in {project}.",
+      "error_title": "Verschieben fehlgeschlagen"
+    },
+    "errors": {
+      "generic": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
+      "not_found": "Dieses Element existiert nicht mehr oder Sie haben keinen Zugriff darauf.",
+      "target_not_found": "Sie können keine Elemente in dieses Projekt verschieben.",
+      "target_forbidden": "Sie müssen Administrator oder Mitglied des Zielprojekts sein.",
+      "source_forbidden": "Sie haben keine Berechtigung, dieses Element zu verschieben.",
+      "same_project": "Das Element befindet sich bereits in diesem Projekt.",
+      "work_item_other_workspace": "Arbeitselemente können nur innerhalb ihres Arbeitsbereichs verschoben werden.",
+      "linked_to_other_projects": "Eine Seite in dieser Struktur gehört auch zu anderen Projekten und kann diesen Arbeitsbereich daher nicht verlassen.",
+      "draft": "Entwürfe können nicht verschoben werden.",
+      "archived": "Stellen Sie das Element wieder her, bevor Sie es verschieben.",
+      "in_intake": "Nehmen Sie das Arbeitselement in Intake an oder lehnen Sie es ab, bevor Sie es verschieben.",
+      "too_many": "Zu viele untergeordnete Elemente, um sie auf einmal zu verschieben.",
+      "plan_changed": "Seit dem Öffnen hat sich etwas geändert. Prüfen Sie die Änderungen erneut.",
+      "already_in_target": "Eine Seite in dieser Struktur befindet sich bereits in diesem Projekt.",
+      "target_has_no_states": "Das Zielprojekt hat keine Status."
+    },
+    "activity": "hat das Arbeitselement von {from} nach {to} verschoben",
+    "redirecting": "Dieses Element wurde verschoben. Sie werden zum neuen Ort weitergeleitet…"
+  }
+}

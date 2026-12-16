@@ -262,3 +262,12 @@ from .initiative.base import (
     InitiativeEpicSearchEndpoint,
     InitiativeProjectEndpoint,
 )
+
+from .move.base import (
+    IssueMoveEndpoint,
+    IssueMovePreviewEndpoint,
+    MovedEntityResolveEndpoint,
+    MoveTargetsEndpoint,
+    PageMoveEndpoint,
+    PageMovePreviewEndpoint,
+)

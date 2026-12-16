@@ -1,0 +1,80 @@
+{
+  "move": {
+    "action": "移動…",
+    "title": {
+      "issue": "作業項目を移動",
+      "page": "ページを移動"
+    },
+    "choose_project": "移動先のプロジェクトを選択",
+    "choose_workspace": "ワークスペース",
+    "search_projects": "プロジェクトを検索",
+    "no_projects": "項目を追加できる他のプロジェクトがありません。",
+    "change_project": "プロジェクトを変更",
+    "submit": "移動",
+    "submitting": "移動中…",
+    "preview": {
+      "loading": "変更内容を確認しています…",
+      "heading": "{project}へ移動",
+      "heading_other_workspace": "{workspace}ワークスペースの{project}へ移動",
+      "items": {
+        "issue": "{count, plural, one {#件の作業項目} other {サブ作業項目を含む#件の作業項目}}",
+        "page": "{count, plural, one {#件のページ} other {子ページを含む#件のページ}}"
+      },
+      "new_key": "{old}は{new}に変わります",
+      "kept_issue": "コメント、添付ファイル、画像、リンク、履歴も一緒に移動します。",
+      "kept_page": "コメント、画像、添付ファイル、バージョンも一緒に移動します。",
+      "no_changes": "その他の変更はありません。",
+      "state_changes": "名前が一致しないステータス",
+      "labels_renamed": "名前で一致したラベル",
+      "labels_dropped": "移動先のプロジェクトにないラベル（削除）",
+      "dropped": "移動できない関連付け（削除）",
+      "removed_people": "移動先のプロジェクトにアクセスできないユーザー（削除）",
+      "change": "{item}：{from} → {to}",
+      "entry": "{item}：{name}",
+      "dropped_types": {
+        "parent": "親",
+        "cycle": "サイクル",
+        "module": "モジュール",
+        "estimate": "見積もり",
+        "work_item_type": "作業項目タイプ",
+        "intake": "Intake レコード",
+        "github_sync": "GitHub 同期",
+        "published": "公開リンク"
+      },
+      "people_types": {
+        "assignee": "担当者",
+        "subscriber": "購読者"
+      },
+      "warnings": {
+        "owner_without_access": "{name}は「{item}」の所有者ですが、移動先のプロジェクトを開くことができません。",
+        "hidden_children_stay": "一部の子ページは他のユーザーのプライベートページです。これらは現在のプロジェクトにトップレベルのページとして残ります。",
+        "references_stay": "ページ内の{name}ワークスペースの作業項目、サイクル、モジュール、ページへのメンションはそのまま残ります。これらを開けるのは、{name}ワークスペースにアクセスできるユーザーのみです。"
+      }
+    },
+    "toasts": {
+      "success_title": "移動しました",
+      "success_issue": "作業項目は{key}になりました。",
+      "success_page": "ページは{project}に移動しました。",
+      "error_title": "移動できませんでした"
+    },
+    "errors": {
+      "generic": "問題が発生しました。もう一度お試しください。",
+      "not_found": "この項目は存在しないか、表示する権限がありません。",
+      "target_not_found": "そのプロジェクトには項目を移動できません。",
+      "target_forbidden": "移動先のプロジェクトの管理者またはメンバーである必要があります。",
+      "source_forbidden": "この項目を移動する権限がありません。",
+      "same_project": "この項目はすでにそのプロジェクトにあります。",
+      "work_item_other_workspace": "作業項目は所属するワークスペース内でのみ移動できます。",
+      "linked_to_other_projects": "このツリー内のページが他のプロジェクトにも含まれているため、このワークスペースから移動できません。",
+      "draft": "下書きは移動できません。",
+      "archived": "移動する前に項目を復元してください。",
+      "in_intake": "移動する前に、Intake で作業項目を承認または却下してください。",
+      "too_many": "一度に移動するにはサブ作業項目が多すぎます。",
+      "plan_changed": "この画面を開いた後に変更がありました。変更内容をもう一度確認してください。",
+      "already_in_target": "このツリー内のページがすでにそのプロジェクトにあります。",
+      "target_has_no_states": "移動先のプロジェクトにステータスがありません。"
+    },
+    "activity": "作業項目を{from}から{to}に移動しました",
+    "redirecting": "この項目は移動されました。新しい場所へ移動しています…"
+  }
+}

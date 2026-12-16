@@ -35,6 +35,7 @@ import { useUserPermissions } from "@/hooks/store/user";
 // helper
 import { ArchiveIssueModal } from "../../archive-issue-modal";
 import { DeleteIssueModal } from "../../delete-issue-modal";
+import { MoveWorkItemModal } from "../../move-work-item-modal";
 import { CreateUpdateIssueModal } from "../../issue-modal/modal";
 import type { IQuickActionProps } from "../list/list-view-types";
 import type { MenuItemFactoryProps } from "./helper";
@@ -73,6 +74,7 @@ export const WorkItemDetailQuickActions = observer(function WorkItemDetailQuickA
   const [createUpdateIssueModal, setCreateUpdateIssueModal] = useState(false);
   const [issueToEdit, setIssueToEdit] = useState<TIssue | undefined>(undefined);
   const [deleteIssueModal, setDeleteIssueModal] = useState(false);
+  const [moveWorkItemModal, setMoveWorkItemModal] = useState(false);
   const [archiveIssueModal, setArchiveIssueModal] = useState(false);
   const [_, setDuplicateWorkItemModal] = useState(false);
   // store hooks
@@ -150,6 +152,7 @@ export const WorkItemDetailQuickActions = observer(function WorkItemDetailQuickA
     setDeleteIssueModal: customDeleteAction,
     setArchiveIssueModal: customArchiveAction,
     setDuplicateWorkItemModal: customDuplicateAction,
+    setMoveWorkItemModal,
     handleDelete: customDeleteAction,
     handleUpdate,
     handleArchive: customArchiveAction,
@@ -174,6 +177,13 @@ export const WorkItemDetailQuickActions = observer(function WorkItemDetailQuickA
       if (item.key === "delete") {
         return {
           ...item,
+        };
+      }
+      // Archived items are restored before they can move (the server refuses them too).
+      if (item.key === "move") {
+        return {
+          ...item,
+          shouldRender: item.shouldRender && !issue.archived_at,
         };
       }
       // Hide copy link in peek mode
@@ -210,6 +220,14 @@ export const WorkItemDetailQuickActions = observer(function WorkItemDetailQuickA
           if (toggleArchiveIssueModal) toggleArchiveIssueModal(false);
         }}
         onSubmit={handleArchive}
+      />
+      <MoveWorkItemModal
+        issue={issue}
+        workspaceSlug={workspaceSlug?.toString() ?? ""}
+        isOpen={moveWorkItemModal}
+        onClose={() => setMoveWorkItemModal(false)}
+        storeType={EIssuesStoreType.PROJECT}
+        navigateOnMove
       />
       <DeleteIssueModal
         data={issue}

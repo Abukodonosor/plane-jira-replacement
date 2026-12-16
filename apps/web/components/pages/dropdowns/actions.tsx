@@ -14,12 +14,12 @@ import {
   CornerLeftUpOutline,
   CornerRightDownOutline,
   DeleteOutline,
-  ExportOutline,
   GlobeOutline,
   LinkOutline,
   LockOutline,
   LockedOutline,
   MoreHorizontalOutline,
+  MovePageOutline,
   NewTabOutline,
   RestoreOutline,
   UnlockedOutline,
@@ -36,6 +36,7 @@ import { ContextMenu, getRenderableItems, resolveItemVariant } from "@plane/bloc
 import { setToast } from "@plane/blocks/toast";
 // components
 import { DeletePageModal } from "@/components/pages/modals/delete-page-modal";
+import { MovePageModal } from "@/components/pages/modals/move-page-modal";
 import { MovePageUnderModal } from "@/components/pages/modals/move-page-under-modal";
 // hooks
 import { useAppRouter } from "@/hooks/use-app-router";
@@ -43,7 +44,6 @@ import { usePageOperations } from "@/hooks/use-page-operations";
 // plane web hooks
 import type { EPageStoreType } from "@/hooks/store";
 import { usePageStore } from "@/hooks/store";
-import { usePageFlag } from "@/hooks/use-page-flag";
 // store types
 import type { TPageInstance } from "@/store/pages/base-page";
 
@@ -79,8 +79,7 @@ export const PageActions = observer(function PageActions(props: Props) {
   const { t } = useTranslation();
   // states
   const [deletePageModal, setDeletePageModal] = useState(false);
-  // the cross-project move dialog is not part of this edition; only the setter is wired
-  const [, setMovePageModal] = useState(false);
+  const [movePageModal, setMovePageModal] = useState(false);
   const [movePageUnderModal, setMovePageUnderModal] = useState(false);
   // router
   const router = useAppRouter();
@@ -88,10 +87,6 @@ export const PageActions = observer(function PageActions(props: Props) {
   const { createPage, canCurrentUserCreatePage } = usePageStore(storeType);
   // params
   const { workspaceSlug } = useParams();
-  // page flag
-  const { isMovePageEnabled } = usePageFlag({
-    workspaceSlug: workspaceSlug?.toString() ?? "",
-  });
   // page operations
   const { pageOperations } = usePageOperations({
     page,
@@ -226,9 +221,10 @@ export const PageActions = observer(function PageActions(props: Props) {
         {
           key: "move",
           action: () => setMovePageModal(true),
-          title: "Move",
-          icon: ExportOutline,
-          shouldRender: canCurrentUserMovePage && isMovePageEnabled,
+          title: t("move.action"),
+          icon: MovePageOutline,
+          // The move API checks the same rules on the source and on the chosen target.
+          shouldRender: canCurrentUserMovePage && !archived_at,
         },
       ];
       if (extraOptions) {
@@ -256,7 +252,7 @@ export const PageActions = observer(function PageActions(props: Props) {
       canCurrentUserArchivePage,
       canCurrentUserDeletePage,
       canCurrentUserMovePage,
-      isMovePageEnabled,
+      t,
       pageOperations,
     ]
   );
@@ -277,6 +273,7 @@ export const PageActions = observer(function PageActions(props: Props) {
         page={page}
         storeType={storeType}
       />
+      <MovePageModal isOpen={movePageModal} onClose={() => setMovePageModal(false)} page={page} storeType={storeType} />
       <MovePageUnderModal
         isOpen={movePageUnderModal}
         onClose={() => setMovePageUnderModal(false)}

@@ -1,0 +1,80 @@
+{
+  "move": {
+    "action": "Presunúť do…",
+    "title": {
+      "issue": "Presunúť pracovnú položku",
+      "page": "Presunúť stránku"
+    },
+    "choose_project": "Vyberte projekt, do ktorého chcete presúvať",
+    "choose_workspace": "Pracovný priestor",
+    "search_projects": "Hľadať projekty",
+    "no_projects": "Neexistujú žiadne ďalšie projekty, do ktorých môžete pridávať položky.",
+    "change_project": "Zmeniť projekt",
+    "submit": "Presunúť",
+    "submitting": "Presúvanie…",
+    "preview": {
+      "loading": "Kontroluje sa, čo sa zmení…",
+      "heading": "Presun do projektu {project}",
+      "heading_other_workspace": "Presun do projektu {project} v pracovnom priestore {workspace}",
+      "items": {
+        "issue": "{count, plural, one {# pracovná položka} few {# pracovné položky vrátane podriadených} many {# pracovnej položky vrátane podriadených} other {# pracovných položiek vrátane podriadených}}",
+        "page": "{count, plural, one {# stránka} few {# stránky vrátane podstránok} many {# stránky vrátane podstránok} other {# stránok vrátane podstránok}}"
+      },
+      "new_key": "{old} sa zmení na {new}",
+      "kept_issue": "Komentáre, prílohy, obrázky, odkazy a história sa presunú spolu s ňou.",
+      "kept_page": "Komentáre, obrázky, prílohy a verzie sa presunú spolu s ňou.",
+      "no_changes": "Nič ďalšie sa nemení.",
+      "state_changes": "Stavy bez zhody podľa názvu",
+      "labels_renamed": "Štítky spárované podľa názvu",
+      "labels_dropped": "Štítky, ktoré cieľový projekt nemá (budú odstránené)",
+      "dropped": "Prepojenia, ktoré nemožno presunúť (budú odstránené)",
+      "removed_people": "Ľudia bez prístupu k cieľovému projektu (budú odstránení)",
+      "change": "{item}: {from} → {to}",
+      "entry": "{item}: {name}",
+      "dropped_types": {
+        "parent": "Nadradená položka",
+        "cycle": "Cyklus",
+        "module": "Modul",
+        "estimate": "Odhad",
+        "work_item_type": "Typ pracovnej položky",
+        "intake": "Záznam v Intake",
+        "github_sync": "Synchronizácia s GitHub",
+        "published": "Publikovaný odkaz"
+      },
+      "people_types": {
+        "assignee": "Priradené",
+        "subscriber": "Odberateľ"
+      },
+      "warnings": {
+        "owner_without_access": "{name} vlastní „{item}“, ale nemôže otvoriť cieľový projekt.",
+        "hidden_children_stay": "Niektoré podstránky sú súkromné pre iných používateľov. Zostanú v aktuálnom projekte ako stránky najvyššej úrovne.",
+        "references_stay": "Zmienky o pracovných položkách, cykloch, moduloch a stránkach z pracovného priestoru {name} zostanú na stránke bez zmeny. Otvoriť ich môžu iba používatelia s prístupom do pracovného priestoru {name}."
+      }
+    },
+    "toasts": {
+      "success_title": "Presunuté",
+      "success_issue": "Pracovná položka je teraz {key}.",
+      "success_page": "Stránka je teraz v projekte {project}.",
+      "error_title": "Presun sa nepodaril"
+    },
+    "errors": {
+      "generic": "Niečo sa pokazilo. Skúste to znova.",
+      "not_found": "Táto položka už neexistuje alebo ju nemôžete zobraziť.",
+      "target_not_found": "Do tohto projektu nemôžete presúvať položky.",
+      "target_forbidden": "Musíte byť správcom alebo členom cieľového projektu.",
+      "source_forbidden": "Nemáte oprávnenie presunúť túto položku.",
+      "same_project": "Položka už je v tomto projekte.",
+      "work_item_other_workspace": "Pracovné položky možno presúvať iba v rámci ich pracovného priestoru.",
+      "linked_to_other_projects": "Stránka z tohto stromu je súčasťou aj iných projektov, a preto nemôže opustiť tento pracovný priestor.",
+      "draft": "Koncepty nemožno presúvať.",
+      "archived": "Pred presunom položku obnovte.",
+      "in_intake": "Pred presunom pracovnú položku v Intake prijmite alebo odmietnite.",
+      "too_many": "Príliš veľa podriadených položiek na presun naraz.",
+      "plan_changed": "Od otvorenia sa niečo zmenilo. Skontrolujte zmeny znova.",
+      "already_in_target": "Stránka z tohto stromu už je v tomto projekte.",
+      "target_has_no_states": "Cieľový projekt nemá žiadne stavy."
+    },
+    "activity": "presunul(a) pracovnú položku z {from} do {to}",
+    "redirecting": "Táto položka bola presunutá. Presmerovanie na jej nové umiestnenie…"
+  }
+}

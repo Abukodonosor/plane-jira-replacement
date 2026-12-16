@@ -13,10 +13,12 @@ import { LogoSpinner } from "@/components/common/logo-spinner";
 import { useAppRouter } from "@/hooks/use-app-router";
 // services
 import { IssueService } from "@/services/issue/issue.service";
+import { MoveService } from "@/services/move.service";
 // types
 import type { Route } from "./+types/page";
 
 const issueService = new IssueService();
+const moveService = new MoveService();
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const { workspaceSlug, projectId, issueId } = params;
@@ -34,6 +36,11 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
     if (error instanceof Response) {
       throw error;
     }
+    // The work item may have moved to another project: follow it if the user can see it there.
+    const location = await moveService
+      .resolve(workspaceSlug, { kind: "issue", project_id: projectId, id: issueId })
+      .catch(() => null);
+    if (location?.key) throw redirect(`/${location.workspace_slug}/browse/${location.key}`);
     // Otherwise return error state
     return { error: true, workspaceSlug };
   }

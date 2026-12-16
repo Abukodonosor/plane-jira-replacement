@@ -33,6 +33,7 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 // helper
 import { ArchiveIssueModal } from "../../archive-issue-modal";
 import { DeleteIssueModal } from "../../delete-issue-modal";
+import { MoveWorkItemModal } from "../../move-work-item-modal";
 import { CreateUpdateIssueModal } from "../../issue-modal/modal";
 import type { IQuickActionProps } from "../list/list-view-types";
 import type { MenuItemFactoryProps } from "./helper";
@@ -58,6 +59,7 @@ export const AllIssueQuickActions = observer(function AllIssueQuickActions(props
   const [createUpdateIssueModal, setCreateUpdateIssueModal] = useState(false);
   const [issueToEdit, setIssueToEdit] = useState<TIssue | undefined>(undefined);
   const [deleteIssueModal, setDeleteIssueModal] = useState(false);
+  const [moveWorkItemModal, setMoveWorkItemModal] = useState(false);
   const [archiveIssueModal, setArchiveIssueModal] = useState(false);
   const [_, setDuplicateWorkItemModal] = useState(false);
   // router
@@ -95,6 +97,7 @@ export const AllIssueQuickActions = observer(function AllIssueQuickActions(props
     setIssueToEdit,
     setCreateUpdateIssueModal,
     setDeleteIssueModal,
+    setMoveWorkItemModal,
     setArchiveIssueModal,
     setDuplicateWorkItemModal,
     handleDelete,
@@ -122,6 +125,13 @@ export const AllIssueQuickActions = observer(function AllIssueQuickActions(props
         isOpen={archiveIssueModal}
         handleClose={() => setArchiveIssueModal(false)}
         onSubmit={handleArchive}
+      />
+      <MoveWorkItemModal
+        issue={issue}
+        workspaceSlug={workspaceSlug?.toString() ?? ""}
+        isOpen={moveWorkItemModal}
+        onClose={() => setMoveWorkItemModal(false)}
+        storeType={EIssuesStoreType.GLOBAL}
       />
       <DeleteIssueModal
         data={issue}

@@ -172,7 +172,11 @@ export class ProjectPage extends BasePage implements TProjectPage {
    * @description returns true if the current logged in user can move the page
    */
   get canCurrentUserMovePage() {
+    // Mirrors the move API: guests never move pages, a private page only by its owner,
+    // a public one by its owner or a project admin.
     const highestRole = this.getHighestRoleAcrossProjects();
+    if (!highestRole || highestRole < EUserPermissions.MEMBER) return false;
+    if (this.access === EPageAccess.PRIVATE) return this.isCurrentUserOwner;
     return this.isCurrentUserOwner || highestRole === EUserPermissions.ADMIN;
   }
 
