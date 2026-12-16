@@ -5,6 +5,7 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
+import { sortBy } from "lodash-es";
 import { observer } from "mobx-react";
 import { SearchOutline } from "@makeplane/propel/icons";
 // plane imports
@@ -25,6 +26,8 @@ import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { TIssueMoveResult, TMoveKind, TMovePreview, TMoveTargetProject, TPageMoveResult } from "@plane/types";
 import { getMoveErrorTranslationKey } from "@plane/utils";
+// hooks
+import { useWorkspace } from "@/hooks/store/use-workspace";
 // services
 import type { TMoveError } from "@/services/move.service";
 import { MoveService } from "@/services/move.service";
@@ -40,13 +43,17 @@ type Props<K extends TMoveKind> = {
   workspaceSlug: string;
   projectId: string;
   entityId: string;
+  /** Pages may go to a project in another workspace; work items never leave theirs. */
+  allowOtherWorkspaces?: boolean;
   onMoved: (result: K extends "issue" ? TIssueMoveResult : TPageMoveResult, preview: TMovePreview) => void;
 };
 
 export const MoveToModal = observer(function MoveToModal<K extends TMoveKind>(props: Props<K>) {
-  const { kind, isOpen, onClose, workspaceSlug, projectId, entityId, onMoved } = props;
+  const { kind, isOpen, onClose, workspaceSlug, projectId, entityId, allowOtherWorkspaces = false, onMoved } = props;
   const { t } = useTranslation();
+  const { workspaces } = useWorkspace();
   // states
+  const [targetWorkspaceSlug, setTargetWorkspaceSlug] = useState(workspaceSlug);
   const [projects, setProjects] = useState<TMoveTargetProject[] | undefined>(undefined);
   const [searchQuery, setSearchQuery] = useState("");
   const [target, setTarget] = useState<TMoveTargetProject | null>(null);
@@ -58,11 +65,12 @@ export const MoveToModal = observer(function MoveToModal<K extends TMoveKind>(pr
 
   // The list is what the server would accept; the move checks it again on both ends.
   useEffect(() => {
-    if (!isOpen || !workspaceSlug) return;
+    if (!isOpen || !targetWorkspaceSlug) return;
     let cancelled = false;
     setProjects(undefined);
+    setError(null);
     moveService
-      .targets(workspaceSlug)
+      .targets(targetWorkspaceSlug)
       .then((list) => !cancelled && setProjects(list.filter((project) => project.id !== projectId)))
       .catch((err: TMoveError) => {
         if (cancelled) return;
@@ -73,7 +81,20 @@ export const MoveToModal = observer(function MoveToModal<K extends TMoveKind>(pr
       cancelled = true;
     };
     // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
-  }, [isOpen, workspaceSlug, projectId]);
+  }, [isOpen, targetWorkspaceSlug, projectId]);
+
+  // Workspaces the user belongs to, current one first; the server decides which projects in them qualify.
+  const workspaceOptions = useMemo(() => {
+    if (!allowOtherWorkspaces) return [];
+    const list = Object.values(workspaces ?? {});
+    return [
+      ...list.filter((workspace) => workspace.slug === workspaceSlug),
+      ...sortBy(
+        list.filter((workspace) => workspace.slug !== workspaceSlug),
+        (workspace) => workspace.name.toLowerCase()
+      ),
+    ];
+  }, [allowOtherWorkspaces, workspaces, workspaceSlug]);
 
   const loadPreview = async (project: TMoveTargetProject) => {
     setTarget(project);
@@ -81,7 +102,7 @@ export const MoveToModal = observer(function MoveToModal<K extends TMoveKind>(pr
     setError(null);
     try {
       const data = await moveService.preview(kind, workspaceSlug, projectId, entityId, {
-        target_workspace_slug: workspaceSlug,
+        target_workspace_slug: targetWorkspaceSlug,
         target_project_id: project.id,
       });
       setPreview(data);
@@ -98,6 +119,7 @@ export const MoveToModal = observer(function MoveToModal<K extends TMoveKind>(pr
   }, [projects, searchQuery]);
 
   const handleClose = () => {
+    setTargetWorkspaceSlug(workspaceSlug);
     setSearchQuery("");
     setTarget(null);
     setPreview(null);
@@ -155,6 +177,28 @@ export const MoveToModal = observer(function MoveToModal<K extends TMoveKind>(pr
           <DialogBody tabIndex={0}>
             {!target ? (
               <>
+                {workspaceOptions.length > 1 && (
+                  <div className="mb-3 flex flex-col gap-1">
+                    <p className="text-body-xs-regular text-secondary">{t("move.choose_workspace")}</p>
+                    <ul className="flex flex-wrap gap-1" aria-label={t("move.choose_workspace")}>
+                      {workspaceOptions.map((workspace) => (
+                        <li key={workspace.id}>
+                          <button
+                            type="button"
+                            aria-pressed={workspace.slug === targetWorkspaceSlug}
+                            className="rounded-md border border-subtle px-2 py-1 text-body-xs-medium hover:bg-layer-transparent-hover aria-pressed:bg-layer-transparent-active"
+                            onClick={() => {
+                              setSearchQuery("");
+                              setTargetWorkspaceSlug(workspace.slug);
+                            }}
+                          >
+                            {workspace.name}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 <p className="mb-2 text-body-xs-regular text-secondary">{t("move.choose_project")}</p>
                 <InputGroup size="lg">
                   <Icon icon={SearchOutline} tint="tertiary" />

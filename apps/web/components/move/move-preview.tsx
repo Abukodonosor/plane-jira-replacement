@@ -29,9 +29,14 @@ export function MovePreview(props: { preview: TMovePreview }) {
     <div className="flex flex-col gap-3" aria-live="polite">
       <div className="flex flex-col gap-1">
         <p className="text-body-sm-medium">
-          {t("move.preview.heading", {
-            project: `${preview.target.project_name} (${preview.target.project_identifier})`,
-          })}
+          {preview.target.workspace_slug === preview.source.workspace_slug
+            ? t("move.preview.heading", {
+                project: `${preview.target.project_name} (${preview.target.project_identifier})`,
+              })
+            : t("move.preview.heading_other_workspace", {
+                project: `${preview.target.project_name} (${preview.target.project_identifier})`,
+                workspace: preview.target.workspace_name,
+              })}
         </p>
         <p className="text-body-xs-regular text-secondary">
           {t(`move.preview.items.${preview.kind}`, { count: summary.itemCount })}

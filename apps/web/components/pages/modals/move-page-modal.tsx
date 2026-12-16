@@ -40,6 +40,7 @@ export const MovePageModal = observer(function MovePageModal(props: Props) {
       workspaceSlug={workspaceSlug.toString()}
       projectId={projectId}
       entityId={page.id}
+      allowOtherWorkspaces
       onMoved={(result) => {
         forgetMovedPages(result.moved);
         // Viewing the page (or one of its children) now: follow it to its new project.
