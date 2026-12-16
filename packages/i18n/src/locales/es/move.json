@@ -1,0 +1,77 @@
+{
+  "move": {
+    "action": "Mover a…",
+    "title": {
+      "issue": "Mover elemento de trabajo",
+      "page": "Mover página"
+    },
+    "choose_project": "Elija el proyecto de destino",
+    "search_projects": "Buscar proyectos",
+    "no_projects": "No hay otros proyectos a los que pueda agregar elementos.",
+    "change_project": "Cambiar proyecto",
+    "submit": "Mover",
+    "submitting": "Moviendo…",
+    "preview": {
+      "loading": "Comprobando qué cambiará…",
+      "heading": "Moviendo a {project}",
+      "items": {
+        "issue": "{count, plural, one {# elemento de trabajo} other {# elementos de trabajo, incluidos los subelementos}}",
+        "page": "{count, plural, one {# página} other {# páginas, incluidas las subpáginas}}"
+      },
+      "new_key": "{old} pasa a ser {new}",
+      "kept_issue": "Los comentarios, archivos adjuntos, imágenes, enlaces e historial se mueven con él.",
+      "kept_page": "Los comentarios, imágenes, archivos adjuntos y versiones se mueven con ella.",
+      "no_changes": "No cambia nada más.",
+      "state_changes": "Estados sin coincidencia por nombre",
+      "labels_renamed": "Etiquetas emparejadas por nombre",
+      "labels_dropped": "Etiquetas que el proyecto de destino no tiene (eliminadas)",
+      "dropped": "Vínculos que no se pueden mover (eliminados)",
+      "removed_people": "Personas sin acceso al proyecto de destino (eliminadas)",
+      "change": "{item}: {from} → {to}",
+      "entry": "{item}: {name}",
+      "dropped_types": {
+        "parent": "Padre",
+        "cycle": "Ciclo",
+        "module": "Módulo",
+        "estimate": "Estimación",
+        "work_item_type": "Tipo de elemento de trabajo",
+        "intake": "Registro de Intake",
+        "github_sync": "Sincronización con GitHub",
+        "published": "Enlace publicado"
+      },
+      "people_types": {
+        "assignee": "Asignado",
+        "subscriber": "Suscriptor"
+      },
+      "warnings": {
+        "owner_without_access": "{name} es propietario de «{item}», pero no puede abrir el proyecto de destino.",
+        "hidden_children_stay": "Algunas subpáginas son privadas de otras personas. Permanecen en el proyecto actual como páginas de nivel superior."
+      }
+    },
+    "toasts": {
+      "success_title": "Movido",
+      "success_issue": "El elemento de trabajo ahora es {key}.",
+      "success_page": "La página ahora está en {project}.",
+      "error_title": "No se pudo mover"
+    },
+    "errors": {
+      "generic": "Algo salió mal. Inténtelo de nuevo.",
+      "not_found": "Este elemento ya no existe o no tiene acceso a él.",
+      "target_not_found": "No puede mover elementos a ese proyecto.",
+      "target_forbidden": "Debe ser administrador o miembro del proyecto de destino.",
+      "source_forbidden": "No tiene permiso para mover este elemento.",
+      "same_project": "El elemento ya está en ese proyecto.",
+      "work_item_other_workspace": "Los elementos de trabajo solo se pueden mover dentro de su espacio de trabajo.",
+      "page_other_workspace_unsupported": "Las páginas aún no se pueden mover a otro espacio de trabajo.",
+      "draft": "Los borradores no se pueden mover.",
+      "archived": "Restaure el elemento antes de moverlo.",
+      "in_intake": "Acepte o rechace el elemento de trabajo en Intake antes de moverlo.",
+      "too_many": "Hay demasiados subelementos para moverlos a la vez.",
+      "plan_changed": "Algo cambió desde que abrió esto. Revise los cambios de nuevo.",
+      "already_in_target": "Una página de este árbol ya está en ese proyecto.",
+      "target_has_no_states": "El proyecto de destino no tiene estados."
+    },
+    "activity": "movió el elemento de trabajo de {from} a {to}",
+    "redirecting": "Este elemento se movió. Llevándolo a su nueva ubicación…"
+  }
+}

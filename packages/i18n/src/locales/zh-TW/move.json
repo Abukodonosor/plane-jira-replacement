@@ -1,0 +1,77 @@
+{
+  "move": {
+    "action": "移至…",
+    "title": {
+      "issue": "移動工作事項",
+      "page": "移動頁面"
+    },
+    "choose_project": "選擇要移至的專案",
+    "search_projects": "搜尋專案",
+    "no_projects": "沒有其他可供您新增內容的專案。",
+    "change_project": "變更專案",
+    "submit": "移動",
+    "submitting": "移動中…",
+    "preview": {
+      "loading": "正在檢查將變更的內容…",
+      "heading": "移至 {project}",
+      "items": {
+        "issue": "{count, plural, one {# 個工作事項} other {# 個工作事項（含子工作事項）}}",
+        "page": "{count, plural, one {# 個頁面} other {# 個頁面（含子頁面）}}"
+      },
+      "new_key": "{old} 將變為 {new}",
+      "kept_issue": "留言、附件、圖片、連結和歷史紀錄將一併移動。",
+      "kept_page": "留言、圖片、附件和版本將一併移動。",
+      "no_changes": "其他內容皆不變。",
+      "state_changes": "沒有同名對應的狀態",
+      "labels_renamed": "依名稱對應的標籤",
+      "labels_dropped": "目標專案中沒有的標籤（將移除）",
+      "dropped": "無法移動的關聯（將移除）",
+      "removed_people": "無權存取目標專案的人員（將移除）",
+      "change": "{item}：{from} → {to}",
+      "entry": "{item}：{name}",
+      "dropped_types": {
+        "parent": "上層",
+        "cycle": "週期",
+        "module": "模組",
+        "estimate": "評估",
+        "work_item_type": "工作事項類型",
+        "intake": "Intake 紀錄",
+        "github_sync": "GitHub 同步",
+        "published": "已發布的連結"
+      },
+      "people_types": {
+        "assignee": "指派對象",
+        "subscriber": "訂閱者"
+      },
+      "warnings": {
+        "owner_without_access": "{name} 是「{item}」的擁有者，但無法開啟目標專案。",
+        "hidden_children_stay": "部分子頁面為其他人的私人頁面。這些頁面將以最上層頁面的形式保留在目前的專案中。"
+      }
+    },
+    "toasts": {
+      "success_title": "已移動",
+      "success_issue": "此工作事項現在是 {key}。",
+      "success_page": "此頁面現已位於 {project}。",
+      "error_title": "無法移動"
+    },
+    "errors": {
+      "generic": "發生錯誤，請再試一次。",
+      "not_found": "此項目已不存在，或您無權檢視。",
+      "target_not_found": "您無法將項目移至該專案。",
+      "target_forbidden": "您必須是目標專案的管理員或成員。",
+      "source_forbidden": "您沒有移動此項目的權限。",
+      "same_project": "此項目已在該專案中。",
+      "work_item_other_workspace": "工作事項只能在所屬工作區內移動。",
+      "page_other_workspace_unsupported": "目前尚不支援將頁面移至其他工作區。",
+      "draft": "草稿無法移動。",
+      "archived": "請先還原此項目再移動。",
+      "in_intake": "請先在 Intake 中接受或拒絕此工作事項，再進行移動。",
+      "too_many": "子工作事項過多，無法一次移動。",
+      "plan_changed": "自您開啟此視窗後已有內容變更，請重新檢閱變更內容。",
+      "already_in_target": "此頁面樹中已有頁面位於該專案。",
+      "target_has_no_states": "目標專案沒有任何狀態。"
+    },
+    "activity": "將工作事項從 {from} 移至 {to}",
+    "redirecting": "此項目已移動，正在帶您前往新位置…"
+  }
+}

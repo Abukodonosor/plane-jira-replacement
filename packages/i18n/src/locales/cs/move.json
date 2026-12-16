@@ -1,0 +1,77 @@
+{
+  "move": {
+    "action": "Přesunout do…",
+    "title": {
+      "issue": "Přesunout pracovní položku",
+      "page": "Přesunout stránku"
+    },
+    "choose_project": "Vyberte projekt, do kterého chcete přesouvat",
+    "search_projects": "Hledat projekty",
+    "no_projects": "Neexistují žádné další projekty, do kterých můžete přidávat položky.",
+    "change_project": "Změnit projekt",
+    "submit": "Přesunout",
+    "submitting": "Přesouvání…",
+    "preview": {
+      "loading": "Kontroluje se, co se změní…",
+      "heading": "Přesun do projektu {project}",
+      "items": {
+        "issue": "{count, plural, one {# pracovní položka} few {# pracovní položky včetně podřízených} many {# pracovní položky včetně podřízených} other {# pracovních položek včetně podřízených}}",
+        "page": "{count, plural, one {# stránka} few {# stránky včetně podstránek} many {# stránky včetně podstránek} other {# stránek včetně podstránek}}"
+      },
+      "new_key": "{old} se změní na {new}",
+      "kept_issue": "Komentáře, přílohy, obrázky, odkazy a historie se přesunou spolu s ní.",
+      "kept_page": "Komentáře, obrázky, přílohy a verze se přesunou spolu s ní.",
+      "no_changes": "Nic dalšího se nemění.",
+      "state_changes": "Stavy bez shody podle názvu",
+      "labels_renamed": "Štítky spárované podle názvu",
+      "labels_dropped": "Štítky, které cílový projekt nemá (budou odebrány)",
+      "dropped": "Vazby, které nelze přesunout (budou odebrány)",
+      "removed_people": "Lidé bez přístupu k cílovému projektu (budou odebráni)",
+      "change": "{item}: {from} → {to}",
+      "entry": "{item}: {name}",
+      "dropped_types": {
+        "parent": "Nadřazená položka",
+        "cycle": "Cyklus",
+        "module": "Modul",
+        "estimate": "Odhad",
+        "work_item_type": "Typ pracovní položky",
+        "intake": "Záznam v Intake",
+        "github_sync": "Synchronizace s GitHub",
+        "published": "Publikovaný odkaz"
+      },
+      "people_types": {
+        "assignee": "Přiřazeno",
+        "subscriber": "Odběratel"
+      },
+      "warnings": {
+        "owner_without_access": "{name} vlastní „{item}“, ale nemůže otevřít cílový projekt.",
+        "hidden_children_stay": "Některé podstránky jsou soukromé pro jiné uživatele. Zůstanou v aktuálním projektu jako stránky nejvyšší úrovně."
+      }
+    },
+    "toasts": {
+      "success_title": "Přesunuto",
+      "success_issue": "Pracovní položka je nyní {key}.",
+      "success_page": "Stránka je nyní v projektu {project}.",
+      "error_title": "Přesun se nezdařil"
+    },
+    "errors": {
+      "generic": "Něco se pokazilo. Zkuste to znovu.",
+      "not_found": "Tato položka už neexistuje nebo ji nemůžete zobrazit.",
+      "target_not_found": "Do tohoto projektu nemůžete přesouvat položky.",
+      "target_forbidden": "Musíte být správcem nebo členem cílového projektu.",
+      "source_forbidden": "Nemáte oprávnění tuto položku přesunout.",
+      "same_project": "Položka už je v tomto projektu.",
+      "work_item_other_workspace": "Pracovní položky lze přesouvat pouze v rámci jejich pracovního prostoru.",
+      "page_other_workspace_unsupported": "Stránky zatím nelze přesouvat do jiného pracovního prostoru.",
+      "draft": "Koncepty nelze přesouvat.",
+      "archived": "Před přesunem položku obnovte.",
+      "in_intake": "Před přesunem pracovní položku v Intake přijměte nebo odmítněte.",
+      "too_many": "Příliš mnoho podřízených položek k přesunu najednou.",
+      "plan_changed": "Od otevření se něco změnilo. Zkontrolujte změny znovu.",
+      "already_in_target": "Stránka z tohoto stromu už je v tomto projektu.",
+      "target_has_no_states": "Cílový projekt nemá žádné stavy."
+    },
+    "activity": "přesunul(a) pracovní položku z {from} do {to}",
+    "redirecting": "Tato položka byla přesunuta. Přesměrování na její nové umístění…"
+  }
+}

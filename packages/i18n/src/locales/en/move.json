@@ -1,0 +1,77 @@
+{
+  "move": {
+    "action": "Move to…",
+    "title": {
+      "issue": "Move work item",
+      "page": "Move page"
+    },
+    "choose_project": "Choose the project to move to",
+    "search_projects": "Search projects",
+    "no_projects": "There are no other projects you can add items to.",
+    "change_project": "Change project",
+    "submit": "Move",
+    "submitting": "Moving…",
+    "preview": {
+      "loading": "Checking what will change…",
+      "heading": "Moving to {project}",
+      "items": {
+        "issue": "{count, plural, one {# work item} other {# work items, including sub-items}}",
+        "page": "{count, plural, one {# page} other {# pages, including child pages}}"
+      },
+      "new_key": "{old} becomes {new}",
+      "kept_issue": "Comments, attachments, images, links and history move with it.",
+      "kept_page": "Comments, images, attachments and versions move with it.",
+      "no_changes": "Nothing else changes.",
+      "state_changes": "States without a match by name",
+      "labels_renamed": "Labels matched by name",
+      "labels_dropped": "Labels the target project doesn't have (removed)",
+      "dropped": "Links that can't move (removed)",
+      "removed_people": "People without access to the target project (removed)",
+      "change": "{item}: {from} → {to}",
+      "entry": "{item}: {name}",
+      "dropped_types": {
+        "parent": "Parent",
+        "cycle": "Cycle",
+        "module": "Module",
+        "estimate": "Estimate",
+        "work_item_type": "Work item type",
+        "intake": "Intake record",
+        "github_sync": "GitHub sync",
+        "published": "Published link"
+      },
+      "people_types": {
+        "assignee": "Assignee",
+        "subscriber": "Subscriber"
+      },
+      "warnings": {
+        "owner_without_access": "{name} owns \"{item}\" but can't open the target project.",
+        "hidden_children_stay": "Some child pages are private to other people. They stay in the current project as top-level pages."
+      }
+    },
+    "toasts": {
+      "success_title": "Moved",
+      "success_issue": "The work item is now {key}.",
+      "success_page": "The page is now in {project}.",
+      "error_title": "Couldn't move"
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "not_found": "This item no longer exists or you can't see it.",
+      "target_not_found": "You can't move items to that project.",
+      "target_forbidden": "You need to be an admin or member of the target project.",
+      "source_forbidden": "You don't have permission to move this item.",
+      "same_project": "The item is already in that project.",
+      "work_item_other_workspace": "Work items can only be moved within their workspace.",
+      "page_other_workspace_unsupported": "Pages can't be moved to another workspace yet.",
+      "draft": "Drafts can't be moved.",
+      "archived": "Restore the item before moving it.",
+      "in_intake": "Accept or decline the work item in intake before moving it.",
+      "too_many": "Too many sub-items to move at once.",
+      "plan_changed": "Something changed since you opened this. Review the changes again.",
+      "already_in_target": "A page in this tree is already in that project.",
+      "target_has_no_states": "The target project has no states."
+    },
+    "activity": "moved the work item from {from} to {to}",
+    "redirecting": "This item was moved. Taking you to its new place…"
+  }
+}

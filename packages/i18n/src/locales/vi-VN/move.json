@@ -1,0 +1,77 @@
+{
+  "move": {
+    "action": "Di chuyển đến…",
+    "title": {
+      "issue": "Di chuyển mục công việc",
+      "page": "Di chuyển trang"
+    },
+    "choose_project": "Chọn dự án đích",
+    "search_projects": "Tìm kiếm dự án",
+    "no_projects": "Không có dự án nào khác mà bạn có thể thêm mục vào.",
+    "change_project": "Đổi dự án",
+    "submit": "Di chuyển",
+    "submitting": "Đang di chuyển…",
+    "preview": {
+      "loading": "Đang kiểm tra những gì sẽ thay đổi…",
+      "heading": "Đang di chuyển đến {project}",
+      "items": {
+        "issue": "{count, plural, one {# mục công việc} other {# mục công việc, bao gồm cả mục con}}",
+        "page": "{count, plural, one {# trang} other {# trang, bao gồm cả trang con}}"
+      },
+      "new_key": "{old} trở thành {new}",
+      "kept_issue": "Bình luận, tệp đính kèm, hình ảnh, liên kết và lịch sử được di chuyển cùng.",
+      "kept_page": "Bình luận, hình ảnh, tệp đính kèm và phiên bản được di chuyển cùng.",
+      "no_changes": "Không có thay đổi nào khác.",
+      "state_changes": "Trạng thái không khớp theo tên",
+      "labels_renamed": "Nhãn được khớp theo tên",
+      "labels_dropped": "Nhãn mà dự án đích không có (bị xóa)",
+      "dropped": "Liên kết không thể di chuyển (bị xóa)",
+      "removed_people": "Người không có quyền truy cập dự án đích (bị xóa)",
+      "change": "{item}: {from} → {to}",
+      "entry": "{item}: {name}",
+      "dropped_types": {
+        "parent": "Mục cha",
+        "cycle": "Chu kỳ",
+        "module": "Mô-đun",
+        "estimate": "Ước tính",
+        "work_item_type": "Loại mục công việc",
+        "intake": "Bản ghi Intake",
+        "github_sync": "Đồng bộ GitHub",
+        "published": "Liên kết đã xuất bản"
+      },
+      "people_types": {
+        "assignee": "Người phụ trách",
+        "subscriber": "Người đăng ký"
+      },
+      "warnings": {
+        "owner_without_access": "{name} sở hữu \"{item}\" nhưng không thể mở dự án đích.",
+        "hidden_children_stay": "Một số trang con ở chế độ riêng tư của người khác. Các trang này sẽ ở lại dự án hiện tại dưới dạng trang cấp cao nhất."
+      }
+    },
+    "toasts": {
+      "success_title": "Đã di chuyển",
+      "success_issue": "Mục công việc giờ là {key}.",
+      "success_page": "Trang hiện nằm trong {project}.",
+      "error_title": "Không thể di chuyển"
+    },
+    "errors": {
+      "generic": "Đã xảy ra lỗi. Vui lòng thử lại.",
+      "not_found": "Mục này không còn tồn tại hoặc bạn không thể xem.",
+      "target_not_found": "Bạn không thể di chuyển mục đến dự án đó.",
+      "target_forbidden": "Bạn cần là quản trị viên hoặc thành viên của dự án đích.",
+      "source_forbidden": "Bạn không có quyền di chuyển mục này.",
+      "same_project": "Mục này đã ở trong dự án đó.",
+      "work_item_other_workspace": "Mục công việc chỉ có thể được di chuyển trong không gian làm việc của nó.",
+      "page_other_workspace_unsupported": "Hiện chưa thể di chuyển trang sang không gian làm việc khác.",
+      "draft": "Không thể di chuyển bản nháp.",
+      "archived": "Hãy khôi phục mục trước khi di chuyển.",
+      "in_intake": "Hãy chấp nhận hoặc từ chối mục công việc trong Intake trước khi di chuyển.",
+      "too_many": "Có quá nhiều mục con để di chuyển cùng lúc.",
+      "plan_changed": "Đã có thay đổi kể từ khi bạn mở cửa sổ này. Hãy xem lại các thay đổi.",
+      "already_in_target": "Một trang trong cây này đã ở trong dự án đó.",
+      "target_has_no_states": "Dự án đích không có trạng thái nào."
+    },
+    "activity": "đã di chuyển mục công việc từ {from} sang {to}",
+    "redirecting": "Mục này đã được di chuyển. Đang đưa bạn đến vị trí mới…"
+  }
+}

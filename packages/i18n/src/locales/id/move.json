@@ -1,0 +1,77 @@
+{
+  "move": {
+    "action": "Pindahkan ke…",
+    "title": {
+      "issue": "Pindahkan item kerja",
+      "page": "Pindahkan halaman"
+    },
+    "choose_project": "Pilih proyek tujuan",
+    "search_projects": "Cari proyek",
+    "no_projects": "Tidak ada proyek lain tempat Anda dapat menambahkan item.",
+    "change_project": "Ganti proyek",
+    "submit": "Pindahkan",
+    "submitting": "Memindahkan…",
+    "preview": {
+      "loading": "Memeriksa apa saja yang akan berubah…",
+      "heading": "Memindahkan ke {project}",
+      "items": {
+        "issue": "{count, plural, one {# item kerja} other {# item kerja, termasuk sub-item}}",
+        "page": "{count, plural, one {# halaman} other {# halaman, termasuk subhalaman}}"
+      },
+      "new_key": "{old} menjadi {new}",
+      "kept_issue": "Komentar, lampiran, gambar, tautan, dan riwayat ikut dipindahkan.",
+      "kept_page": "Komentar, gambar, lampiran, dan versi ikut dipindahkan.",
+      "no_changes": "Tidak ada perubahan lain.",
+      "state_changes": "Status tanpa padanan nama",
+      "labels_renamed": "Label yang dicocokkan berdasarkan nama",
+      "labels_dropped": "Label yang tidak ada di proyek tujuan (dihapus)",
+      "dropped": "Tautan yang tidak dapat dipindahkan (dihapus)",
+      "removed_people": "Orang tanpa akses ke proyek tujuan (dihapus)",
+      "change": "{item}: {from} → {to}",
+      "entry": "{item}: {name}",
+      "dropped_types": {
+        "parent": "Induk",
+        "cycle": "Siklus",
+        "module": "Modul",
+        "estimate": "Perkiraan",
+        "work_item_type": "Tipe item kerja",
+        "intake": "Catatan Intake",
+        "github_sync": "Sinkronisasi GitHub",
+        "published": "Tautan yang dipublikasikan"
+      },
+      "people_types": {
+        "assignee": "Penerima tugas",
+        "subscriber": "Pelanggan"
+      },
+      "warnings": {
+        "owner_without_access": "{name} memiliki \"{item}\", tetapi tidak dapat membuka proyek tujuan.",
+        "hidden_children_stay": "Beberapa subhalaman bersifat pribadi milik orang lain. Subhalaman tersebut tetap berada di proyek saat ini sebagai halaman tingkat atas."
+      }
+    },
+    "toasts": {
+      "success_title": "Dipindahkan",
+      "success_issue": "Item kerja sekarang menjadi {key}.",
+      "success_page": "Halaman sekarang berada di {project}.",
+      "error_title": "Tidak dapat memindahkan"
+    },
+    "errors": {
+      "generic": "Terjadi kesalahan. Coba lagi.",
+      "not_found": "Item ini sudah tidak ada atau Anda tidak dapat melihatnya.",
+      "target_not_found": "Anda tidak dapat memindahkan item ke proyek tersebut.",
+      "target_forbidden": "Anda harus menjadi admin atau anggota proyek tujuan.",
+      "source_forbidden": "Anda tidak memiliki izin untuk memindahkan item ini.",
+      "same_project": "Item sudah berada di proyek tersebut.",
+      "work_item_other_workspace": "Item kerja hanya dapat dipindahkan di dalam ruang kerjanya sendiri.",
+      "page_other_workspace_unsupported": "Halaman belum dapat dipindahkan ke ruang kerja lain.",
+      "draft": "Draf tidak dapat dipindahkan.",
+      "archived": "Pulihkan item sebelum memindahkannya.",
+      "in_intake": "Terima atau tolak item kerja di Intake sebelum memindahkannya.",
+      "too_many": "Terlalu banyak sub-item untuk dipindahkan sekaligus.",
+      "plan_changed": "Ada yang berubah sejak Anda membuka jendela ini. Tinjau kembali perubahannya.",
+      "already_in_target": "Sebuah halaman dalam pohon ini sudah berada di proyek tersebut.",
+      "target_has_no_states": "Proyek tujuan tidak memiliki status."
+    },
+    "activity": "memindahkan item kerja dari {from} ke {to}",
+    "redirecting": "Item ini telah dipindahkan. Mengarahkan Anda ke lokasi barunya…"
+  }
+}

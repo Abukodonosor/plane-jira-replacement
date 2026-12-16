@@ -1,0 +1,77 @@
+{
+  "move": {
+    "action": "이동…",
+    "title": {
+      "issue": "작업 항목 이동",
+      "page": "페이지 이동"
+    },
+    "choose_project": "이동할 프로젝트 선택",
+    "search_projects": "프로젝트 검색",
+    "no_projects": "항목을 추가할 수 있는 다른 프로젝트가 없습니다.",
+    "change_project": "프로젝트 변경",
+    "submit": "이동",
+    "submitting": "이동 중…",
+    "preview": {
+      "loading": "변경될 내용을 확인하는 중…",
+      "heading": "{project}(으)로 이동",
+      "items": {
+        "issue": "{count, plural, one {작업 항목 #개} other {하위 작업 항목을 포함한 작업 항목 #개}}",
+        "page": "{count, plural, one {페이지 #개} other {하위 페이지를 포함한 페이지 #개}}"
+      },
+      "new_key": "{old}에서 {new}(으)로 변경됩니다",
+      "kept_issue": "댓글, 첨부 파일, 이미지, 링크 및 기록도 함께 이동합니다.",
+      "kept_page": "댓글, 이미지, 첨부 파일 및 버전도 함께 이동합니다.",
+      "no_changes": "그 밖에 변경되는 내용은 없습니다.",
+      "state_changes": "이름이 일치하지 않는 상태",
+      "labels_renamed": "이름으로 일치시킨 레이블",
+      "labels_dropped": "대상 프로젝트에 없는 레이블(제거됨)",
+      "dropped": "이동할 수 없는 연결(제거됨)",
+      "removed_people": "대상 프로젝트에 접근할 수 없는 사용자(제거됨)",
+      "change": "{item}: {from} → {to}",
+      "entry": "{item}: {name}",
+      "dropped_types": {
+        "parent": "상위 항목",
+        "cycle": "사이클",
+        "module": "모듈",
+        "estimate": "추정",
+        "work_item_type": "작업 항목 유형",
+        "intake": "Intake 기록",
+        "github_sync": "GitHub 동기화",
+        "published": "게시된 링크"
+      },
+      "people_types": {
+        "assignee": "담당자",
+        "subscriber": "구독자"
+      },
+      "warnings": {
+        "owner_without_access": "{name}은(는) \"{item}\"의 소유자이지만 대상 프로젝트를 열 수 없습니다.",
+        "hidden_children_stay": "일부 하위 페이지는 다른 사용자의 비공개 페이지입니다. 이 페이지는 현재 프로젝트에 최상위 페이지로 남습니다."
+      }
+    },
+    "toasts": {
+      "success_title": "이동됨",
+      "success_issue": "작업 항목이 이제 {key}입니다.",
+      "success_page": "페이지가 이제 {project}에 있습니다.",
+      "error_title": "이동할 수 없음"
+    },
+    "errors": {
+      "generic": "문제가 발생했습니다. 다시 시도하십시오.",
+      "not_found": "이 항목이 더 이상 존재하지 않거나 볼 수 있는 권한이 없습니다.",
+      "target_not_found": "해당 프로젝트로 항목을 이동할 수 없습니다.",
+      "target_forbidden": "대상 프로젝트의 관리자 또는 멤버여야 합니다.",
+      "source_forbidden": "이 항목을 이동할 권한이 없습니다.",
+      "same_project": "이 항목은 이미 해당 프로젝트에 있습니다.",
+      "work_item_other_workspace": "작업 항목은 속한 작업 공간 내에서만 이동할 수 있습니다.",
+      "page_other_workspace_unsupported": "페이지를 다른 작업 공간으로 이동하는 기능은 아직 지원되지 않습니다.",
+      "draft": "초안은 이동할 수 없습니다.",
+      "archived": "이동하기 전에 항목을 복원하십시오.",
+      "in_intake": "이동하기 전에 Intake에서 작업 항목을 수락하거나 거절하십시오.",
+      "too_many": "한 번에 이동하기에는 하위 작업 항목이 너무 많습니다.",
+      "plan_changed": "이 화면을 연 후 변경된 내용이 있습니다. 변경 사항을 다시 검토하십시오.",
+      "already_in_target": "이 트리의 페이지 중 하나가 이미 해당 프로젝트에 있습니다.",
+      "target_has_no_states": "대상 프로젝트에 상태가 없습니다."
+    },
+    "activity": "작업 항목을 {from}에서 {to}(으)로 이동했습니다",
+    "redirecting": "이 항목은 이동되었습니다. 새 위치로 이동하는 중…"
+  }
+}
