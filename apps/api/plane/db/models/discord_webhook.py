@@ -52,6 +52,8 @@ class DiscordWebhook(BaseModel):
     on_page_deleted = models.BooleanField(default=True)  # archived, restored, deleted
     on_page_comment_created = models.BooleanField(default=True)
     on_page_comment_resolved = models.BooleanField(default=True)
+    on_work_item_moved = models.BooleanField(default=True)
+    on_page_moved = models.BooleanField(default=True)
 
     # Outcome of the latest delivery (test messages included). Errors never contain the URL.
     last_delivery_at = models.DateTimeField(null=True, blank=True)

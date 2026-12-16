@@ -37,6 +37,7 @@ from plane.bgtasks.discord.kinds import (
     COMMENT_KINDS,
     COMMENT_UPDATED,
     DESCRIPTION_UPDATED,
+    MOVE_KINDS,
     PAGE_CREATED,
     PAGE_DELETED,
     PAGE_KINDS,
@@ -83,6 +84,10 @@ PAGE_ANNOUNCED_TTL = 60 * 60 * 24 * 180
 def _targets(kind, event_id, activity, slug):
     """(target type, target id, activity for that target) for everyone who wants this event."""
     project_ids = event_project_ids(kind, event_id)
+    if kind in MOVE_KINDS and is_valid_uuid(str(activity.get("from_project_id"))):
+        # The team the item left hears about it too. For a page that left the workspace, the
+        # caller dispatches once per workspace; the slug filter below keeps them apart.
+        project_ids = [*project_ids, activity["from_project_id"]]
     if not project_ids:
         return []
     if kind == WORK_ITEM_ACTIVITY:
@@ -225,6 +230,25 @@ def queue_work_items_deleted(issue_ids, actor_id, slug, current_site=None):
         transaction.on_commit(
             lambda: discord_work_items_deleted_task.delay(ids, str(actor_id) if actor_id else None, slug, current_site)
         )
+
+
+@shared_task
+def discord_moved_event_task(kind, event_id, activity, slug, current_site=None):
+    """A work item or page moved to another project. Moves don't go through the activity
+    pipeline (they rewrite rows in place), so the move views queue this."""
+    try:
+        dispatch_event(kind, str(event_id), activity, slug, current_site)
+    except Exception as exc:
+        log_exception(exc)
+
+
+def queue_moved_event(kind, event_id, activity, slug, current_site=None):
+    """Queue a move announcement once the move has committed. `activity` holds ids and short
+    values only: the actor, the project it came from, the old and new key, the count of
+    sub-items or child pages that went along."""
+    from django.db import transaction
+
+    transaction.on_commit(lambda: discord_moved_event_task.delay(kind, str(event_id), activity, slug, current_site))
 
 
 # ---------------------------------------------------------------------------------- debounce

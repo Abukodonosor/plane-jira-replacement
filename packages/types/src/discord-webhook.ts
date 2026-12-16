@@ -13,6 +13,7 @@ export type TDiscordWebhookEvent =
   | "on_description_updated"
   | "on_relation_changed"
   | "on_work_item_deleted"
+  | "on_work_item_moved"
   | "on_comment_created"
   | "on_comment_updated"
   | "on_attachment_created"
@@ -21,7 +22,8 @@ export type TDiscordWebhookEvent =
   | "on_page_updated"
   | "on_page_deleted"
   | "on_page_comment_created"
-  | "on_page_comment_resolved";
+  | "on_page_comment_resolved"
+  | "on_page_moved";
 
 /** A Discord channel webhook (Workspace settings → Discord notifications). The URL is
  * write-only: responses carry `url_hint` (token hidden), never the URL itself. */

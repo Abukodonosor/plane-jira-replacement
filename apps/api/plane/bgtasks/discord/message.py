@@ -44,6 +44,7 @@ from plane.db.models import (
     ModuleIssue,
     Page,
     PageComment,
+    Project,
     ProjectPage,
     State,
     User,
@@ -65,12 +66,14 @@ from .kinds import (  # noqa: F401  (re-exported: callers import kinds from here
     PAGE_CREATED,
     PAGE_DELETED,
     PAGE_KINDS,
+    PAGE_MOVED,
     PAGE_UPDATED,
     RELATION_CHANGED,
     STATUS_CHANGED,
     WORK_ITEM_ACTIVITY,
     WORK_ITEM_CREATED,
     WORK_ITEM_DELETED,
+    WORK_ITEM_MOVED,
     WORK_ITEM_UPDATED,
 )
 from .text import (  # noqa: F401  (re-exported)
@@ -122,6 +125,8 @@ COLORS = {
     PAGE_DELETED: 0xE74C3C,
     PAGE_COMMENT_CREATED: 0xF1C40F,
     PAGE_COMMENT_RESOLVED: 0x2ECC71,
+    WORK_ITEM_MOVED: 0x5D6D7E,
+    PAGE_MOVED: 0x5D6D7E,
 }
 
 
@@ -143,7 +148,7 @@ def event_project_ids(kind, event_id):
     Deleted objects count too: their deletion is the event."""
     if not is_valid_uuid(str(event_id)):
         return []
-    if kind in (PAGE_CREATED, PAGE_UPDATED):
+    if kind in (PAGE_CREATED, PAGE_UPDATED, PAGE_MOVED):
         return list(
             ProjectPage.objects.filter(page_id=event_id, deleted_at__isnull=True).values_list("project_id", flat=True)
         )
@@ -450,6 +455,9 @@ def build_message(kind, event_id, activity, current_site=None, image_loader: Opt
         embed = _embed(kind, f"🗑️ {who} deleted {what}", issue, base_url, [])
         return DiscordMessage(_payload(embed, []))
 
+    if kind == WORK_ITEM_MOVED:
+        return _moved_work_item_message(event_id, activity, who, base_url)
+
     if kind in COMMENT_KINDS:
         return _comment_message(kind, event_id, activity, actor, base_url, image_loader)
 
@@ -457,6 +465,34 @@ def build_message(kind, event_id, activity, current_site=None, image_loader: Opt
         return _attachment_message(kind, event_id, activity, who, base_url, image_loader)
 
     return None
+
+
+def _from_project(activity):
+    project_id = activity.get("from_project_id")
+    if not is_valid_uuid(str(project_id)):
+        return None
+    return Project.all_objects.select_related("workspace").filter(pk=project_id).first()
+
+
+def _moved_work_item_message(event_id, activity, who, base_url):
+    """A work item moved to another project of its workspace: it has a new key, and its
+    sub-items moved with it (one card for the whole move)."""
+    issue = _issue(event_id)
+    if not issue:
+        return None
+    what = "an epic" if _is_epic(issue) else "a work item"
+    top = []
+    old_key, new_key = activity.get("old_key"), activity.get("new_key")
+    if old_key and new_key:
+        top.append(f"**Key:** {inline(old_key, 40)} → {inline(new_key, 40)}")
+    source = _from_project(activity)
+    if source:
+        top.append(f"**From:** {inline(source.name)}")
+    sub_items = int(activity.get("sub_items") or 0)
+    if sub_items:
+        top.append(f"With {sub_items} sub-item{'s' if sub_items != 1 else ''}")
+    embed = _embed(WORK_ITEM_MOVED, f"🚚 {who} moved {what}", issue, base_url, top)
+    return DiscordMessage(_payload(embed, []))
 
 
 def _activity_message(event_id, activity, who, base_url):
@@ -659,6 +695,49 @@ def _page_comment_text(comment):
     return plain(comment.comment_stripped)
 
 
+def _moved_page_message(page_id, activity, base_url):
+    """A public page moved to another project. Channels of the old workspace, when it moved
+    to another one, only learn that it left: not where to (people there may not belong to
+    the new workspace), and no link."""
+    page = _named_public_page(page_id)
+    if not page:
+        return None
+    who = inline(user_name(_actor(activity)) or user_name(page.owned_by) or "Someone")
+    source = _from_project(activity)
+    child_pages = int(activity.get("child_pages") or 0)
+    with_children = [f"With {child_pages} child page{'s' if child_pages != 1 else ''}"] if child_pages else []
+
+    if activity.get("side") == "source":
+        if not source:
+            return None
+        rows = [
+            ("Space", inline(source.workspace.name or source.workspace.slug)),
+            ("Project", inline(source.name)),
+        ]
+        embed = {
+            "author": {"name": truncate(f"🚚 {who} moved a page to another workspace", MAX_AUTHOR)},
+            "title": truncate(f"📄 {_page_name(page)}", MAX_TITLE),
+            "description": truncate(
+                "\n".join(with_children + ([""] if with_children else []) + [f"**{k}:** {v}" for k, v in rows]),
+                MAX_DESCRIPTION,
+            ),
+            "color": COLORS[PAGE_MOVED],
+            "footer": {"text": "Plane"},
+            "timestamp": timezone.now().isoformat(),
+        }
+        return DiscordMessage(_payload(embed, []))
+
+    project = _page_project(page)
+    top = []
+    if source and source.id != (project.id if project else None):
+        same_workspace = source.workspace_id == page.workspace_id
+        origin = inline(source.name) if same_workspace else f"{inline(source.name)} ({inline(source.workspace.name)})"
+        top.append(f"**From:** {origin}")
+    top += with_children
+    embed = _page_embed(PAGE_MOVED, f"🚚 {who} moved a page", page, project, base_url, top)
+    return DiscordMessage(_payload(embed, []))
+
+
 PAGE_LIFECYCLE = {
     "archived": ("📦", "archived", True),
     "restored": ("♻️", "restored", False),
@@ -700,6 +779,9 @@ def build_page_message(kind, event_id, activity, current_site=None):
             top.insert(0, f"**Title:** {inline(old_name, 120)} → {inline(_page_name(page), 120)}")
         embed = _page_embed(kind, headline, page, project, base_url, top)
         return DiscordMessage(_payload(embed, []))
+
+    if kind == PAGE_MOVED:
+        return _moved_page_message(event_id, activity, base_url)
 
     comment = _page_comment(event_id)
     page = _public_page(comment.page_id) if comment else None

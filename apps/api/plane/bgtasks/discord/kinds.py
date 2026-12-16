@@ -13,6 +13,7 @@ ASSIGNEE_CHANGED = "assignee_changed"
 DESCRIPTION_UPDATED = "description_updated"  # debounced: the editor autosaves
 RELATION_CHANGED = "relation_changed"  # parent / sub-items, relations, links
 WORK_ITEM_DELETED = "work_item_deleted"  # deleted, archived, restored
+WORK_ITEM_MOVED = "work_item_moved"  # to another project (new key)
 COMMENT_CREATED = "comment_created"
 COMMENT_UPDATED = "comment_updated"  # edited or deleted
 ATTACHMENT_CREATED = "attachment_created"
@@ -23,6 +24,7 @@ PAGE_UPDATED = "page_updated"  # debounced
 PAGE_DELETED = "page_deleted"  # archived, restored, deleted
 PAGE_COMMENT_CREATED = "page_comment_created"  # threads and replies
 PAGE_COMMENT_RESOLVED = "page_comment_resolved"
+PAGE_MOVED = "page_moved"  # to another project, possibly in another workspace
 
 EVENT_KINDS = (
     WORK_ITEM_CREATED,
@@ -32,6 +34,7 @@ EVENT_KINDS = (
     DESCRIPTION_UPDATED,
     RELATION_CHANGED,
     WORK_ITEM_DELETED,
+    WORK_ITEM_MOVED,
     COMMENT_CREATED,
     COMMENT_UPDATED,
     ATTACHMENT_CREATED,
@@ -41,9 +44,12 @@ EVENT_KINDS = (
     PAGE_DELETED,
     PAGE_COMMENT_CREATED,
     PAGE_COMMENT_RESOLVED,
+    PAGE_MOVED,
 )
-PAGE_KINDS = (PAGE_CREATED, PAGE_UPDATED, PAGE_DELETED, PAGE_COMMENT_CREATED, PAGE_COMMENT_RESOLVED)
+PAGE_KINDS = (PAGE_CREATED, PAGE_UPDATED, PAGE_DELETED, PAGE_COMMENT_CREATED, PAGE_COMMENT_RESOLVED, PAGE_MOVED)
 COMMENT_KINDS = (COMMENT_CREATED, COMMENT_UPDATED)
+# Announced to the channels of the old project as well as the new one.
+MOVE_KINDS = (WORK_ITEM_MOVED, PAGE_MOVED)
 
 # Not a subscription: the changes of one work item save, each carrying its own kind, so a save
 # that touches several fields is one message, filtered per target by the kinds it follows.

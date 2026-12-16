@@ -19,6 +19,7 @@ export const DISCORD_EVENT_GROUPS: { labelKey: string; events: { key: TDiscordWe
       { key: "on_description_updated", labelKey: `${DISCORD_I18N}.event_description_updated` },
       { key: "on_relation_changed", labelKey: `${DISCORD_I18N}.event_relation_changed` },
       { key: "on_work_item_deleted", labelKey: `${DISCORD_I18N}.event_work_item_deleted` },
+      { key: "on_work_item_moved", labelKey: `${DISCORD_I18N}.event_work_item_moved` },
     ],
   },
   {
@@ -36,6 +37,7 @@ export const DISCORD_EVENT_GROUPS: { labelKey: string; events: { key: TDiscordWe
       { key: "on_page_created", labelKey: `${DISCORD_I18N}.event_page_created` },
       { key: "on_page_updated", labelKey: `${DISCORD_I18N}.event_page_updated` },
       { key: "on_page_deleted", labelKey: `${DISCORD_I18N}.event_page_deleted` },
+      { key: "on_page_moved", labelKey: `${DISCORD_I18N}.event_page_moved` },
       { key: "on_page_comment_created", labelKey: `${DISCORD_I18N}.event_page_comment_created` },
       { key: "on_page_comment_resolved", labelKey: `${DISCORD_I18N}.event_page_comment_resolved` },
     ],

@@ -16,10 +16,13 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.permissions import ROLE
 from plane.app.views.base import BaseAPIView
+from plane.bgtasks.discord.kinds import PAGE_MOVED, WORK_ITEM_MOVED
+from plane.bgtasks.discord_task import queue_moved_event
 from plane.db.models import Project, WorkspaceMember
 from plane.utils.move.common import MoveError
 from plane.utils.move.issue import move_issue, plan_issue_move
 from plane.utils.move.page import move_page, plan_page_move
+from plane.utils.host import base_host
 from plane.utils.move.resolve import resolve_issue, resolve_page
 
 
@@ -53,6 +56,20 @@ class IssueMoveEndpoint(BaseAPIView):
             result = move_issue(request.user, slug, project_id, issue_id, target_slug, target_project_id, fingerprint)
         except MoveError as exc:
             return _error(exc)
+        # One announcement per move, for the item that was moved; its sub-items are counted.
+        queue_moved_event(
+            WORK_ITEM_MOVED,
+            result["id"],
+            {
+                "actor_id": str(request.user.id),
+                "from_project_id": str(project_id),
+                "old_key": result["moved"][0]["old_key"],
+                "new_key": result["key"],
+                "sub_items": len(result["moved"]) - 1,
+            },
+            slug,
+            base_host(request=request, is_app=True),
+        )
         return Response(result, status=status.HTTP_200_OK)
 
 
@@ -73,6 +90,16 @@ class PageMoveEndpoint(BaseAPIView):
             result = move_page(request.user, slug, project_id, page_id, target_slug, target_project_id, fingerprint)
         except MoveError as exc:
             return _error(exc)
+        activity = {
+            "actor_id": str(request.user.id),
+            "from_project_id": str(project_id),
+            "child_pages": len(result["moved"]) - 1,
+        }
+        site = base_host(request=request, is_app=True)
+        queue_moved_event(PAGE_MOVED, result["id"], activity, result["workspace_slug"], site)
+        if result["workspace_slug"] != slug:
+            # The old workspace's channels hear that it left, not where it went.
+            queue_moved_event(PAGE_MOVED, result["id"], {**activity, "side": "source"}, slug, site)
         return Response(result, status=status.HTTP_200_OK)
 
 
