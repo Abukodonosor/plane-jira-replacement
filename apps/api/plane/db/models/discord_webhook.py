@@ -33,14 +33,23 @@ class DiscordWebhook(BaseModel):
     all_projects = models.BooleanField(default=True)
     projects = models.ManyToManyField("db.Project", blank=True, related_name="discord_webhooks")
 
-    # Events announced.
+    # Events announced (see plane.bgtasks.discord.kinds). New kinds default to on, so existing
+    # channels get them too.
     on_work_item_created = models.BooleanField(default=True)
+    on_work_item_updated = models.BooleanField(default=True)  # title, priority, labels, dates, cycle...
     on_status_changed = models.BooleanField(default=True)
     on_assignee_changed = models.BooleanField(default=True)
+    on_description_updated = models.BooleanField(default=True)
+    on_relation_changed = models.BooleanField(default=True)  # parent / sub-items, relations, links
+    on_work_item_deleted = models.BooleanField(default=True)  # deleted, archived, restored
     on_comment_created = models.BooleanField(default=True)
+    on_comment_updated = models.BooleanField(default=True)  # edited or deleted
     on_attachment_created = models.BooleanField(default=True)
-    # Pages: only public pages are ever announced.
+    on_attachment_deleted = models.BooleanField(default=True)
+    # Pages: only public pages with a title are ever announced.
     on_page_created = models.BooleanField(default=True)
+    on_page_updated = models.BooleanField(default=True)
+    on_page_deleted = models.BooleanField(default=True)  # archived, restored, deleted
     on_page_comment_created = models.BooleanField(default=True)
     on_page_comment_resolved = models.BooleanField(default=True)
 

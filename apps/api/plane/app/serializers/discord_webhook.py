@@ -4,6 +4,7 @@
 
 from rest_framework import serializers
 
+from plane.bgtasks.discord.kinds import EVENT_KINDS, subscription_flag
 from plane.db.models import DiscordWebhook, Project
 from plane.license.utils.encryption import encrypt_data
 from plane.utils.discord_webhook import (
@@ -14,16 +15,8 @@ from plane.utils.discord_webhook import (
 
 from .base import BaseSerializer
 
-EVENT_FIELDS = (
-    "on_work_item_created",
-    "on_status_changed",
-    "on_assignee_changed",
-    "on_comment_created",
-    "on_attachment_created",
-    "on_page_created",
-    "on_page_comment_created",
-    "on_page_comment_resolved",
-)
+# One flag per subscription kind, in plane.bgtasks.discord.kinds.EVENT_KINDS.
+EVENT_FIELDS = tuple(subscription_flag(kind) for kind in EVENT_KINDS)
 
 
 class DiscordWebhookSerializer(BaseSerializer):

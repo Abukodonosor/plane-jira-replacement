@@ -35,7 +35,6 @@ from plane.api.serializers import (
     IntakeIssueSerializer,
 )
 from plane.app.serializers import IssueAttachmentWebhookSerializer
-from plane.bgtasks.discord_task import dispatch_discord_notifications, queue_webhook_as_discord
 from plane.db.models import (
     Cycle,
     FileAsset,
@@ -471,11 +470,9 @@ def webhook_activity(
             webhooks = webhooks.filter(issue_comment=True)
 
         for webhook in webhooks:
-            # Discord cannot read Plane's JSON payload: send it a formatted message instead.
+            # Discord cannot read Plane's JSON payload. Its formatted messages come from the
+            # activity feed instead (discord_task.dispatch_issue_activity), one per save.
             if is_discord_webhook_url(webhook.url):
-                queue_webhook_as_discord(
-                    webhook, event, verb, field, old_value, new_value, actor_id, current_site, event_id
-                )
                 continue
             webhook_send_task.delay(
                 webhook_id=webhook.id,
@@ -494,17 +491,6 @@ def webhook_activity(
                 },
             )
 
-        dispatch_discord_notifications(
-            event=event,
-            verb=verb,
-            field=field,
-            old_value=old_value,
-            new_value=new_value,
-            actor_id=actor_id,
-            slug=slug,
-            current_site=current_site,
-            event_id=event_id,
-        )
         return
     except Exception as e:
         # Return if a does not exist error occurs
